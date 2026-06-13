@@ -1,4 +1,5 @@
 using Desic.Api.BackgroundServices;
+using Desic.Api.Common;
 using Desic.Api.HealthChecks;
 using Desic.Application;
 using Desic.Domain;
@@ -39,6 +40,9 @@ builder.Services
     .AddDomain()
     .AddApplication()
     .AddInfrastructure();
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 //builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
@@ -104,6 +108,9 @@ app.Logger.LogInformation("Built the web application");
 var isDevelopment = app.Environment.IsDevelopment();
 app.Logger.LogInformation("Application environment: {AppEnvironmentName}", app.Environment.EnvironmentName);
 app.Logger.LogInformation("Application is development: {AppIsDevelopment}", isDevelopment);
+
+app.Logger.LogInformation("Configuring the app to use exception handling");
+app.UseExceptionHandler();
 
 app.MapDefaultEndpoints();
 

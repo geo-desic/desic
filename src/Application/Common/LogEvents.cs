@@ -7,6 +7,7 @@ public static class LogEvents
     internal const int Start                               = 10000000;
 
     #region Non Entity Specific
+    public const int UnhandledException                    = Start;
     #endregion
 
     internal const int StartEntities                       = Start + OffsetNonEntities;
