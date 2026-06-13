@@ -1,4 +1,5 @@
 ﻿using AwesomeAssertions;
+using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
 using Desic.Shared.Extensions;
@@ -92,6 +93,7 @@ public class CreateUserRequestHandlerTests
 
             // assert
             result.IsSuccess.Should().BeFalse();
+            result.Error.Should().BeOfType<ConflictError>();
             _dbContext.Verify(x => x.Users.Add(It.IsAny<Domain.Users.User>()), Times.Never());
             _dbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never());
         }

@@ -71,10 +71,10 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
     }
 
     [Fact]
-    public async Task Create_InvalidRequestUsernameExists_Status400()
+    public async Task Create_InvalidRequestUsernameExists_Status409()
     {
         // arrange
-        var expectedStatusCode = System.Net.HttpStatusCode.BadRequest;
+        var expectedStatusCode = System.Net.HttpStatusCode.Conflict;
         var user = new CreateUser
         {
             Username = TestUsers.User01Active.Username, // exists in seeded data

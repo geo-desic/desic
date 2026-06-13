@@ -25,7 +25,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         if (await _dbContext.Users.AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
         {
             _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", request.Model.Username);
-            return new Error($"A user with username '{request.Model.Username}' already exists");
+            return new ConflictError($"A user with username '{request.Model.Username}' already exists");
         }
 
         var user = new Domain.Users.User

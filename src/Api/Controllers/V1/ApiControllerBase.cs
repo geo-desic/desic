@@ -17,7 +17,13 @@ public class ApiControllerBase : ControllerBase
             var details = new ValidationProblemDetails(v.Failures);
             return ValidationProblem(details);
         }
-        return Problem(statusCode: 400, detail: error.Message);
+        var statusCode = error switch
+        {
+            ConflictError => StatusCodes.Status409Conflict,
+            NotFoundError => StatusCodes.Status404NotFound,
+            _ => StatusCodes.Status400BadRequest,
+        };
+        return Problem(statusCode: statusCode, detail: error.Message);
     }
 
     protected OrderingMethod<T>? ConvertOrderingMethod<T>(OrderingMethodFromQuery<T> orderingMethodFromQuery, out ObjectResult? problemResult, ILogger? logger = null, EventId logEventId = default) where T : struct, Enum
