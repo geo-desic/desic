@@ -1,4 +1,5 @@
 ﻿using AwesomeAssertions;
+using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users;
 using Desic.Application.Users.Get;
@@ -45,7 +46,7 @@ public class GetUserByIdRequestHandlerTests
     public class GetUserByIdRequestHandlerTests002 : GetUserByIdRequestHandlerTests
     {
         [Fact]
-        public async Task Handle_RequestedUserDoesNotExist_ReturnsNull()
+        public async Task Handle_RequestedUserDoesNotExist_ReturnsNotFoundError()
         {
             // arrange
             Setup();
@@ -59,8 +60,8 @@ public class GetUserByIdRequestHandlerTests
             var result = await handler.Handle(request, TestContext.Current.CancellationToken);
 
             // assert
-            result.IsNull.Should().BeTrue();
-            result.Value.Should().BeNull();
+            result.IsFailure.Should().BeTrue();
+            result.Error.Should().BeOfType<NotFoundError>();
         }
     }
 

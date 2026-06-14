@@ -28,11 +28,14 @@ public class UsersControllerTests
             var controller = NewController();
 
             // act
-            var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as NotFoundResult;
+            var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
 
             // assert
             result.Should().NotBeNull();
             result.StatusCode.Should().Be(404);
+            var problemDetails = result.Value as ProblemDetails;
+            problemDetails.Should().NotBeNull();
+            problemDetails.Status.Should().Be(404);
         }
     }
 
@@ -58,7 +61,7 @@ public class UsersControllerTests
 
     private void Setup(User? item)
     {
-        var result = item == null ? new Result<User>() : new Result<User>(item);
+        var result = item == null ? new Result<User>(new NotFoundError("not found")) : new Result<User>(item);
         _mediator.Setup(x => x.Send(It.IsAny<GetUserByIdRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result);
     }
 

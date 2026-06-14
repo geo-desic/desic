@@ -15,8 +15,12 @@ public sealed class GetUserByIdRequestHandler(ILogger<GetUserByIdRequestHandler>
 
     public async Task<Result<User>> Handle(GetUserByIdRequest request, CancellationToken cancellationToken)
     {
-        var result = (await _dbContext.Users.GetEntityByIdAsync(id: request.Id, cancellationToken: cancellationToken))?.ToModel();
-        if (result == null) _logger.LogDebug(LogEventId, "User with id {UserId} not found", request.Id);
-        return result;
+        var user = await _dbContext.Users.GetEntityByIdAsync(id: request.Id, cancellationToken: cancellationToken);
+        if (user == null)
+        {
+            _logger.LogDebug(LogEventId, "User with id {UserId} not found", request.Id);
+            return new NotFoundError($"User with id '{request.Id}' was not found");
+        }
+        return user.ToModel();
     }
 }

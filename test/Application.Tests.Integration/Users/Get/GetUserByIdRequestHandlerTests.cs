@@ -1,0 +1,45 @@
+using AwesomeAssertions;
+using Desic.Application.Common;
+using Desic.Application.Users;
+using Desic.Application.Users.Get;
+using Desic.Domain.Users.Test;
+using Desic.Testing.Integration.Db;
+using DispatchR;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Desic.Application.Tests.Integration.Users.Get;
+
+public class GetUserByIdRequestHandlerTests(SeededAppDatabase testDatabase) : TestHostDependencyTests(testDatabase), IClassFixture<SeededAppDatabase>
+{
+    [Fact]
+    public async Task GetUserByIdRequestSend_UserExists_SuccessWithExpectedUser()
+    {
+        // arrange
+        var expected = TestUsers.User01Active.ToModel(); // exists in seeded data
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var request = new GetUserByIdRequest { Id = expected.Id };
+
+        // act
+        var result = await mediator.Send(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task GetUserByIdRequestSend_UserDoesNotExist_NotFoundError()
+    {
+        // arrange
+        var idThatDoesNotExist = new Guid("A0000000-0000-0000-0000-000000000001"); // does not exist in seeded data
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var request = new GetUserByIdRequest { Id = idThatDoesNotExist };
+
+        // act
+        var result = await mediator.Send(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().BeOfType<NotFoundError>();
+    }
+}
