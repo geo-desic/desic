@@ -22,11 +22,8 @@ public class EntityTypesController(ILogger<EntityTypesController> logger, IMedia
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ListEntityTypesResult>> List([FromQuery] Pagination pagination, [FromQuery] EntityTypesFilter filter, [FromQuery] OrderingMethodFromQuery<EntityTypesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)
     {
+        using var loggerScope = _logger.BeginScope("Count:{count}; StartIndex:{startIndex}; IncludeTotalCount:{includeTotalCount}", pagination.Count, pagination.StartIndex, pagination.IncludeTotalCount);
         _logger.LogInformation(LogEvents.ListEntityTypes, $"{nameof(EntityTypesController)}.{nameof(List)}({nameof(Pagination)}, {nameof(EntityTypesFilter)}, {nameof(OrderingMethodFromQuery<>)})");
-        _logger.LogDebug(LogEvents.ListEntityTypes, $"{nameof(Pagination)}: {nameof(Pagination.Count)} = {{{nameof(Pagination.Count)}}}; {nameof(Pagination.IncludeTotalCount)} = {{{nameof(Pagination.IncludeTotalCount)}}}; {nameof(Pagination.StartIndex)} = {{{nameof(Pagination.StartIndex)}}}", pagination.Count, pagination.IncludeTotalCount, pagination.StartIndex);
-        _logger.LogTrace(LogEvents.ListEntityTypes, $"{nameof(Pagination)}: {{@{nameof(Pagination)}}}", pagination);
-        _logger.LogTrace(LogEvents.ListEntityTypes, $"{nameof(EntityTypesFilter)}: {{@{nameof(EntityTypesFilter)}}}", filter);
-        _logger.LogTrace(LogEvents.ListEntityTypes, $"{nameof(OrderingMethodFromQuery<>)}: {{@{nameof(OrderingMethodFromQuery<>)}}}", orderingMethodFromQuery);
 
         var orderingMethod = ConvertOrderingMethod(orderingMethodFromQuery, out var problemResult, _logger, LogEvents.ListEntityTypes);
         if (orderingMethod == null) return problemResult!;
