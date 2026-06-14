@@ -118,5 +118,4 @@ Do **not** perform git commits or any other version-control write operations (no
 ## Conventions
 
 - Code style is enforced by a solution-wide `.editorconfig` (near-identical to Microsoft's reference). CI runs `dotnet format --verify-no-changes` and fails on any deviation — run the format verification before considering work done.
-- Constructor-injected dependencies are null-checked (`?? throw new ArgumentNullException(...)`).
 - Logging uses `LogEvents` integer event IDs (defined per-entity in `Application/Common/LogEvents.cs`).
