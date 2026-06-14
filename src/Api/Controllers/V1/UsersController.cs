@@ -21,7 +21,7 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<User>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        using var loggerScope = _logger.BeginScope("UserId:{userId}", id);
+        using var loggerScope = _logger.BeginScope($"{nameof(Application.Users.User)}{nameof(Application.Users.User.Id)}:{{{nameof(Application.Users.User)}{nameof(Application.Users.User.Id)}}}", id);
         _logger.LogInformation(LogEvents.GetUser, $"{nameof(UsersController)}.{nameof(Get)}({{{nameof(id)}}})", id);
 
         var request = new GetUserByIdRequest { Id = id };
@@ -39,8 +39,8 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<User>> Create([FromBody] CreateUser user, [FromHeader(Name = Headers.Keys.Prefer)] string? preferHeaderValue, CancellationToken cancellationToken)
     {
-        using var loggerScope = _logger.BeginScope("Username:{username}", user.Username);
-        _logger.LogInformation(LogEvents.CreateUser, $"{nameof(UsersController)}.{nameof(Create)}(user, {{{nameof(preferHeaderValue)}}})", preferHeaderValue);
+        using var loggerScope = _logger.BeginScope($"{nameof(CreateUser)}{nameof(CreateUser.Username)}:{{{nameof(CreateUser)}{nameof(CreateUser.Username)}}}", user.Username);
+        _logger.LogInformation(LogEvents.CreateUser, $"{nameof(UsersController)}.{nameof(Create)}({nameof(user)}, {{{nameof(preferHeaderValue)}}})", preferHeaderValue);
 
         var request = new CreateUserRequest { Model = user, ReturnRepresentation = Headers.Values.IsPreferRepresentation(preferHeaderValue) };
         var resultCreate = await _mediator.Send(request, cancellationToken);
