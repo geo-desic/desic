@@ -12,8 +12,8 @@ namespace Desic.Api.Controllers.V1;
 [Route("v1/[controller]")]
 public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logger, IMediator mediator) : ApiControllerBase
 {
-    private readonly ILogger<Iso3166CountriesController> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+    private readonly ILogger<Iso3166CountriesController> _logger = logger;
+    private readonly IMediator _mediator = mediator;
 
     [HttpGet]
     [ProducesResponseType(typeof(ListIso3166CountriesResult), StatusCodes.Status200OK)]

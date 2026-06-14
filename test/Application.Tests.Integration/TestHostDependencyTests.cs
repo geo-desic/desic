@@ -7,8 +7,8 @@ namespace Desic.Application.Tests.Integration;
 
 public class TestHostDependencyTests(SeededAppDatabase testDatabase) : IAsyncLifetime
 {
-    private readonly string _connectionString = testDatabase?.GetConnectionString() ?? throw new ArgumentNullException(nameof(testDatabase));
-    private readonly DbProvider _dbProvider = testDatabase?.DbProvider ?? throw new ArgumentNullException(nameof(testDatabase));
+    private readonly string _connectionString = testDatabase.GetConnectionString();
+    private readonly DbProvider _dbProvider = testDatabase.DbProvider;
     private readonly TestHost _host = new();
 
     public IConfiguration Configuration => _host.Configuration;

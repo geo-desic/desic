@@ -14,7 +14,7 @@ public sealed class EmptyDatabaseSqlServerLocal : IDatabaseSqlServer
 
     public EmptyDatabaseSqlServerLocal(string connectionString, bool contained = true, string? databaseNamePrefix = null, DatabaseCreator? databaseCreator = null)
     {
-        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+        _connectionString = connectionString;
         _contained = contained;
         _databaseCreator = databaseCreator;
         _databaseName = $"{databaseNamePrefix ?? Constants.DatabaseName.ToLowerInvariant()}_{Guid.CreateVersion7():N}"; // uuidv7 will be easier to sort in file explorer for debugging purposes

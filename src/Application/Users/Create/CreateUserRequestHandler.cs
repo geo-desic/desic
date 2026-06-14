@@ -12,9 +12,9 @@ namespace Desic.Application.Users.Create;
 
 public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> logger, IApplicationDbContext dbContext, IValidator<CreateUser> validator) : IRequestHandler<CreateUserRequest, Task<Result<CreateUserResult>>>
 {
-    private readonly ILogger<CreateUserRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IApplicationDbContext _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-    private readonly IValidator<CreateUser> _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+    private readonly ILogger<CreateUserRequestHandler> _logger = logger;
+    private readonly IApplicationDbContext _dbContext = dbContext;
+    private readonly IValidator<CreateUser> _validator = validator;
 
     private const int LogEventId = LogEvents.CreateUser;
 

@@ -8,7 +8,7 @@ namespace Desic.Infrastructure.Data.Configurations;
 
 internal class TagConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Tag>
 {
-    private readonly DatabaseFacade _databaseFacade = databaseFacade ?? throw new ArgumentNullException(nameof(databaseFacade));
+    private readonly DatabaseFacade _databaseFacade = databaseFacade;
 
     public void Configure(EntityTypeBuilder<Tag> builder)
     {

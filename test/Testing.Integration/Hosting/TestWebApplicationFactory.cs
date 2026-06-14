@@ -10,7 +10,7 @@ namespace Desic.Testing.Integration.Hosting;
 
 public class TestWebApplicationFactory<TProgram>(string connectionString, DbProvider dbProvider) : WebApplicationFactory<TProgram> where TProgram : class
 {
-    private readonly string _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+    private readonly string _connectionString = connectionString;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

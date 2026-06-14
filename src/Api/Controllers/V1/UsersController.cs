@@ -11,8 +11,8 @@ namespace Desic.Api.Controllers.V1;
 [Route("v1/[controller]")]
 public class UsersController(ILogger<UsersController> logger, IMediator mediator) : ApiControllerBase
 {
-    private readonly ILogger<UsersController> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+    private readonly ILogger<UsersController> _logger = logger;
+    private readonly IMediator _mediator = mediator;
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(User), StatusCodes.Status200OK)]

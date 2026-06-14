@@ -8,7 +8,7 @@ namespace Desic.Infrastructure.Data.Configurations;
 
 public class LabelConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Label>
 {
-    private readonly DatabaseFacade _databaseFacade = databaseFacade ?? throw new ArgumentNullException(nameof(databaseFacade));
+    private readonly DatabaseFacade _databaseFacade = databaseFacade;
 
     public void Configure(EntityTypeBuilder<Label> builder)
     {

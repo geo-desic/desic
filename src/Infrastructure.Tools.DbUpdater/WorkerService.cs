@@ -11,11 +11,11 @@ namespace Desic.Infrastructure.Tools.DbUpdater;
 
 public class WorkerService(IConfiguration config, IHostApplicationLifetime hostApplicationLifetime, ILogger<WorkerService> logger, IServiceProvider serviceProvider) : BackgroundService
 {
-    private readonly IConfiguration _config = config ?? throw new ArgumentNullException(nameof(config));
+    private readonly IConfiguration _config = config;
     private int? _exitCode;
-    private readonly IHostApplicationLifetime _hostApplicationLifetime = hostApplicationLifetime ?? throw new ArgumentNullException(nameof(hostApplicationLifetime));
-    private readonly ILogger<WorkerService> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IServiceProvider _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+    private readonly IHostApplicationLifetime _hostApplicationLifetime = hostApplicationLifetime;
+    private readonly ILogger<WorkerService> _logger = logger;
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -31,7 +31,7 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
         }
 
         // initialization
-        if (config.InitializationEnabled())
+        if (_config.InitializationEnabled())
         {
             var connectionStringInitialization = _config.GetConnectionStringInitialization();
             initilizationPerformed = await PerformInitialization(dbProvider: dbProvider, connectionString: connectionStringInitialization, cancellationToken: stoppingToken);
@@ -42,7 +42,7 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
         }
 
         // migrations
-        if (config.MigrationsEnabled())
+        if (_config.MigrationsEnabled())
         {
             using var scope = _serviceProvider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

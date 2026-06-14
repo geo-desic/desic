@@ -8,7 +8,7 @@ namespace Desic.Testing.Integration.Db;
 public sealed class SeededAppDatabase(SeededAppDatabaseTemplateBasedOnConfig databaseTemplate) : IDatabase
 {
     private IDatabase? _database;
-    private readonly SeededAppDatabaseTemplateBasedOnConfig _databaseTemplate = databaseTemplate ?? throw new ArgumentNullException(nameof(databaseTemplate));
+    private readonly SeededAppDatabaseTemplateBasedOnConfig _databaseTemplate = databaseTemplate;
 
     public string DatabaseName => _database?.DatabaseName ?? throw Exceptions.DatabaseNotInitialized();
     public DbConnection GetConnection() => _database?.GetConnection() ?? throw Exceptions.DatabaseNotInitialized();

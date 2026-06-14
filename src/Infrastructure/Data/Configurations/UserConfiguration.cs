@@ -8,7 +8,7 @@ namespace Desic.Infrastructure.Data.Configurations;
 
 internal class UserConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<User>
 {
-    private readonly DatabaseFacade _databaseFacade = databaseFacade ?? throw new ArgumentNullException(nameof(databaseFacade));
+    private readonly DatabaseFacade _databaseFacade = databaseFacade;
 
     public void Configure(EntityTypeBuilder<User> builder)
     {

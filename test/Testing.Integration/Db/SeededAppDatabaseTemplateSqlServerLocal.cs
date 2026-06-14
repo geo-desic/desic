@@ -15,12 +15,12 @@ public sealed class SeededAppDatabaseTemplateSqlServerLocal(string connectionStr
 {
     private List<SqlServerDatabaseFile>? _backupFileList;
     private string? _connectionStringApi;
-    private readonly string _connectionStringInitialization = connectionStringInitialization ?? throw new ArgumentNullException(nameof(connectionStringInitialization));
+    private readonly string _connectionStringInitialization = connectionStringInitialization;
     private string? _connectionStringMigrations;
     private bool? _contained;
-    private readonly string _backupDirectoryPath = backupDirectoryPath ?? throw new ArgumentNullException(nameof(backupDirectoryPath));
+    private readonly string _backupDirectoryPath = backupDirectoryPath;
     private string? _databaseBackupFilePath;
-    private readonly InitializeApplicationDatabaseOptions _options = options ?? throw new ArgumentNullException(nameof(options));
+    private readonly InitializeApplicationDatabaseOptions _options = options;
     private readonly string _databaseName = $"{Constants.DatabaseName.ToLowerInvariant()}_template_{Guid.CreateVersion7():N}";
 
     public IReadOnlyList<SqlServerDatabaseFile> GetBackupFileList() => _backupFileList?.AsReadOnly() ?? throw Exceptions.DatabaseNotInitialized();

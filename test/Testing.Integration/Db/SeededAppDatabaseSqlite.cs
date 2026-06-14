@@ -7,7 +7,7 @@ namespace Desic.Testing.Integration.Db;
 public sealed class SeededAppDatabaseSqlite(string databaseTemplateFilePath) : IDatabaseSqlite
 {
     private readonly EmptyDatabaseSqlite _database = new(databaseDirectoryPath: Path.GetDirectoryName(databaseTemplateFilePath) ?? throw new Exception($"Could not get directory from database template file path: {databaseTemplateFilePath}"));
-    private readonly string _databaseTemplateFilePath = databaseTemplateFilePath ?? throw new ArgumentNullException(nameof(databaseTemplateFilePath));
+    private readonly string _databaseTemplateFilePath = databaseTemplateFilePath;
 
     public string DatabaseDirectoryPath => _database.DatabaseDirectoryPath;
     public string DatabaseFilePath => _database.DatabaseFilePath;

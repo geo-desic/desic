@@ -12,11 +12,11 @@ namespace Desic.Infrastructure.Data.SqlServer;
 
 public sealed class InitializeApplicationDatabaseRequestHandler(IConfiguration config, IOptions<InitializeApplicationDatabaseOptions> options, ILogger<InitializeApplicationDatabaseRequestHandler> logger) : IRequestHandler<InitializeApplicationDatabaseRequest, Task>
 {
-    private readonly IConfiguration _config = config ?? throw new ArgumentNullException(nameof(config));
+    private readonly IConfiguration _config = config;
     private bool _contained;
     private string? _databaseName;
     private readonly ILogger<InitializeApplicationDatabaseRequestHandler> _logger = logger ?? NullLogger<InitializeApplicationDatabaseRequestHandler>.Instance;
-    private readonly InitializeApplicationDatabaseOptions _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
+    private readonly InitializeApplicationDatabaseOptions _options = options.Value;
 
     public async Task Handle(InitializeApplicationDatabaseRequest request, CancellationToken cancellationToken)
     {

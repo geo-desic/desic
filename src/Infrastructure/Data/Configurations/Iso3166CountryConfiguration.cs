@@ -8,7 +8,7 @@ namespace Desic.Infrastructure.Data.Configurations;
 
 internal class Iso3166CountryConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Iso3166Country>
 {
-    private readonly DatabaseFacade _databaseFacade = databaseFacade ?? throw new ArgumentNullException(nameof(databaseFacade));
+    private readonly DatabaseFacade _databaseFacade = databaseFacade;
 
     public void Configure(EntityTypeBuilder<Iso3166Country> builder)
     {

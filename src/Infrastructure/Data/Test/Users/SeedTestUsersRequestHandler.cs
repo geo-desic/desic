@@ -9,8 +9,8 @@ namespace Desic.Infrastructure.Data.Test.Users;
 
 public sealed class SeedTestUsersRequestHandler(ApplicationDbContext context, ILogger<SeedTestUsersRequestHandler> logger) : IRequestHandler<SeedTestUsersRequest, Task<SeedTestUsersResult>>
 {
-    private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
-    private readonly ILogger<SeedTestUsersRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<SeedTestUsersRequestHandler> _logger = logger;
 
     private const int DefaultCount = 10;
     private const int LogEventId = LogEvents.SeedTestUsers;

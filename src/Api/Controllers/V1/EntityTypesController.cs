@@ -12,8 +12,8 @@ namespace Desic.Api.Controllers.V1;
 [Route("v1/[controller]")]
 public class EntityTypesController(ILogger<EntityTypesController> logger, IMediator mediator) : ApiControllerBase
 {
-    private readonly ILogger<EntityTypesController> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+    private readonly ILogger<EntityTypesController> _logger = logger;
+    private readonly IMediator _mediator = mediator;
 
     [HttpGet]
     [ProducesResponseType(typeof(ListEntityTypesResult), StatusCodes.Status200OK)]

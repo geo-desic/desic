@@ -10,7 +10,7 @@ public sealed class SeededAppDatabaseSqlServerLocal(SeededAppDatabaseTemplateSql
     private readonly EmptyDatabaseSqlServerLocal _database = new(connectionString: databaseTemplate.ConnectionStringInitialization, contained: databaseTemplate.IsContained,
         databaseCreator: async (connectionString, databaseName, contained) => await SqlServerOperations.RestoreDatabase(connectionString: connectionString, databaseName: databaseName, backupFilePath: databaseTemplate.BackupFilePath,
             backupDatabaseName: databaseTemplate.DatabaseName, backupFileList: databaseTemplate.GetBackupFileList()));
-    private readonly SeededAppDatabaseTemplateSqlServerLocal _databaseTemplate = databaseTemplate ?? throw new ArgumentNullException(nameof(databaseTemplate));
+    private readonly SeededAppDatabaseTemplateSqlServerLocal _databaseTemplate = databaseTemplate;
 
     public string DatabaseName => _database.DatabaseName;
     public SqlConnection GetSqlServerConnection() => new(_connectionString ?? throw Exceptions.DatabaseNotInitialized());

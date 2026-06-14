@@ -9,8 +9,8 @@ namespace Desic.Infrastructure.Data.Labels;
 
 public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogger<SeedLabelsRequestHandler> logger) : IRequestHandler<SeedLabelsRequest, Task<SeedLabelsResult>>
 {
-    private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
-    private readonly ILogger<SeedLabelsRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<SeedLabelsRequestHandler> _logger = logger;
 
     private const int LogEventId = LogEvents.SeedLabels;
 

@@ -7,9 +7,9 @@ namespace Desic.Api.Common;
 
 public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IHostEnvironment environment, IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
-    private readonly ILogger<GlobalExceptionHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IHostEnvironment _environment = environment ?? throw new ArgumentNullException(nameof(environment));
-    private readonly IProblemDetailsService _problemDetailsService = problemDetailsService ?? throw new ArgumentNullException(nameof(problemDetailsService));
+    private readonly ILogger<GlobalExceptionHandler> _logger = logger;
+    private readonly IHostEnvironment _environment = environment;
+    private readonly IProblemDetailsService _problemDetailsService = problemDetailsService;
 
     internal const string ExtensionExceptionTypeKey = "exceptionType";
     internal const string ExtensionTraceIdKey = "traceId";

@@ -10,7 +10,7 @@ public sealed class SqlServerContainer(string image = Containers.DefaultImageSql
 {
     private string? _connectionString;
     private readonly MsSqlContainer _container = waitStrategy == null ? new MsSqlBuilder(image).Build() : new MsSqlBuilder(image).WithWaitStrategy(waitStrategy).Build();
-    private readonly string _image = image ?? throw new ArgumentNullException(nameof(image));
+    private readonly string _image = image;
 
     public SqlConnection GetSqlServerConnection() => new(_connectionString ?? throw Exceptions.DatabaseNotInitialized());
     public string GetConnectionString() => _connectionString ?? throw Exceptions.DatabaseNotInitialized();

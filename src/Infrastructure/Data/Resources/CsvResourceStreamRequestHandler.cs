@@ -7,7 +7,7 @@ namespace Desic.Infrastructure.Data.Resources;
 
 public class CsvResourceStreamRequestHandler<T>(ILogger<CsvResourceStreamRequestHandler<T>> logger)
 {
-    private readonly ILogger<CsvResourceStreamRequestHandler<T>> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    private readonly ILogger<CsvResourceStreamRequestHandler<T>> _logger = logger;
 
     public async IAsyncEnumerable<T> Handle(CsvResourceStreamRequest<T> request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {

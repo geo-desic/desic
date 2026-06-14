@@ -10,9 +10,9 @@ namespace Desic.Application.Iso3166Countries.List;
 
 public sealed class ListIso3166CountriesRequestHandler(ILogger<ListIso3166CountriesRequestHandler> logger, IApplicationDbContext dbContext, IValidator<IOrderingMethod> validator) : IRequestHandler<ListIso3166CountriesRequest, Task<Result<ListIso3166CountriesResult>>>
 {
-    private readonly ILogger<ListIso3166CountriesRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IApplicationDbContext _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-    private readonly IValidator<IOrderingMethod> _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+    private readonly ILogger<ListIso3166CountriesRequestHandler> _logger = logger;
+    private readonly IApplicationDbContext _dbContext = dbContext;
+    private readonly IValidator<IOrderingMethod> _validator = validator;
     internal const bool IncludeTotalCountAllowed = true;
     private const int LogEventId = LogEvents.ListIso3166Countries;
     internal const int MaximumAllowedCount = 300;

@@ -5,10 +5,10 @@ namespace Desic.Api.BackgroundServices;
 
 public class StartupBackgroundService(IConfiguration config, IWebHostEnvironment environment, IServiceScopeFactory serviceScopeFactory, StartupHealthCheck startupHealthCheck) : BackgroundService
 {
-    private readonly IConfiguration _config = config ?? throw new ArgumentNullException(nameof(config));
-    private readonly IWebHostEnvironment _environment = environment ?? throw new ArgumentNullException(nameof(environment));
-    private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory ?? throw new ArgumentNullException(nameof(serviceScopeFactory));
-    private readonly StartupHealthCheck _startupHealthCheck = startupHealthCheck ?? throw new ArgumentNullException(nameof(startupHealthCheck));
+    private readonly IConfiguration _config = config;
+    private readonly IWebHostEnvironment _environment = environment;
+    private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+    private readonly StartupHealthCheck _startupHealthCheck = startupHealthCheck;
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {

@@ -11,9 +11,9 @@ namespace Desic.Infrastructure.Data.Iso3166Countries;
 public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext context, ILogger<SeedIso3166CountriesRequestHandler> logger, IMediator mediator) : IRequestHandler<SeedIso3166CountriesRequest, Task<SeedIso3166CountriesResult>>
 {
     private int _batchNumber = 0;
-    private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
-    private readonly ILogger<SeedIso3166CountriesRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+    private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<SeedIso3166CountriesRequestHandler> _logger = logger;
+    private readonly IMediator _mediator = mediator;
 
     private const int DefaultBatchSize = 50;
     private const int LogEventId = LogEvents.SeedIso3166Countries;

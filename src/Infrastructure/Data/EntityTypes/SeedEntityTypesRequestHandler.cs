@@ -8,8 +8,8 @@ namespace Desic.Infrastructure.Data.EntityTypes;
 
 public sealed class SeedEntityTypesRequestHandler(ApplicationDbContext context, ILogger<SeedEntityTypesRequestHandler> logger) : IRequestHandler<SeedEntityTypesRequest, Task<SeedEntityTypesResult>>
 {
-    private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
-    private readonly ILogger<SeedEntityTypesRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<SeedEntityTypesRequestHandler> _logger = logger;
 
     private const int LogEventId = LogEvents.SeedEntityTypes;
 

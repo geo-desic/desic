@@ -18,9 +18,9 @@ namespace Desic.Infrastructure.Data;
 
 public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext context, ILogger<SeedApplicationDatabaseRequestHandler> logger, IMediator mediator, IOptions<SeedApplicationDatabaseOptions> seedingOptions) : IRequestHandler<SeedApplicationDatabaseRequest, Task>
 {
-    private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
-    private readonly ILogger<SeedApplicationDatabaseRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+    private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<SeedApplicationDatabaseRequestHandler> _logger = logger;
+    private readonly IMediator _mediator = mediator;
     private readonly SeedApplicationDatabaseOptions? _options = seedingOptions?.Value;
 
     internal const SeedApplicationDatabaseMethod DefaultSeedingMethod = SeedApplicationDatabaseMethod.Fast;

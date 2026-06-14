@@ -17,7 +17,7 @@ public sealed class SeededAppDatabaseSqlServerContainer(SeededAppDatabaseTemplat
     private static readonly TimeSpan DatabaseReadyTimeout = TimeSpan.FromSeconds(60);
     private const string DatabaseStartedLogMessage = $"Starting up database '{Constants.DatabaseName}'";
     private const string ServerReadyForConnectionsMessage = "SQL Server is now ready for client connections";
-    private readonly SeededAppDatabaseTemplateSqlServerContainer _databaseTemplate = databaseTemplate ?? throw new ArgumentNullException(nameof(databaseTemplate));
+    private readonly SeededAppDatabaseTemplateSqlServerContainer _databaseTemplate = databaseTemplate;
 
     public string DatabaseName => _databaseTemplate.DatabaseName;
     public SqlConnection GetSqlServerConnection() => new(_connectionString ?? throw Exceptions.DatabaseNotInitialized());

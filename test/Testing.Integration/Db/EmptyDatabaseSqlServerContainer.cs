@@ -6,8 +6,8 @@ public sealed class EmptyDatabaseSqlServerContainer(bool contained = true, strin
 {
     private string? _connectionString;
     private readonly SqlServerContainer _container = new(image);
-    private readonly string _databaseName = databaseName ?? throw new ArgumentNullException(nameof(databaseName));
-    private readonly string _image = image ?? throw new ArgumentNullException(nameof(image));
+    private readonly string _databaseName = databaseName;
+    private readonly string _image = image;
 
     public SqlConnection GetSqlServerConnection() => new(_connectionString ?? throw Exceptions.DatabaseNotInitialized());
     public string GetConnectionString() => _connectionString ?? throw Exceptions.DatabaseNotInitialized();

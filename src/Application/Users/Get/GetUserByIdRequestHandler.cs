@@ -8,8 +8,8 @@ namespace Desic.Application.Users.Get;
 
 public sealed class GetUserByIdRequestHandler(ILogger<GetUserByIdRequestHandler> logger, IApplicationDbContext dbContext) : IRequestHandler<GetUserByIdRequest, Task<Result<User>>>
 {
-    private readonly ILogger<GetUserByIdRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IApplicationDbContext _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+    private readonly ILogger<GetUserByIdRequestHandler> _logger = logger;
+    private readonly IApplicationDbContext _dbContext = dbContext;
 
     private const int LogEventId = LogEvents.GetUser;
 

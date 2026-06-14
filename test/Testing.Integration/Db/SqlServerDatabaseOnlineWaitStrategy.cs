@@ -7,7 +7,7 @@ namespace Desic.Testing.Integration.Db;
 
 public sealed class SqlServerDatabaseOnlineWaitStrategy(string databaseName) : IWaitUntil
 {
-    private readonly string _databaseName = databaseName ?? throw new ArgumentNullException(nameof(databaseName));
+    private readonly string _databaseName = databaseName;
 
     public async Task<bool> UntilAsync(IContainer container)
     {

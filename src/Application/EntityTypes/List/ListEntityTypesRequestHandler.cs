@@ -10,9 +10,9 @@ namespace Desic.Application.EntityTypes.List;
 
 public sealed class ListEntityTypesRequestHandler(ILogger<ListEntityTypesRequestHandler> logger, IApplicationDbContext dbContext, IValidator<IOrderingMethod> validator) : IRequestHandler<ListEntityTypesRequest, Task<Result<ListEntityTypesResult>>>
 {
-    private readonly ILogger<ListEntityTypesRequestHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IApplicationDbContext _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-    private readonly IValidator<IOrderingMethod> _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+    private readonly ILogger<ListEntityTypesRequestHandler> _logger = logger;
+    private readonly IApplicationDbContext _dbContext = dbContext;
+    private readonly IValidator<IOrderingMethod> _validator = validator;
     internal const bool IncludeTotalCountAllowed = true;
     private const int LogEventId = LogEvents.ListEntityTypes;
     internal const int MaximumAllowedCount = 200;
