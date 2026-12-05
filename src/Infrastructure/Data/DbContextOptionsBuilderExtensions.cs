@@ -1,4 +1,5 @@
-﻿using DispatchR;
+﻿using Desic.Infrastructure.Data.Interceptors;
+using DispatchR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,6 +8,10 @@ namespace Desic.Infrastructure.Data;
 // see DbContextOptionsBuilder.UseSeeding at https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.dbcontextoptionsbuilder.useseeding?view=efcore-10.0
 public static class DbContextOptionsBuilderExtensions
 {
+    // requires the services registered by DependencyInjection.AddApplicationDbContextInterceptors (also part of AddInfrastructure)
+    public static DbContextOptionsBuilder UseApplicationDbContextInterceptors(this DbContextOptionsBuilder options, IServiceProvider serviceProvider)
+        => options.AddInterceptors(serviceProvider.GetRequiredService<AuditingInterceptor>());
+
     public static DbContextOptionsBuilder UseApplicationDbContextSeeding(this DbContextOptionsBuilder options, IServiceProvider serviceProvider)
     {
         // this is needed because EF tooling does not (yet?) support async

@@ -2,8 +2,6 @@ using AwesomeAssertions;
 using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
-using Desic.Domain.Common.Extensions;
-using Desic.Domain.Labels;
 using Desic.Domain.Users.Test;
 using Desic.Testing.Integration;
 using Desic.Testing.Integration.Db;
@@ -58,7 +56,7 @@ public class CreateUserRequestHandlerTests(SeededAppDatabase testDatabase) : Tes
         await using var scope = ServiceProvider.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
         var user = new Domain.Users.User { Id = dbContext.CreateSequentialGuid(), Username = TestUsers.User01Active.Username }; // exists in seeded data
-        user.SetCreatedAndModifiedBy(by: SystemLabels.System);
+        // the audit values are filled in by the AuditingInterceptor when saving
         dbContext.Users.Add(user);
 
         // act

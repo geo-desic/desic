@@ -1,6 +1,7 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Common.Interfaces;
 using Desic.Infrastructure.Data;
+using Desic.Infrastructure.Data.Interceptors;
 using DispatchR.Abstractions.Send;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,10 @@ public class DependencyInjectionTests
 
         // assert
         serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IApplicationDbContext)).Should().NotBeNull();
+        // the services the ApplicationDbContext interceptors depend on
+        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(AuditingInterceptor)).Should().NotBeNull();
+        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(ICurrentActor)).Should().NotBeNull();
+        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(TimeProvider)).Should().NotBeNull();
         // at least one request handler is registered
         serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IRequestHandler<SeedApplicationDatabaseRequest, Task>)).Should().NotBeNull();
         // at least one IOptions is registered

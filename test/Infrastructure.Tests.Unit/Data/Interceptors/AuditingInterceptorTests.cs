@@ -1,0 +1,164 @@
+using AwesomeAssertions;
+using Desic.Application.Common.Interfaces;
+using Desic.Domain.Common.Extensions;
+using Desic.Domain.Common.Interfaces;
+using Desic.Domain.Labels;
+using Desic.Domain.Tags;
+using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data;
+using Desic.Infrastructure.Data.Interceptors;
+using Desic.Shared.Extensions;
+using Microsoft.EntityFrameworkCore;
+
+namespace Desic.Infrastructure.Tests.Unit.Data.Interceptors;
+
+public class AuditingInterceptorTests
+{
+    private static readonly DateTime Now = new(2030, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime ExplicitOn = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly IReadOnlyMinimalEntity CurrentActor = TestUsers.User01Active; // differs from the explicit "by" (System label) below
+    private static readonly IReadOnlyMinimalEntity ExplicitBy = SystemLabels.System;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveChanges_AddedEntityWithoutAuditValues_CreatedAndModifiedSetToCurrentActorAndNow(bool async)
+    {
+        // arrange
+        await using var context = NewContext();
+        var tag = new Tag { Id = 1.ToGuid(), Name = "name" };
+        context.Tags.Add(tag);
+
+        // act
+        await SaveChanges(context, async);
+
+        // assert
+        AssertCreated(tag, CurrentActor, Now);
+        AssertModified(tag, CurrentActor, Now);
+    }
+
+    [Fact]
+    public async Task SaveChanges_AddedEntityWithExplicitAuditValues_AuditValuesUnchanged()
+    {
+        // arrange
+        await using var context = NewContext();
+        var tag = new Tag { Id = 1.ToGuid(), Name = "name" };
+        tag.SetCreatedAndModifiedBy(ExplicitBy, on: ExplicitOn);
+        context.Tags.Add(tag);
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        AssertCreated(tag, ExplicitBy, ExplicitOn);
+        AssertModified(tag, ExplicitBy, ExplicitOn);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveChanges_ModifiedEntityWithoutExplicitModifiedValues_ModifiedSetToCurrentActorAndNowCreatedUnchanged(bool async)
+    {
+        // arrange
+        await using var context = NewContext();
+        var tag = await AddTagWithExplicitAuditValues(context);
+        tag.Name = "changed";
+
+        // act
+        await SaveChanges(context, async);
+
+        // assert
+        AssertCreated(tag, ExplicitBy, ExplicitOn);
+        AssertModified(tag, CurrentActor, Now);
+    }
+
+    [Fact]
+    public async Task SaveChanges_ModifiedEntityWithExplicitModifiedValues_AuditValuesUnchanged()
+    {
+        // arrange
+        var explicitModifiedOn = ExplicitOn.AddDays(1);
+        await using var context = NewContext();
+        var tag = await AddTagWithExplicitAuditValues(context);
+        tag.Name = "changed";
+        tag.SetModifiedBy(ExplicitBy, on: explicitModifiedOn);
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        AssertCreated(tag, ExplicitBy, ExplicitOn);
+        AssertModified(tag, ExplicitBy, explicitModifiedOn);
+    }
+
+    [Fact]
+    public async Task SaveChanges_UnchangedEntity_AuditValuesUnchanged()
+    {
+        // arrange
+        await using var context = NewContext();
+        var tag = await AddTagWithExplicitAuditValues(context);
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        AssertCreated(tag, ExplicitBy, ExplicitOn);
+        AssertModified(tag, ExplicitBy, ExplicitOn);
+    }
+
+    #region helpers
+    private static ApplicationDbContext NewContext()
+    {
+        var interceptor = new AuditingInterceptor(new FixedCurrentActor(CurrentActor), new FixedTimeProvider(Now));
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.CreateVersion7().ToString()) // unique name ensures isolation between tests
+            .AddInterceptors(interceptor)
+            .Options;
+        var result = new ApplicationDbContext(options);
+        result.Database.EnsureCreated();
+        return result;
+    }
+
+    // returns the tag tracked (unchanged) after it has been saved with explicit audit values and reloaded
+    private static async Task<Tag> AddTagWithExplicitAuditValues(ApplicationDbContext context)
+    {
+        var tag = new Tag { Id = 1.ToGuid(), Name = "name" };
+        tag.SetCreatedAndModifiedBy(ExplicitBy, on: ExplicitOn);
+        context.Tags.Add(tag);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        context.ChangeTracker.Clear();
+        return await context.Tags.AsTracking().SingleAsync(x => x.Id == tag.Id, TestContext.Current.CancellationToken);
+    }
+
+    private static async Task SaveChanges(ApplicationDbContext context, bool async)
+    {
+        if (async) await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        else context.SaveChanges();
+    }
+
+    private static void AssertCreated(ICreatable item, IReadOnlyMinimalEntity by, DateTime on)
+    {
+        item.CreatedById.Should().Be(by.Id);
+        item.CreatedByName.Should().Be((by as IReadOnlyNameable)?.Name);
+        item.CreatedByTypeId.Should().Be(by.SystemEntityType.Id);
+        item.CreatedOn.Should().Be(on);
+    }
+
+    private static void AssertModified(IModifiable item, IReadOnlyMinimalEntity by, DateTime on)
+    {
+        item.ModifiedById.Should().Be(by.Id);
+        item.ModifiedByName.Should().Be((by as IReadOnlyNameable)?.Name);
+        item.ModifiedByTypeId.Should().Be(by.SystemEntityType.Id);
+        item.ModifiedOn.Should().Be(on);
+    }
+
+    private sealed class FixedCurrentActor(IReadOnlyMinimalEntity actor) : ICurrentActor
+    {
+        public IReadOnlyMinimalEntity Actor { get; } = actor;
+    }
+
+    private sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(utcNow);
+    }
+    #endregion
+}

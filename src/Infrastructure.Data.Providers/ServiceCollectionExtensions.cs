@@ -11,14 +11,18 @@ namespace Desic.Infrastructure.Data.Providers;
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationDbContext(this IServiceCollection services, string dbProvider, string? connectionString, string? migrationsAssembly = null, Action<IServiceProvider, DbContextOptionsBuilder>? configure = null)
-        => services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
-        {
-            options.UseApplicationDbProvider(dbProvider: dbProvider, connectionString: connectionString, migrationsAssembly: migrationsAssembly);
-            configure?.Invoke(serviceProvider, options);
-        });
+        => services
+            .AddApplicationDbContextInterceptors()
+            .AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+            {
+                options.UseApplicationDbProvider(serviceProvider: serviceProvider, dbProvider: dbProvider, connectionString: connectionString, migrationsAssembly: migrationsAssembly);
+                configure?.Invoke(serviceProvider, options);
+            });
 
-    public static DbContextOptionsBuilder UseApplicationDbProvider(this DbContextOptionsBuilder options, string dbProvider, string? connectionString, string? migrationsAssembly = null)
-        => dbProvider switch
+    // requires the services registered by AddApplicationDbContextInterceptors (also part of AddInfrastructure)
+    public static DbContextOptionsBuilder UseApplicationDbProvider(this DbContextOptionsBuilder options, IServiceProvider serviceProvider, string dbProvider, string? connectionString, string? migrationsAssembly = null)
+    {
+        _ = dbProvider switch
         {
             DbProviders.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(connectionString, x =>
             {
@@ -30,4 +34,6 @@ public static class ServiceCollectionExtensions
             })),
             _ => throw new NotSupportedException($"Unsupported db provider: {dbProvider}"),
         };
+        return options.UseApplicationDbContextInterceptors(serviceProvider);
+    }
 }

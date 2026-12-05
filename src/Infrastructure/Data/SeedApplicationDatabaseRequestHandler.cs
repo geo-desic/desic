@@ -17,12 +17,13 @@ using Microsoft.Extensions.Options;
 
 namespace Desic.Infrastructure.Data;
 
-public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext context, ILogger<SeedApplicationDatabaseRequestHandler> logger, IMediator mediator, IOptions<SeedApplicationDatabaseOptions> seedingOptions) : IRequestHandler<SeedApplicationDatabaseRequest, Task>
+public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext context, ILogger<SeedApplicationDatabaseRequestHandler> logger, IMediator mediator, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider) : IRequestHandler<SeedApplicationDatabaseRequest, Task>
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SeedApplicationDatabaseRequestHandler> _logger = logger;
     private readonly IMediator _mediator = mediator;
     private readonly SeedApplicationDatabaseOptions _options = seedingOptions.Value;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
     internal const SeedApplicationDatabaseMethod DefaultSeedingMethod = SeedApplicationDatabaseMethod.Fast;
 
@@ -64,9 +65,11 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
         }
     }
 
+    private DateTime UtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
+
     private Process CreateProcessUnpersisted()
     {
-        var now = DateTime.UtcNow;
+        var now = UtcNow();
         var by = new Process
         {
             Id = _context.CreateSequentialGuid(),
@@ -88,7 +91,7 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
     {
         _logger.LogDebug("Completing process: id = {ProcessId}; name = {ProcessName}", process.Id, process.Name);
         _context.Processes.Attach(process); // _context.ChangeTracker.Clear() has likely been called since process was created
-        process.CompletedOn = DateTime.UtcNow;
+        process.CompletedOn = UtcNow();
         await _context.SaveChangesAsync(cancellationToken: cancellationToken);
     }
 
@@ -103,7 +106,7 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
         _logger.LogDebug("Failing process: id = {ProcessId}; name = {ProcessName}", process.Id, process.Name);
         if (processPersisted) _context.Processes.Attach(process); // _context.ChangeTracker.Clear() has likely been called since process was created
         else _context.Processes.Add(process);
-        process.FailedOn = DateTime.UtcNow;
+        process.FailedOn = UtcNow();
         process.Message = message.Left(Process.MaxLengthMessage);
         await _context.SaveChangesAsync(cancellationToken: cancellationToken);
     }

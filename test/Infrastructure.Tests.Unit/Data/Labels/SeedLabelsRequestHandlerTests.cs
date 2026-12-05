@@ -37,7 +37,7 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
         // arrange
         await Setup();
         var expected = ExpectedEntities().ToList();
-        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger);
+        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger, timeProvider: TimeProvider.System);
         var request = new SeedLabelsRequest { By = _by, Method = method };
 
         // act
@@ -58,7 +58,7 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
         // arrange
         // seed one so fast method should skip seeding altogether
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger);
+        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger, timeProvider: TimeProvider.System);
         var request = new SeedLabelsRequest { By = _by, Method = SeedApplicationDatabaseMethod.Fast };
 
         // act
@@ -79,7 +79,7 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
         // seed one that is already correct (i.e. does not need to be updated or deleted)
         await Setup(seededEntity: _seededEntity);
         var expected = ExpectedEntities().ToList();
-        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger);
+        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger, timeProvider: TimeProvider.System);
         var request = new SeedLabelsRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -102,7 +102,7 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
         _seededEntity.Name = "NeedsToBeUpdated";
         await Setup(seededEntity: _seededEntity);
         var expected = ExpectedEntities().ToList();
-        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger);
+        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger, timeProvider: TimeProvider.System);
         var request = new SeedLabelsRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -124,11 +124,11 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
         // arrange
         // seed one additional non-seeded entity that should not be deleted
         var seededEntity = new Label { Id = Guid.AllBitsSet, Name = "ShouldNotBeDeleted" }; // should not match any seeded entities due to Id value
-        seededEntity.SetCreatedAndModifiedBy(_by);
+        seededEntity.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: seededEntity);
         var expected = ExpectedEntities().ToList();
         expected.Add(seededEntity);
-        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger);
+        var handler = new SeedLabelsRequestHandler(context: DbContext, logger: _logger, timeProvider: TimeProvider.System);
         var request = new SeedLabelsRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act

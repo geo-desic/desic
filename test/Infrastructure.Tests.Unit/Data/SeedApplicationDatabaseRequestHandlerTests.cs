@@ -25,7 +25,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
     {
         // arrange
         Setup();
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: NewOptions(enabled: false));
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: NewOptions(enabled: false), timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // act
@@ -46,7 +46,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         var options = NewOptions();
         options.Value.EntityTypes!.Enabled = true;
         options.Value.EntityTypes!.Method = expectedMethod;
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // act
@@ -68,7 +68,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         var options = NewOptions();
         options.Value.Labels!.Enabled = true;
         options.Value.Labels!.Method = expectedMethod;
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // act
@@ -90,7 +90,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         var options = NewOptions();
         options.Value.Iso3166Countries!.Enabled = true;
         options.Value.Iso3166Countries!.Method = expectedMethod;
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // act
@@ -114,7 +114,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         var options = NewOptions(testEnabled: testEnabled);
         options.Value.Test!.Users!.Enabled = true;
         options.Value.Test!.Users!.Method = expectedMethod;
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // act
@@ -134,7 +134,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         Setup(includeSeedEntityTypes: false);
         _mediator.Setup(x => x.Send(It.IsAny<SeedEntityTypesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
         var options = NewOptions(individualEntitiesEnabled: true);
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
         var act = async () => await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -151,7 +151,7 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
         Setup(includeSeedIso3166Countries: false);
         _mediator.Setup(x => x.Send(It.IsAny<SeedIso3166CountriesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
         var options = NewOptions(individualEntitiesEnabled: true);
-        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options, timeProvider: TimeProvider.System);
         var request = new SeedApplicationDatabaseRequest();
 
         // seed process dependencies to ensure process can be persisted

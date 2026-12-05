@@ -32,7 +32,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
     {
         // these need to exist due to foreign key constraints
         _dbSet = DbContext.Iso3166Countries;
-        _seededEntity.SetCreatedAndModifiedBy(_by);
+        _seededEntity.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
         DbContext.EntityTypes.AddRange(SystemEntityTypes.Label.ToEntity(), SystemEntityTypes.Iso3166Country.ToEntity());
         DbContext.Labels.Add(_by);
         DbContext.SaveChanges();
@@ -46,7 +46,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         // arrange
         await Setup();
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = method };
 
         // act
@@ -67,7 +67,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         // arrange
         // seed one so fast method should skip seeding altogether
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Fast };
 
         // act
@@ -88,7 +88,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         // seed one that is already correct (i.e. does not need to be updated or deleted)
         await Setup(seededEntity: _seededEntity);
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -111,7 +111,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         _seededEntity.Name = "NeedsToBeUpdated";
         await Setup(seededEntity: _seededEntity);
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -132,10 +132,10 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         // arrange
         // seed one that needs to be deleted
         var seededEntity = new Iso3166Country { Id = Guid.AllBitsSet, IsoId = -1, Alpha2 = "zz", Alpha3 = $"zzz", Name = "NeedsToBeDeleted" }; // nonexistent in expected entities: IsoId = -1
-        seededEntity.SetCreatedAndModifiedBy(_by);
+        seededEntity.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: seededEntity);
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -155,10 +155,10 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
     {
         // arrange
         // seed one that is soft deleted but otherwise equivalent to a referenced entity
-        _seededEntity.SetDeletedAndModifiedBy(_by);
+        _seededEntity.SetDeletedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: _seededEntity);
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
         // act
@@ -177,9 +177,9 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
     public async Task Handle_SeedingMethodFastWithOnlySoftDeletedEntities_SkipsSeeding()
     {
         // arrange
-        _seededEntity.SetDeletedAndModifiedBy(_by);
+        _seededEntity.SetDeletedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, timeProvider: TimeProvider.System);
         var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Fast };
 
         // act
@@ -196,7 +196,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         for (var i = 1; i <= count; ++i)
         {
             var item = EntityFromIndex(index: i);
-            item.SetCreatedAndModifiedBy(_by);
+            item.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
             yield return item;
         }
     }

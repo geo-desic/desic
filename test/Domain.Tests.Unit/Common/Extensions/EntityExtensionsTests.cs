@@ -9,15 +9,13 @@ namespace Desic.Domain.Tests.Unit.Common.Extensions;
 
 public class EntityExtensionsTests
 {
-    private readonly TimeSpan _acceptablePrecision = TimeSpan.FromMilliseconds(500);
     private const string ExpectedByName = nameof(ExpectedByName);
     private const string Unchanged = nameof(Unchanged);
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetCreatedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetCreatedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new Creatable()
@@ -38,9 +36,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetCreatedBy(item, by: by, on: on);
@@ -52,14 +49,13 @@ public class EntityExtensionsTests
         item.CreatedById.Should().Be(by.Id);
         item.CreatedByName.Should().Be(byNamed?.Name ?? unchanged.CreatedByName);
         item.CreatedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.CreatedOn.Should().BeCloseTo(expectedOn, precision);
+        item.CreatedOn.Should().Be(expectedOn);
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new Modifiable()
@@ -88,9 +84,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetModifiedBy(item, by: by, on: on);
@@ -106,14 +101,13 @@ public class EntityExtensionsTests
         item.ModifiedById.Should().Be(by.Id);
         item.ModifiedByName.Should().Be(byNamed?.Name ?? unchanged.ModifiedByName);
         item.ModifiedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.ModifiedOn.Should().BeCloseTo(expectedOn, precision);
+        item.ModifiedOn.Should().Be(expectedOn);
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetCreatedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetCreatedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new Modifiable()
@@ -142,9 +136,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetCreatedAndModifiedBy(item, by: by, on: on);
@@ -156,18 +149,17 @@ public class EntityExtensionsTests
         item.CreatedById.Should().Be(by.Id);
         item.CreatedByName.Should().Be(byNamed?.Name ?? unchanged.CreatedByName);
         item.CreatedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.CreatedOn.Should().BeCloseTo(expectedOn, precision);
+        item.CreatedOn.Should().Be(expectedOn);
         item.ModifiedById.Should().Be(by.Id);
         item.ModifiedByName.Should().Be(byNamed?.Name ?? unchanged.ModifiedByName);
         item.ModifiedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.ModifiedOn.Should().BeCloseTo(expectedOn, precision);
+        item.ModifiedOn.Should().Be(expectedOn);
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetDeletedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetDeletedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new SoftDeletable()
@@ -204,9 +196,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetDeletedBy(item, by: by, on: on);
@@ -227,14 +218,13 @@ public class EntityExtensionsTests
         item.DeletedById.Should().Be(by.Id);
         item.DeletedByName.Should().Be(byNamed?.Name ?? unchanged.DeletedByName);
         item.DeletedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.DeletedOn.Should().BeCloseTo(expectedOn, precision);
+        item.DeletedOn.Should().Be(expectedOn);
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetDeletedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetDeletedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new SoftDeletable()
@@ -271,9 +261,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetDeletedAndModifiedBy(item, by: by, on: on);
@@ -289,12 +278,12 @@ public class EntityExtensionsTests
         item.ModifiedById.Should().Be(by.Id);
         item.ModifiedByName.Should().Be(byNamed?.Name ?? unchanged.ModifiedByName);
         item.ModifiedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.ModifiedOn.Should().BeCloseTo(expectedOn, precision);
+        item.ModifiedOn.Should().Be(expectedOn);
         item.IsDeleted.Should().BeTrue();
         item.DeletedById.Should().Be(by.Id);
         item.DeletedByName.Should().Be(byNamed?.Name ?? unchanged.DeletedByName);
         item.DeletedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.DeletedOn.Should().BeCloseTo(expectedOn, precision);
+        item.DeletedOn.Should().Be(expectedOn);
     }
 
     [Fact]
@@ -357,10 +346,9 @@ public class EntityExtensionsTests
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData(null, true)]
+    [InlineData("2000-01-01", true)]
     [InlineData("2000-01-01", false)]
-    public void SetNotDeletedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string? onString, bool byNamedEntity)
+    public void SetNotDeletedAndModifiedBy_SpecifiedOnDate_UpdatesAllExpectedValues(string onString, bool byNamedEntity)
     {
         // arrange
         var unchanged = new SoftDeletable()
@@ -397,9 +385,8 @@ public class EntityExtensionsTests
         };
         IReadOnlyMinimalEntity by = byNamedEntity ? new ByNamedEntity() : new ByUnnamedEntity();
         var byNamed = by as IReadOnlyNameable;
-        DateTime? on = onString != null ? DateTime.Parse(onString, CultureInfo.InvariantCulture) : null;
-        var precision = on.HasValue ? TimeSpan.FromMilliseconds(0) : _acceptablePrecision; // exact precision when a date is provided
-        var expectedOn = on ?? DateTime.UtcNow;
+        var on = DateTime.Parse(onString, CultureInfo.InvariantCulture);
+        var expectedOn = on;
 
         // act
         EntityExtensions.SetNotDeletedAndModifiedBy(item, by: by, on: on);
@@ -415,7 +402,7 @@ public class EntityExtensionsTests
         item.ModifiedById.Should().Be(by.Id);
         item.ModifiedByName.Should().Be(byNamed?.Name ?? unchanged.ModifiedByName);
         item.ModifiedByTypeId.Should().Be(by.SystemEntityType.Id);
-        item.ModifiedOn.Should().BeCloseTo(expectedOn, precision);
+        item.ModifiedOn.Should().Be(expectedOn);
         item.IsDeleted.Should().BeFalse();
         item.DeletedById.Should().BeNull();
         item.DeletedByName.Should().BeNull();

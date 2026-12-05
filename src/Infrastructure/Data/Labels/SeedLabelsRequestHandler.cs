@@ -8,10 +8,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Desic.Infrastructure.Data.Labels;
 
-public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogger<SeedLabelsRequestHandler> logger) : IRequestHandler<SeedLabelsRequest, Task<SeedLabelsResult>>
+public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogger<SeedLabelsRequestHandler> logger, TimeProvider timeProvider) : IRequestHandler<SeedLabelsRequest, Task<SeedLabelsResult>>
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SeedLabelsRequestHandler> _logger = logger;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
     private const int LogEventId = LogEvents.SeedLabels;
 
@@ -53,7 +54,7 @@ public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogg
                     if (existing.Name != item.Name) // so result.Updates will accurately reflect if an update occurred
                     {
                         existing.Name = item.Name;
-                        existing.SetNotDeletedAndModifiedBy(request.By);
+                        existing.SetNotDeletedAndModifiedBy(request.By, on: _timeProvider.GetUtcNow().UtcDateTime);
                         ++result.Updates;
                     }
                 }

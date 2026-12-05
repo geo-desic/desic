@@ -9,12 +9,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Desic.Infrastructure.Data.Iso3166Countries;
 
-public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext context, ILogger<SeedIso3166CountriesRequestHandler> logger, IMediator mediator) : IRequestHandler<SeedIso3166CountriesRequest, Task<SeedIso3166CountriesResult>>
+public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext context, ILogger<SeedIso3166CountriesRequestHandler> logger, IMediator mediator, TimeProvider timeProvider) : IRequestHandler<SeedIso3166CountriesRequest, Task<SeedIso3166CountriesResult>>
 {
     private int _batchNumber = 0;
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SeedIso3166CountriesRequestHandler> _logger = logger;
     private readonly IMediator _mediator = mediator;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
     private const int DefaultBatchSize = 50;
     private const int LogEventId = LogEvents.SeedIso3166Countries;
@@ -65,7 +66,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
 
         // soft deletes (any records with IsBeingSeeded == true since this was set to false for all inserts/updates above)
         _logger.LogDebug(LogEventId, "Determining if any records need to be (soft) deleted");
-        var now = DateTime.UtcNow;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         result.Deletes = await query
             .Where(c => c.IsBeingSeeded)
             .ExecuteUpdateAsync(c => c
@@ -84,6 +85,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
     {
         ++_batchNumber;
         var isoIds = batch.Select(x => x.IsoId).ToList();
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var existingByIsoId = await query.AsTracking().Where(x => isoIds.Contains(x.IsoId)).ToDictionaryAsync(x => x.IsoId, cancellationToken); // single query per batch
         foreach (var item in batch)
         {
@@ -91,7 +93,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
             {
                 item.Id = _context.CreateSequentialGuid();
                 item.IsBeingSeeded = false;
-                item.SetCreatedAndModifiedBy(request.By);
+                item.SetCreatedAndModifiedBy(request.By, on: now);
                 _context.Iso3166Countries.Add(item);
                 ++result.Inserts;
             }
@@ -101,7 +103,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
                 if (!countryExisting.IsEquivalentTo(item) || countryExisting.IsDeleted) // referenced items that were previously soft deleted are restored
                 {
                     countryExisting.UpdateFrom(item);
-                    countryExisting.SetNotDeletedAndModifiedBy(request.By);
+                    countryExisting.SetNotDeletedAndModifiedBy(request.By, on: now);
                     ++result.Updates;
                 }
             }

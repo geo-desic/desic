@@ -49,7 +49,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 //builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
 {
     // resolved lazily (when the options are first built) so hosts such as the functional tests can replace this registration
     var connectionString = dbProvider switch
@@ -57,7 +57,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         DbProviders.SqlServer => config.GetSqlServerConnectionString(ConnectionStringType.Api),
         _ => config.GetConnectionString(dbProvider),
     };
-    options.UseApplicationDbProvider(dbProvider: dbProvider, connectionString: connectionString);
+    options.UseApplicationDbProvider(serviceProvider: serviceProvider, dbProvider: dbProvider, connectionString: connectionString);
     if (config.GetValue("Databases:Application:EnableSensitiveDataLogging", false))
     {
         options.EnableSensitiveDataLogging();

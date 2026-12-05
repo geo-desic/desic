@@ -127,7 +127,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         // arrange
         // seed one additional non-system entity that should not be deleted
         var seededEntity = new User { Id = Guid.AllBitsSet, Username = "username-extra" }; // should not match any system entities due to Id and Username values
-        seededEntity.SetCreatedAndModifiedBy(_by);
+        seededEntity.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: seededEntity);
         _expectedEntities.Add(seededEntity);
         var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);

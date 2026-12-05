@@ -2,8 +2,6 @@
 using Desic.Application.Common.Extensions;
 using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
-using Desic.Domain.Common.Extensions;
-using Desic.Domain.Labels;
 using DispatchR.Abstractions.Send;
 using EntityFramework.Exceptions.Common;
 using FluentValidation;
@@ -36,8 +34,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
             IsActive = true,
             Username = request.Model.Username!
         };
-
-        user.SetCreatedAndModifiedBy(by: SystemLabels.System, on: DateTime.UtcNow);
+        // the created/modified audit values are filled in when the changes are saved (see AuditingInterceptor in Infrastructure)
 
         _dbContext.Users.Add(user);
 
