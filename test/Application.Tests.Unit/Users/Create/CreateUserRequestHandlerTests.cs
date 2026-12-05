@@ -3,6 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
 using Desic.Shared.Extensions;
+using EntityFramework.Exceptions.Common;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -88,6 +89,58 @@ public class CreateUserRequestHandlerTests
         result.Error.Should().BeOfType<ConflictError>();
         _dbContext.Verify(x => x.Users.Add(It.IsAny<Domain.Users.User>()), Times.Never());
         _dbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // some providers (e.g. sqlite) do not identify the violated constraint
+    public async Task Handle_UsernameUniqueConstraintViolatedOnSave_ConflictFailureResult(bool constraintIdentified)
+    {
+        // arrange
+        // simulates a concurrent request creating the same username after the existence check but before saving
+        Setup();
+        var exception = NewUniqueConstraintException(constraintIdentified ? [nameof(Domain.Users.User.Username)] : null);
+        _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var request = new CreateUserRequest
+        {
+            Model = new CreateUser { Username = "username" },
+        };
+
+        // act
+        var result = await handler.Handle(request, TestContext.Current.CancellationToken);
+
+        // assert
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().BeOfType<ConflictError>();
+    }
+
+    [Fact]
+    public async Task Handle_OtherUniqueConstraintViolatedOnSave_ExceptionNotHandled()
+    {
+        // arrange
+        Setup();
+        var exception = NewUniqueConstraintException([nameof(Domain.Users.User.Id)]);
+        _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var request = new CreateUserRequest
+        {
+            Model = new CreateUser { Username = "username" },
+        };
+
+        // act
+        var act = () => handler.Handle(request, TestContext.Current.CancellationToken);
+
+        // assert
+        await act.Should().ThrowExactlyAsync<UniqueConstraintException>();
+    }
+
+    private static UniqueConstraintException NewUniqueConstraintException(string[]? constraintProperties)
+    {
+        var exception = new UniqueConstraintException("unique constraint violated");
+        // normally populated by the provider specific exception processor which is why the setter is not public
+        typeof(UniqueConstraintException).GetProperty(nameof(UniqueConstraintException.ConstraintProperties))!.SetValue(exception, constraintProperties);
+        return exception;
     }
 
     private void Setup(string? usernameSeed = null, Guid? createSequentialGuidResult = null)

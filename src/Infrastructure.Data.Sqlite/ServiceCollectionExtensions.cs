@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using EntityFramework.Exceptions.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Desic.Infrastructure.Data.Sqlite;
@@ -13,6 +14,7 @@ public static class ServiceCollectionExtensions
             {
                 if (setMigrationsAssembly) x.MigrationsAssembly(typeof(IAssemblyReference).Assembly.GetName().Name);
             });
+            options.UseExceptionProcessor();
             if (useSeeding) options.UseApplicationDbContextSeeding(serviceProvider);
         });
         return services;

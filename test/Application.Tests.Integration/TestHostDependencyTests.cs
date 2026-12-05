@@ -13,6 +13,7 @@ public class TestHostDependencyTests(SeededAppDatabase testDatabase) : IAsyncLif
 
     public IConfiguration Configuration => _host.Configuration;
     public IServiceProvider ServiceProvider => _host.ServiceProvider;
+    public DbProvider DbProvider => _dbProvider;
 
     public async ValueTask InitializeAsync()
     {

@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
 
+using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
+using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
+
 namespace Desic.Testing.Integration.Hosting;
 
 public class TestWebApplicationFactory<TProgram>(string connectionString, DbProvider dbProvider) : WebApplicationFactory<TProgram> where TProgram : class
@@ -32,8 +35,8 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
             {
                 _ = dbProvider switch
                 {
-                    DbProvider.Sqlite => options.UseSqlite(connectionString: _connectionString),
-                    DbProvider.SqlServer => options.UseSqlServer(connectionString: _connectionString),
+                    DbProvider.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(connectionString: _connectionString)),
+                    DbProvider.SqlServer => SqlServerExceptionProcessor.UseExceptionProcessor(options.UseSqlServer(connectionString: _connectionString)),
                     _ => throw new NotSupportedException($"Unsupported db provider: {dbProvider}"),
                 };
             });

@@ -5,6 +5,7 @@ using Desic.Application.Common.Interfaces;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Labels;
 using DispatchR.Abstractions.Send;
+using EntityFramework.Exceptions.Common;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -26,8 +27,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         // soft deleted users are included because usernames remain reserved after deletion (and are covered by the unique index)
         if (await _dbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
         {
-            _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", request.Model.Username);
-            return new ConflictError($"A user with username '{request.Model.Username}' already exists");
+            return UsernameConflict(request.Model.Username);
         }
 
         var user = new Domain.Users.User
@@ -41,7 +41,15 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
 
         _dbContext.Users.Add(user);
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintException ex) when (IsUsernameUniqueConstraintViolation(ex))
+        {
+            // a concurrent request created a user with the same username after the check above
+            return UsernameConflict(request.Model.Username);
+        }
 
         _logger.LogDebug(LogEventId, "User was successfully persisted with id = {UserId}", user.Id);
 
@@ -52,5 +60,16 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         result.Model = user.ToModel();
 
         return result;
+    }
+
+    // the violated constraint's properties are only identified by some providers (e.g. SqlServer, not Sqlite); when unidentified
+    // the violation is assumed to be the username since it is the only unique constraint on users other than the (generated) id
+    private static bool IsUsernameUniqueConstraintViolation(UniqueConstraintException ex)
+        => ex.ConstraintProperties is null || ex.ConstraintProperties.Contains(nameof(Domain.Users.User.Username));
+
+    private ConflictError UsernameConflict(string username)
+    {
+        _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", username);
+        return new ConflictError($"A user with username '{username}' already exists");
     }
 }

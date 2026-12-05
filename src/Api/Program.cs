@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Text.Json.Serialization;
+using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
+using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
 
 using var loggerFactory = LoggerFactory.Create(loggingBuilder =>
 {
@@ -50,8 +52,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     _ = dbProvider switch
     {
-        DbProviders.Sqlite => options.UseSqlite(config.GetConnectionString(DbProviders.Sqlite)),
-        DbProviders.SqlServer => options.UseSqlServer(config.GetSqlServerConnectionString(ConnectionStringType.Api)),
+        DbProviders.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(config.GetConnectionString(DbProviders.Sqlite))),
+        DbProviders.SqlServer => SqlServerExceptionProcessor.UseExceptionProcessor(options.UseSqlServer(config.GetSqlServerConnectionString(ConnectionStringType.Api))),
         _ => throw new NotSupportedException($"Unsupported db provider: {dbProvider}"),
     };
     if (config.GetValue("Databases:Application:EnableSensitiveDataLogging", false))

@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <PackageReference Include="DispatchR.Mediator.Abstractions" />
+    <PackageReference Include="EntityFrameworkCore.Exceptions.Sqlite" />
+    <PackageReference Include="EntityFrameworkCore.Exceptions.SqlServer" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" NoWarn="NU1605" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" NoWarn="NU1605" />

@@ -7,6 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
+using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
+
 namespace Desic.Testing.Integration.Hosting;
 
 public class TestHost : IDisposable, IAsyncDisposable
@@ -32,8 +35,8 @@ public class TestHost : IDisposable, IAsyncDisposable
             {
                 _ = settings.DbProvider.Value switch
                 {
-                    DbProvider.Sqlite => options.UseSqlite(connectionString: settings.ConnectionString),
-                    DbProvider.SqlServer => options.UseSqlServer(connectionString: settings.ConnectionString),
+                    DbProvider.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(connectionString: settings.ConnectionString)),
+                    DbProvider.SqlServer => SqlServerExceptionProcessor.UseExceptionProcessor(options.UseSqlServer(connectionString: settings.ConnectionString)),
                     _ => throw new NotSupportedException($"Unsupported db provider: {settings.DbProvider}"),
                 };
             });
