@@ -147,6 +147,24 @@ public class GuidExtensionsTests
         result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
+    [Fact]
+    public void CreateSequentialGuidForSqlServer_GeneratedConcurrently_SequentialPortionsAreUnique()
+    {
+        // arrange
+        const int count = 200000;
+        var sequentialPortions = new ulong[count];
+
+        // act
+        Parallel.For(0, count, i =>
+        {
+            var bytes = Guid.CreateSequentialGuidForSqlServer().ToByteArray();
+            sequentialPortions[i] = BitConverter.ToUInt64(bytes, 8); // bytes 8-15 hold the counter
+        });
+
+        // assert
+        sequentialPortions.Distinct().Should().HaveCount(count);
+    }
+
     private class GuidAndSequentialId
     {
         public Guid Guid { get; set; }

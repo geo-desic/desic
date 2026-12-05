@@ -5,6 +5,8 @@ namespace Desic.Shared.Extensions;
 
 public static class GuidExtensions
 {
+    private static long _sqlServerSequentialGuidCounter = DateTime.UtcNow.Ticks;
+
     public static Guid ChangeGuidCharacter(this Guid guid, char value, int characterIndex)
     {
         return guid.ToString("N").ChangeGuidCharacter(value: value, characterIndex: characterIndex);
@@ -23,10 +25,9 @@ public static class GuidExtensions
         public static Guid CreateSequentialGuidForSqlServer()
         {
             var guid = Guid.NewGuid();
-            var ticks = DateTime.UtcNow.Ticks;
             var counter = BitConverter.IsLittleEndian
-                ? Interlocked.Increment(ref ticks)
-                : BinaryPrimitives.ReverseEndianness(Interlocked.Increment(ref ticks));
+                ? Interlocked.Increment(ref _sqlServerSequentialGuidCounter)
+                : BinaryPrimitives.ReverseEndianness(Interlocked.Increment(ref _sqlServerSequentialGuidCounter));
             var counterBytes = MemoryMarshal.AsBytes(new ReadOnlySpan<long>(in counter));
             var guidBytes = MemoryMarshal.AsBytes(new Span<Guid>(ref guid));
             guidBytes[08] = counterBytes[1];
