@@ -80,8 +80,7 @@ public sealed class SeededAppDatabaseTemplateSqlServerContainer(string image = C
         await _container.StopAsync();
         Console.WriteLine("Successfully stopped SqlServer container");
 
-        using var clientConfiguration = TestcontainersSettings.OS.DockerEndpointAuthConfig.GetDockerClientConfiguration(ResourceReaper.DefaultSessionId);
-        using var client = clientConfiguration.CreateClient();
+        using var client = TestcontainersSettings.OS.DockerEndpointAuthConfig.GetDockerClientBuilder(ResourceReaper.DefaultSessionId).Build();
         var model = new Docker.DotNet.Models.CommitContainerChangesParameters
         {
             ContainerID = _container.Id,

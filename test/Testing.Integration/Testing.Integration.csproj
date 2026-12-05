@@ -13,12 +13,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Transitive pin: Testcontainers.MsSql 4.11.0 depends on vulnerable SSH.NET 2025.1.0
-         (GHSA-q939-rpr3-3284, GHSA-mggc-4xg6-vcxf). Remove once Testcontainers is upgraded. -->
-    <PackageReference Include="SSH.NET" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\src\Api\Api.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure.Data.Sqlite\Infrastructure.Data.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure.Data.SqlServer\Infrastructure.Data.SqlServer.csproj" />
