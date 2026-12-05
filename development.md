@@ -10,6 +10,8 @@ While it is recommended to install both of the following, at least one will be n
 - Locally running sql server such as [LocalDB](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-express-localdb) or [Sql Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
   - LocalDB (with default service name `MSSQLLocalDB`) is currently configured as default when individual projects (e.g. [Api](src/Api), [Infrastructure.Tools.DbUpdater](src/Infrastructure.Tools.DbUpdater)) are launched
 
+To run the [AppHost](src/AppHost) project, the [Aspire CLI](https://get.aspire.dev) is also required (its version should match the Aspire packages, currently 17.x). Aspire 17+ supplies the dashboard and orchestrator (DCP) from the CLI bundle rather than from NuGet packages.
+
 ### User Secrets
 The projects use [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) to store sensitive information during development.
 

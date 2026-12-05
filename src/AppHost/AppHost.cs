@@ -11,7 +11,7 @@ IResourceBuilder<IResourceWithConnectionString>? database = null;
 Func<CommandLineArgsCallbackContext, Task> callbackArgsDbUpdater;
 Func<EnvironmentCallbackContext, Task> callbackEnvironmentApi;
 
-var projectResourceDbUpdater = builder.AddProject<Projects.Infrastructure_Tools_DbUpdater>("db-updater", launchProfileName: null)
+var projectResourceDbUpdater = builder.AddDotnetProject("db-updater", "../Infrastructure.Tools.DbUpdater/Infrastructure.Tools.DbUpdater.csproj", options => options.ExcludeLaunchProfile = true)
     .WithEnvironment("DOTNET_ENVIRONMENT", builder.Environment.EnvironmentName)
     .WithEnvironment("DbProvider", dbProvider);
 
@@ -65,7 +65,7 @@ else
 projectResourceDbUpdater
     .WithArgs(callbackArgsDbUpdater);
 
-var projectResourceApi = builder.AddProject<Projects.Api>("api")
+var projectResourceApi = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithEnvironment("DbProvider", dbProvider)
     .WithEnvironment(callbackEnvironmentApi)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
