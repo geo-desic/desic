@@ -1,0 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
+using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
+
+namespace Desic.Infrastructure.Data.Providers;
+
+// the single place where the ApplicationDbContext is bound to a database provider; when adding a new provider add a case here
+// (plus a parallel Infrastructure.Data.<Provider> library holding its migrations)
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddApplicationDbContext(this IServiceCollection services, string dbProvider, string? connectionString, string? migrationsAssembly = null, Action<IServiceProvider, DbContextOptionsBuilder>? configure = null)
+        => services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+        {
+            options.UseApplicationDbProvider(dbProvider: dbProvider, connectionString: connectionString, migrationsAssembly: migrationsAssembly);
+            configure?.Invoke(serviceProvider, options);
+        });
+
+    public static DbContextOptionsBuilder UseApplicationDbProvider(this DbContextOptionsBuilder options, string dbProvider, string? connectionString, string? migrationsAssembly = null)
+        => dbProvider switch
+        {
+            DbProviders.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(connectionString, x =>
+            {
+                if (migrationsAssembly != null) x.MigrationsAssembly(migrationsAssembly);
+            })),
+            DbProviders.SqlServer => SqlServerExceptionProcessor.UseExceptionProcessor(options.UseSqlServer(connectionString, x =>
+            {
+                if (migrationsAssembly != null) x.MigrationsAssembly(migrationsAssembly);
+            })),
+            _ => throw new NotSupportedException($"Unsupported db provider: {dbProvider}"),
+        };
+}

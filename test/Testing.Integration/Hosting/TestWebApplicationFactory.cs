@@ -1,13 +1,10 @@
 ﻿using Desic.Infrastructure.Data;
+using Desic.Infrastructure.Data.Providers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
-
-using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
-using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
 
 namespace Desic.Testing.Integration.Hosting;
 
@@ -31,15 +28,7 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
                 services.Remove(dbConnectionDescriptor);
             }
 
-            services.AddDbContext<ApplicationDbContext>(options =>
-            {
-                _ = dbProvider switch
-                {
-                    DbProvider.Sqlite => SqliteExceptionProcessor.UseExceptionProcessor(options.UseSqlite(connectionString: _connectionString)),
-                    DbProvider.SqlServer => SqlServerExceptionProcessor.UseExceptionProcessor(options.UseSqlServer(connectionString: _connectionString)),
-                    _ => throw new NotSupportedException($"Unsupported db provider: {dbProvider}"),
-                };
-            });
+            services.AddApplicationDbContext(dbProvider: dbProvider.ToString(), connectionString: _connectionString);
         });
     }
 }
