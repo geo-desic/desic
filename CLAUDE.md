@@ -87,7 +87,7 @@ Functional tests authenticate as these restricted users, so privilege regression
 ## Testing layers
 
 Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, with a matching `Type` trait used by the filters above.
-- **Unit** — isolated; dependencies mocked. May use EF Core in-memory/Sqlite where DbContext mocking is impractical (grouped as Unit for speed).
+- **Unit** — isolated; dependencies mocked. May use EF Core in-memory/Sqlite where DbContext mocking is impractical (grouped as Unit for speed). Unit projects run in xunit's full parallelization mode (`[assembly: Parallelization(Mode = ParallelMode.All)]`), so tests within a class and individual theory rows run concurrently: write tests directly in the test class, keep them free of shared mutable/static state, and keep test method names unique (no overloads).
 - **Integration** — real database via the `Testing.Integration` library.
 - **Functional** — end-to-end through API endpoints, as a restricted DB user.
 
