@@ -4,15 +4,17 @@ namespace Desic.Shared.Data;
 
 public static class DbConnectionExtensions
 {
-    public async static Task<bool> TryOpenAsync(this DbConnection connection, CancellationToken? cancellationToken = null)
+    public static async Task<bool> TryOpenAsync(this DbConnection connection, CancellationToken cancellationToken = default)
     {
-        cancellationToken ??= CancellationToken.None;
         try
         {
-            await connection.OpenAsync(cancellationToken.Value);
+            await connection.OpenAsync(cancellationToken);
             return true;
         }
-        catch { /* nothing */ }
-        return false;
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            // a failure to connect is reported via the return value; cancellation is propagated to the caller
+            return false;
+        }
     }
 }

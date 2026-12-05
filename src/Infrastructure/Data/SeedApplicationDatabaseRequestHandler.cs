@@ -21,19 +21,15 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SeedApplicationDatabaseRequestHandler> _logger = logger;
     private readonly IMediator _mediator = mediator;
-    private readonly SeedApplicationDatabaseOptions? _options = seedingOptions?.Value;
+    private readonly SeedApplicationDatabaseOptions _options = seedingOptions.Value;
 
     internal const SeedApplicationDatabaseMethod DefaultSeedingMethod = SeedApplicationDatabaseMethod.Fast;
 
     public async Task Handle(SeedApplicationDatabaseRequest request, CancellationToken cancellationToken)
     {
-        if (_options == null)
-        {
-            _logger.LogInformation("No options were provided, using default options");
-        }
-        var options = _options ?? new();
+        var options = _options;
 
-        if (!options.Enabled ?? false)
+        if (options.Enabled == false) // enabled unless explicitly disabled
         {
             _logger.LogInformation("Seeding is not enabled");
             return;
