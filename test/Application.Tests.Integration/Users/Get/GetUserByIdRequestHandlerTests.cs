@@ -42,4 +42,19 @@ public class GetUserByIdRequestHandlerTests(SeededAppDatabase testDatabase) : Te
         result.IsFailure.Should().BeTrue();
         result.Error.Should().BeOfType<NotFoundError>();
     }
+
+    [Fact]
+    public async Task GetUserByIdRequestSend_UserSoftDeleted_NotFoundError()
+    {
+        // arrange
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var request = new GetUserByIdRequest { Id = TestUsers.User03DeletedInactive.Id }; // exists (soft deleted) in seeded data
+
+        // act
+        var result = await mediator.Send(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().BeOfType<NotFoundError>();
+    }
 }

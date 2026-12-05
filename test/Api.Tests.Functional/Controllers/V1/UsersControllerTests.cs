@@ -50,6 +50,44 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
     }
 
     [Fact]
+    public async Task Get_UserSoftDeleted_Status404NotFound()
+    {
+        // arrange
+        var expectedStatusCode = System.Net.HttpStatusCode.NotFound;
+        var id = TestUsers.User03DeletedInactive.Id; // exists (soft deleted) in seeded data
+        var request = new FluentHttpRequest(HttpMethod.Get, $"{RequestUri}/{id}");
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(expectedStatusCode);
+        response.Content.Should().NotBeNull();
+        response.Content.Status.Should().Be((int)expectedStatusCode);
+    }
+
+    [Fact]
+    public async Task Create_InvalidRequestUsernameOfSoftDeletedUser_Status409()
+    {
+        // arrange
+        var expectedStatusCode = System.Net.HttpStatusCode.Conflict;
+        var user = new CreateUser
+        {
+            Username = TestUsers.User03DeletedInactive.Username, // exists (soft deleted) in seeded data
+        };
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(user);
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(expectedStatusCode);
+        response.Message.Headers.TryGetValues(Headers.Keys.EntityId, out _).Should().BeFalse();
+        response.Content.Should().NotBeNull();
+        response.Content.Status.Should().Be((int)expectedStatusCode);
+    }
+
+    [Fact]
     public async Task Create_InvalidRequestUsernameInvalid_Status400()
     {
         // arrange

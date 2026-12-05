@@ -1,4 +1,5 @@
 ﻿using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Iso3166Countries;
 using DispatchR;
@@ -25,10 +26,10 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         _batchNumber = 0;
         request.BatchSize ??= DefaultBatchSize;
 
-        _context.ChangeTracker.Clear(); // the ChangeTracker does not work properly with the dbSet.ExecuteUpdateAsync calls below, so clear to make sure no existing tracked entities cause issues
-        var dbSet = _context.Iso3166Countries;
+        _context.ChangeTracker.Clear(); // the ChangeTracker does not work properly with the ExecuteUpdateAsync calls below, so clear to make sure no existing tracked entities cause issues
+        var query = _context.Iso3166Countries.IgnoreSoftDeleteFilter(); // soft deleted rows are included so they can be restored or kept deleted as needed
         var tableName = nameof(_context.Iso3166Countries);
-        var any = await dbSet.AnyAsync(cancellationToken);
+        var any = await query.AnyAsync(cancellationToken);
         if (any && request.Method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
@@ -36,7 +37,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         }
 
         _logger.LogDebug(LogEventId, "Updating all records with IsBeingSeeded = true");
-        await dbSet.ExecuteUpdateAsync(c => c.SetProperty(p => p.IsBeingSeeded, p => true), cancellationToken);
+        await query.ExecuteUpdateAsync(c => c.SetProperty(p => p.IsBeingSeeded, p => true), cancellationToken);
 
         var requestStream = new Iso3166CountriesResourceStreamRequest
         {
@@ -50,7 +51,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         await foreach (var item in _mediator.CreateStream(requestStream, cancellationToken))
         {
             ++result.ReferenceCount;
-            var countryExisting = await dbSet.AsTracking().FirstOrDefaultAsync(x => x.IsoId == item.IsoId, cancellationToken);
+            var countryExisting = await query.AsTracking().FirstOrDefaultAsync(x => x.IsoId == item.IsoId, cancellationToken);
             if (countryExisting == null)
             {
                 item.Id = _context.CreateSequentialGuid();
@@ -63,7 +64,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
             else
             {
                 countryExisting.IsBeingSeeded = false;
-                if (!countryExisting.IsEquivalentTo(item))
+                if (!countryExisting.IsEquivalentTo(item) || countryExisting.IsDeleted) // referenced items that were previously soft deleted are restored
                 {
                     countryExisting.UpdateFrom(item);
                     countryExisting.SetNotDeletedAndModifiedBy(request.By);
@@ -85,7 +86,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         // soft deletes (any records with IsBeingSeeded == true since this was set to false for all inserts/updates above)
         _logger.LogDebug(LogEventId, "Determining if any records need to be (soft) deleted");
         var now = DateTime.UtcNow;
-        result.Deletes = await dbSet
+        result.Deletes = await query
             .Where(c => c.IsBeingSeeded)
             .ExecuteUpdateAsync(c => c
                 .SetProperty(p => p.DeletedById, p => request.By.Id)

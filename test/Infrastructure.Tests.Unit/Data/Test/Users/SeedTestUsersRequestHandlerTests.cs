@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Labels;
@@ -54,7 +55,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         result.Inserts.Should().Be(_expectedEntities.Count);
         result.ReferenceCount.Should().Be(_expectedEntities.Count);
         result.Updates.Should().Be(0);
-        _dbSet.AsEnumerable().Should().BeEquivalentTo(_expectedEntities, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().BeEquivalentTo(_expectedEntities, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
     }
 
     [Fact]
@@ -95,7 +96,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         result.Inserts.Should().Be(_expectedEntities.Count - 1);
         result.ReferenceCount.Should().Be(_expectedEntities.Count);
         result.Updates.Should().Be(0);
-        _dbSet.AsEnumerable().Should().BeEquivalentTo(_expectedEntities);
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().BeEquivalentTo(_expectedEntities);
     }
 
     [Fact]
@@ -117,7 +118,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         result.Inserts.Should().Be(_expectedEntities.Count - 1);
         result.ReferenceCount.Should().Be(_expectedEntities.Count);
         result.Updates.Should().Be(0);
-        _dbSet.AsEnumerable().Should().BeEquivalentTo(_expectedEntities); // _expectedEntities[0] is the updated entity
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().BeEquivalentTo(_expectedEntities); // _expectedEntities[0] is the updated entity
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         result.Inserts.Should().Be(_expectedEntities.Count - 1); // since we added one extra to expected
         result.ReferenceCount.Should().Be(_expectedEntities.Count - 1); // since we added one extra to expected
         result.Updates.Should().Be(0);
-        _dbSet.AsEnumerable().Should().BeEquivalentTo(_expectedEntities);
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().BeEquivalentTo(_expectedEntities);
     }
 
     private async static Task<List<User>> ExpectedEntities(int count = TotalReferencedEntities)

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Desic.Infrastructure.Data.Configurations;
 
-public class ProcessConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Process>
+internal class ProcessConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Process>
 {
     private readonly DatabaseFacade _databaseFacade = databaseFacade;
 

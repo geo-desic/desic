@@ -1,4 +1,5 @@
 ﻿using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Users;
 using Desic.Domain.Users.Test;
 using DispatchR.Abstractions.Send;
@@ -19,9 +20,10 @@ public sealed class SeedTestUsersRequestHandler(ApplicationDbContext context, IL
     {
         var result = new SeedTestUsersResult();
         var dbSet = _context.Users;
+        var query = dbSet.IgnoreSoftDeleteFilter(); // soft deleted rows are included since they still exist (and occupy keys)
         var tableName = nameof(_context.Users);
 
-        var any = await dbSet.AnyAsync(cancellationToken);
+        var any = await query.AnyAsync(cancellationToken);
         if (any && request.Method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
@@ -40,8 +42,8 @@ public sealed class SeedTestUsersRequestHandler(ApplicationDbContext context, IL
             var itemsToAdd = new List<User>();
             foreach (var item in items)
             {
-                var existing = await dbSet.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
-                var existingByUsername = await dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.Username == item.Username, cancellationToken);
+                var existing = await query.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
+                var existingByUsername = await query.AsNoTracking().FirstOrDefaultAsync(x => x.Username == item.Username, cancellationToken);
                 if (existing == null && existingByUsername == null) // inserts
                 {
                     itemsToAdd.Add(item);

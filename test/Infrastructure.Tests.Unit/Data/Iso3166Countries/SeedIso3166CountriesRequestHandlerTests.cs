@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Iso3166Countries;
@@ -147,6 +148,47 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         result.ReferenceCount.Should().Be(expected.Count);
         result.Updates.Should().Be(0);
         _dbSet.Where(x => x.DeletedOn == null).AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
+    }
+
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingSoftDeletedEntityThatIsReferenced_RestoresAndAllOtherReferencedEntitiesSeeded()
+    {
+        // arrange
+        // seed one that is soft deleted but otherwise equivalent to a referenced entity
+        _seededEntity.SetDeletedAndModifiedBy(_by);
+        await Setup(seededEntity: _seededEntity);
+        var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
+
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count - 1);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(1);
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
+    }
+
+    [Fact]
+    public async Task Handle_SeedingMethodFastWithOnlySoftDeletedEntities_SkipsSeeding()
+    {
+        // arrange
+        _seededEntity.SetDeletedAndModifiedBy(_by);
+        await Setup(seededEntity: _seededEntity);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Fast };
+
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        _logger.LogMessageExists($"^Skipping {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Inserts.Should().Be(0);
+        _dbSet.IgnoreSoftDeleteFilter().AsEnumerable().Should().ContainSingle();
     }
 
     private async IAsyncEnumerable<Iso3166Country> ExpectedEntities(int count)

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Desic.Infrastructure.Data.Configurations;
 
-public class LabelConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Label>
+internal class LabelConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Label>
 {
     private readonly DatabaseFacade _databaseFacade = databaseFacade;
 

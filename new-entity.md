@@ -50,7 +50,7 @@ public class Person : SoftDeletableEntity, IStaticEntityType
 ## Application Project
 
 ### IApplicationDbContext
-In [IApplicationDbContext.cs](src/Application/Common/Interfaces/IApplicationDbContext.cs) add an alphebetized named (plural) `DbSet<T>` property for the entity.
+In [IApplicationDbContext.cs](src/Application/Common/Interfaces/IApplicationDbContext.cs) add an alphabetized named (plural) `DbSet<T>` property for the entity.
 
 ```c#
     // alphabetize this in the file
@@ -58,7 +58,7 @@ In [IApplicationDbContext.cs](src/Application/Common/Interfaces/IApplicationDbCo
 ```
 
 ### Log Events
-In [LogEvents.cs](src/Application/Common/LogEvents.cs) in the section of the file with all of the entity regions add append a new region for the entity specifying at least the entity's constant integer start value which would reference the start value of the directly prior entity.
+In [LogEvents.cs](src/Application/Common/LogEvents.cs) in the section of the file with all of the entity regions append a new region for the entity specifying at least the entity's constant integer start value which would reference the start value of the directly prior entity.
 
 ```c#
     #region Persons
@@ -88,9 +88,9 @@ Add a class to the `Desic.Infrastructure.Data.Configurations` namespace defining
 ```c#
 namespace Desic.Infrastructure.Data.Configurations;
 
-public class PersonConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Person>
+internal class PersonConfiguration(DatabaseFacade databaseFacade) : IEntityTypeConfiguration<Person>
 {
-    private readonly DatabaseFacade _databaseFacade = databaseFacade ?? throw new ArgumentNullException(nameof(databaseFacade));
+    private readonly DatabaseFacade _databaseFacade = databaseFacade;
 
     public void Configure(EntityTypeBuilder<Person> builder)
     {
@@ -106,6 +106,8 @@ public class PersonConfiguration(DatabaseFacade databaseFacade) : IEntityTypeCon
     }
 }
 ```
+
+Note that `ConfigureSoftDeletableEntity` also adds the named global query filter `QueryFilters.SoftDelete`, so soft deleted rows are excluded from queries by default. Queries that must include them (e.g. uniqueness checks, seeding) can use `IgnoreSoftDeleteFilter()`.
 
 ### ApplicationDbContext
 In [ApplicationDbContext.cs](src/Infrastructure/Data/ApplicationDbContext.cs)
@@ -124,7 +126,7 @@ In [ApplicationDbContext.cs](src/Infrastructure/Data/ApplicationDbContext.cs)
         if (Database.SupportsSchemas()) modelBuilder.HasDefaultSchema(AppSchema);
         // alphabetized entity configurations
         // ...
-        modelBuilder.ApplyConfiguration(new PersonConfiguration()); // <==== new line added
+        modelBuilder.ApplyConfiguration(new PersonConfiguration(Database)); // <==== new line added
         // ...
         modelBuilder.SetUtcValueConverterForAllDateTimeProperties();
     }
@@ -140,8 +142,8 @@ At this point, if everything was done correctly, the solution should hopefully c
 If a non-development environment doesn't exist yet, can simply run [migrations-squash-all.ps1](tools/migrations-squash-all.ps1). This will delete and re-create the `Initial` migration. However once migrations are actually in use, a new migration would be needed. Choose a mostly unique name for the migration, e.g. `PersonEntityAdded` and execute each of the following commands (for all supported providers) from a terminal in the top level solution directory. See [migrations.md](migrations.md) for more information.
 
 ```
-dotnet ef migrations add PersonEntityAdded --no-build --context ApplicationDbContext --project ./Infrastructure.Data.Sqlite
-dotnet ef migrations add PersonEntityAdded --no-build --context ApplicationDbContext --project ./Infrastructure.Data.SqlServer
+dotnet ef migrations add PersonEntityAdded --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.Sqlite
+dotnet ef migrations add PersonEntityAdded --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.SqlServer
 ```
 
 This should make changes in the `Migrations` folder/namespace inside all of the projects referenced in the commands above.

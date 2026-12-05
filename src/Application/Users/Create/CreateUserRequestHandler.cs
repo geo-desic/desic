@@ -1,5 +1,6 @@
 ﻿using Desic.Application.Common;
 using Desic.Application.Common.Extensions;
+using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Labels;
@@ -22,7 +23,8 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
     {
         if (!_validator.InstanceIsValid(request.Model, out var error)) return error!;
 
-        if (await _dbContext.Users.AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
+        // soft deleted users are included because usernames remain reserved after deletion (and are covered by the unique index)
+        if (await _dbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
         {
             _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", request.Model.Username);
             return new ConflictError($"A user with username '{request.Model.Username}' already exists");

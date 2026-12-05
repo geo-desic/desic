@@ -1,4 +1,5 @@
-﻿using Desic.Domain.Common.Entities;
+﻿using Desic.Application.Common.Infrastructure;
+using Desic.Domain.Common.Entities;
 using Desic.Domain.EntityTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -60,6 +61,7 @@ internal static class EntityTypeBuilderExtensions
         builder.HasIndex(x => x.DeletedById).IsUnique(false);
         builder.HasIndex(x => x.DeletedOn).IsUnique(false);
         builder.HasOne<EntityType>().WithMany().HasForeignKey(x => x.DeletedByTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasQueryFilter(QueryFilters.SoftDelete, x => x.DeletedOn == null);
         return columnOrder;
     }
 }

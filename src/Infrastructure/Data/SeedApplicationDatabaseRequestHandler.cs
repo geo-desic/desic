@@ -1,4 +1,5 @@
-﻿using Desic.Domain.Common.Extensions;
+﻿using Desic.Application.Common.Infrastructure;
+using Desic.Domain.Common.Extensions;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Labels;
@@ -94,7 +95,7 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
     private async Task FailProcess(Process process, string? message, bool processPersisted, CancellationToken cancellationToken)
     {
         if (!await _context.EntityTypes.AnyAsync(x => x.Id == SystemEntityTypes.Process.Id, cancellationToken: cancellationToken)
-            || !await _context.Labels.AnyAsync(x => x.Id == SystemLabels.System.Id, cancellationToken: cancellationToken))
+            || !await _context.Labels.IgnoreSoftDeleteFilter().AnyAsync(x => x.Id == SystemLabels.System.Id, cancellationToken: cancellationToken))
         {
             _logger.LogDebug("Unable to persist failed process due to nonexistent required seed dependencies");
             return;

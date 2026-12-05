@@ -1,4 +1,5 @@
 ﻿using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Labels;
 using DispatchR.Abstractions.Send;
@@ -18,9 +19,10 @@ public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogg
     {
         var result = new SeedLabelsResult();
         var dbSet = _context.Labels;
+        var query = dbSet.IgnoreSoftDeleteFilter(); // soft deleted rows are included since they still exist (and occupy keys)
         var tableName = nameof(_context.Labels);
 
-        var any = await dbSet.AnyAsync(cancellationToken);
+        var any = await query.AnyAsync(cancellationToken);
         if (any && request?.Method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
@@ -39,7 +41,7 @@ public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogg
             var itemsToAdd = new List<Label>();
             foreach (var item in items)
             {
-                var existing = await dbSet.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
+                var existing = await query.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
                 if (existing == null) // inserts
                 {
                     itemsToAdd.Add(item);
