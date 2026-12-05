@@ -7,12 +7,16 @@ using Desic.Infrastructure.Tools.DbUpdater;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 
 var builder = Host.CreateApplicationBuilder();
 var config = builder.Configuration;
-config.Sources.Insert(0, new JsonConfigurationSource() { Path = "sqlserver.appsettings.json", Optional = true });
-config.Sources.Insert(0, new JsonConfigurationSource() { Path = "sqlite.appsettings.json", Optional = true });
+// the provider appsettings files are copied to the output directory (not the project directory), so resolve them from the app base directory
+// rather than the content root (current directory), which differs depending on how the app is launched (e.g. aspire, dotnet run, visual studio)
+var appBaseDirectoryFileProvider = new PhysicalFileProvider(AppContext.BaseDirectory);
+config.Sources.Insert(0, new JsonConfigurationSource() { FileProvider = appBaseDirectoryFileProvider, Path = "sqlserver.appsettings.json", Optional = true });
+config.Sources.Insert(0, new JsonConfigurationSource() { FileProvider = appBaseDirectoryFileProvider, Path = "sqlite.appsettings.json", Optional = true });
 var mappings = new Dictionary<string, string>
 {
     { "-c", Desic.Infrastructure.Tools.DbUpdater.ConfigKeys.ConnectionStringMigrations },
