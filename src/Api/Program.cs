@@ -9,8 +9,8 @@ using Desic.Infrastructure.Data.Providers;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Text.Json.Serialization;
+using ServiceDefaults = Microsoft.Extensions.Hosting.Extensions;
 using SqliteExceptionProcessor = EntityFramework.Exceptions.Sqlite.ExceptionProcessorExtensions;
 using SqlServerExceptionProcessor = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
 
@@ -77,9 +77,8 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddHealthChecks()
-    .AddCheck("Alive", x => HealthCheckResult.Healthy(), tags: ["live"])
-    .AddDbContextCheck<ApplicationDbContext>(tags: ["ready"])
-    .AddCheck<StartupHealthCheck>("Startup", tags: ["ready"]);
+    .AddDbContextCheck<ApplicationDbContext>(tags: [ServiceDefaults.HealthCheckTagReady])
+    .AddCheck<StartupHealthCheck>("Startup", tags: [ServiceDefaults.HealthCheckTagReady]);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -131,23 +130,8 @@ app.UseHttpsRedirection();
 app.Logger.LogInformation("Configuring the app to use authorization");
 app.UseAuthorization();
 
-const string routePrefixHealth = "v1/healthz";
-
-var endpoint = $"{routePrefixHealth}/live";
-app.Logger.LogInformation("Configuring the endpoint: {Endpoint}", endpoint);
-app.MapHealthChecks(endpoint, new HealthCheckOptions
-{
-    Predicate = _ => false
-});
-
-endpoint = $"{routePrefixHealth}/ready";
-app.Logger.LogInformation("Configuring the endpoint: {Endpoint}", endpoint);
-app.MapHealthChecks(endpoint, new HealthCheckOptions
-{
-    Predicate = healthCheck => healthCheck.Tags.Contains("ready")
-});
-
-endpoint = $"{routePrefixHealth}/report";
+// the live and ready health check endpoints are mapped by MapDefaultEndpoints (ServiceDefaults)
+var endpoint = $"{ServiceDefaults.HealthEndpointsBasePath}/report";
 app.Logger.LogInformation("Configuring the endpoint: {Endpoint}", endpoint);
 app.MapHealthChecks(endpoint, new HealthCheckOptions
 {
