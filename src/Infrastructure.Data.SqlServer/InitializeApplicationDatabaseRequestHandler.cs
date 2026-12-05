@@ -70,23 +70,30 @@ public sealed class InitializeApplicationDatabaseRequestHandler(IConfiguration c
 
     private async Task<SqlConnection> GetConnection(string connectionString, CancellationToken cancellationToken)
     {
-        var builder = new SqlConnectionStringBuilder(connectionString) { ConnectTimeout = 5 };
-        var connection = new SqlConnection(builder.ConnectionString);
-        if (!await connection.TryOpenAsync(cancellationToken))
-        {
-            await connection.DisposeAsync();
+        var connection = await TryOpenConnection(new SqlConnectionStringBuilder(connectionString) { ConnectTimeout = 5 }, cancellationToken)
             // possible the database does not exist, so try to connect to master database
-            builder = new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master", ConnectTimeout = 5 };
-            var connectionMaster = new SqlConnection(builder.ConnectionString);
-
-            if (!await connectionMaster.TryOpenAsync(cancellationToken))
-            {
-                _logger.LogError("Cannot connect to the database server with the provided connection string");
-                throw new InvalidOperationException("Cannot connect to the database server with the provided connection string");
-            }
-            return connectionMaster;
+            ?? await TryOpenConnection(new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master", ConnectTimeout = 5 }, cancellationToken);
+        if (connection == null)
+        {
+            _logger.LogError("Cannot connect to the database server with the provided connection string");
+            throw new InvalidOperationException("Cannot connect to the database server with the provided connection string");
         }
         return connection;
+    }
+
+    private static async Task<SqlConnection?> TryOpenConnection(SqlConnectionStringBuilder builder, CancellationToken cancellationToken)
+    {
+        var connection = new SqlConnection(builder.ConnectionString);
+        var opened = false;
+        try
+        {
+            opened = await connection.TryOpenAsync(cancellationToken);
+            return opened ? connection : null;
+        }
+        finally
+        {
+            if (!opened) await connection.DisposeAsync(); // only an opened connection is returned (and then owned by the caller)
+        }
     }
 
     #region Server
