@@ -6,6 +6,8 @@ USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
+# the container only listens on http by default (tls is expected to be terminated by a reverse proxy / ingress), so https redirection is disabled
+ENV HttpsRedirection__Enabled=false
 
 RUN mkdir -p /app/data && chown $APP_UID:$APP_UID /app/data # this is for sqlite support only; remove if not needed
 

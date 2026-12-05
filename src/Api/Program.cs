@@ -32,6 +32,9 @@ logger.LogInformation("Database provider determined from configuration: {DbProvi
 var httpLoggingEnabled = config.GetValue("HttpLogging:Enabled", false);
 logger.LogInformation("Http logging enabled value determined from configuration: {HttpLoggingEnabled}", httpLoggingEnabled);
 
+var httpsRedirectionEnabled = config.GetValue("HttpsRedirection:Enabled", true);
+logger.LogInformation("Https redirection enabled value determined from configuration: {HttpsRedirectionEnabled}", httpsRedirectionEnabled);
+
 logger.LogInformation("Starting configuration of the web application builder");
 
 builder.AddServiceDefaults();
@@ -121,8 +124,11 @@ if (isDevelopment)
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
-app.Logger.LogInformation("Configuring the app to use https redirection");
-app.UseHttpsRedirection();
+if (httpsRedirectionEnabled) // disable when tls is terminated before the app (e.g. reverse proxy / ingress), see the Dockerfile
+{
+    app.Logger.LogInformation("Configuring the app to use https redirection");
+    app.UseHttpsRedirection();
+}
 
 //app.Logger.LogInformation("Configuring the app to use authentication");
 //app.UseAuthentication();
