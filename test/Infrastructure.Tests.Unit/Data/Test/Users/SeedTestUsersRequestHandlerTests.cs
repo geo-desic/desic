@@ -26,7 +26,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
 
     public SeedTestUsersRequestHandlerTests()
     {
-        // these need to exist due to foriegn key constaints
+        // these need to exist due to foreign key constraints
         _dbSet = DbContext.Users;
         _expectedEntities = ExpectedEntities().GetAwaiter().GetResult();
         _seededEntity = EntityFromIndex(index: 0);

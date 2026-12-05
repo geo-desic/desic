@@ -15,7 +15,7 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.5");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("Desic.Domain.EntityTypes.EntityType", b =>
                 {
@@ -309,7 +309,7 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnOrder(12);
 
-                    b.Property<DateTime?>("FaileddOn")
+                    b.Property<DateTime?>("FailedOn")
                         .HasColumnType("TEXT")
                         .HasColumnOrder(15);
 
@@ -362,7 +362,7 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
 
                     b.HasIndex("DeletedOn");
 
-                    b.HasIndex("FaileddOn");
+                    b.HasIndex("FailedOn");
 
                     b.HasIndex("ModifiedById");
 

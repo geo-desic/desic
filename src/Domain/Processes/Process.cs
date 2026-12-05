@@ -11,7 +11,7 @@ public class Process : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable
 
     public DateTime? StartedOn { get; set; }
     public DateTime? CompletedOn { get; set; }
-    public DateTime? FaileddOn { get; set; }
+    public DateTime? FailedOn { get; set; }
     public required string Name { get; set; }
     public string? Message { get; set; }
 
@@ -20,7 +20,7 @@ public class Process : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable
         get
         {
             if (!StartedOn.HasValue) return ProcessStatus.NotStarted;
-            if (FaileddOn.HasValue) return ProcessStatus.Failed;
+            if (FailedOn.HasValue) return ProcessStatus.Failed;
             if (CompletedOn.HasValue) return ProcessStatus.Completed;
             return ProcessStatus.Started;
         }

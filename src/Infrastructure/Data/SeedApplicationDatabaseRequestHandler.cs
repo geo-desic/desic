@@ -46,7 +46,7 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
             // ordering is important due to potential entity dependencies
             await SeedEntityTypes(options: options.EntityTypes, cancellationToken: cancellationToken);
             await SeedLabels(options: options.Labels, cancellationToken: cancellationToken);
-            // note that the Process entity type and System label must be seeded before the process entity can safely be persisted due to foreign key constaints
+            // note that the Process entity type and System label must be seeded before the process entity can safely be persisted due to foreign key constraints
             await PersistProcess(process: process, cancellationToken: cancellationToken);
             processPersisted = true;
 
@@ -100,13 +100,13 @@ public sealed class SeedApplicationDatabaseRequestHandler(ApplicationDbContext c
         if (!await _context.EntityTypes.AnyAsync(x => x.Id == SystemEntityTypes.Process.Id, cancellationToken: cancellationToken)
             || !await _context.Labels.AnyAsync(x => x.Id == SystemLabels.System.Id, cancellationToken: cancellationToken))
         {
-            _logger.LogDebug("Unabled to persist failed process due to non-existant required seed dependencies");
+            _logger.LogDebug("Unable to persist failed process due to nonexistent required seed dependencies");
             return;
         }
         _logger.LogDebug("Failing process: id = {ProcessId}; name = {ProcessName}", process.Id, process.Name);
         if (processPersisted) _context.Processes.Attach(process); // _context.ChangeTracker.Clear() has likely been called since process was created
         else _context.Processes.Add(process);
-        process.FaileddOn = DateTime.UtcNow;
+        process.FailedOn = DateTime.UtcNow;
         process.Message = message.Left(Process.MaxLengthMessage);
         await _context.SaveChangesAsync(cancellationToken: cancellationToken);
     }

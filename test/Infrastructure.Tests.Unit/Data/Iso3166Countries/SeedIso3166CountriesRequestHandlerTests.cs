@@ -29,7 +29,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
 
     public SeedIso3166CountriesRequestHandlerTests()
     {
-        // these need to exist due to foriegn key constaints
+        // these need to exist due to foreign key constraints
         _dbSet = DbContext.Iso3166Countries;
         _seededEntity.SetCreatedAndModifiedBy(_by);
         DbContext.EntityTypes.AddRange(SystemEntityTypes.Label.ToEntity(), SystemEntityTypes.Iso3166Country.ToEntity());
@@ -130,7 +130,7 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
     {
         // arrange
         // seed one that needs to be deleted
-        var seededEntity = new Iso3166Country { Id = Guid.AllBitsSet, IsoId = -1, Alpha2 = "zz", Alpha3 = $"zzz", Name = "NeedsToBeDeleted" }; // non-existant in expected entities: IsoId = -1
+        var seededEntity = new Iso3166Country { Id = Guid.AllBitsSet, IsoId = -1, Alpha2 = "zz", Alpha3 = $"zzz", Name = "NeedsToBeDeleted" }; // nonexistent in expected entities: IsoId = -1
         seededEntity.SetCreatedAndModifiedBy(_by);
         await Setup(seededEntity: seededEntity);
         var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);

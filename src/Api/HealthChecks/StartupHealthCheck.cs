@@ -19,6 +19,6 @@ public class StartupHealthCheck : IHealthCheck
             return Task.FromResult(HealthCheckResult.Healthy("The startup task has completed."));
         }
 
-        return Task.FromResult(HealthCheckResult.Unhealthy("That startup task is still running."));
+        return Task.FromResult(HealthCheckResult.Unhealthy("The startup task is still running."));
     }
 }

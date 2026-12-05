@@ -11,10 +11,10 @@ public class User : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable, I
 
     public bool IsActive
     {
-        get => _iaActive ?? true;
-        set => _iaActive = value;
+        get => _isActive ?? true;
+        set => _isActive = value;
     }
-    private bool? _iaActive;
+    private bool? _isActive;
     public required string Username { get; set; }
 
     string IReadOnlyNameable.Name => Username;

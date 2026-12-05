@@ -12,7 +12,7 @@ public class Pagination : IPagination
     [Range(minimum: 0, maximum: int.MaxValue)]
     public int Count { get; set; } = ListRequests.DefaultCount;
 
-    [Description("The requested inclusion or omiitance of the total count of items matching the query after applying any filters but before pagination that is not guaranteed to be honored")]
+    [Description("The requested inclusion or omission of the total count of items matching the query after applying any filters but before pagination that is not guaranteed to be honored")]
     [DefaultValue(ListRequests.DefaultIncludeTotalCount)]
     public bool IncludeTotalCount { get; set; } = ListRequests.DefaultIncludeTotalCount;
 

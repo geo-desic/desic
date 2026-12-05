@@ -23,7 +23,7 @@ public class ProcessTests
         {
             StartedOn = NullableDateTimeFromString(startedOnString),
             CompletedOn = NullableDateTimeFromString(completedOnString),
-            FaileddOn = NullableDateTimeFromString(failedOnString),
+            FailedOn = NullableDateTimeFromString(failedOnString),
             Name = DefaultName,
         };
 

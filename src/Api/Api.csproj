@@ -41,7 +41,7 @@
   </ItemGroup>
 
   <!-- custom properties - most for ci/cd correlation: https://docs.github.com/en/actions/reference/workflows-and-actions/variables -->
-  <!-- default values set so tests on dependant functionality can assert all values are non-empty even when building outside of ci (e.g. locally during development) -->
+  <!-- default values set so tests on dependent functionality can assert all values are non-empty even when building outside of ci (e.g. locally during development) -->
   <PropertyGroup>
     <BuildCommitSha Condition="'$(GITHUB_SHA)' != ''">$(GITHUB_SHA)</BuildCommitSha>
     <BuildCommitSha Condition="'$(GITHUB_SHA)' == ''">0000000000000000000000000000000000000000</BuildCommitSha> <!-- default value -->

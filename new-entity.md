@@ -1,7 +1,7 @@
 # Adding A New Entity
 This guide will cover some important steps but it is not necessarily comprehensive.
 
-Non-existant example entity used for this guide: `Person` with pluralization `Persons`
+Nonexistent example entity used for this guide: `Person` with pluralization `Persons`
 
 ## Domain Project
 

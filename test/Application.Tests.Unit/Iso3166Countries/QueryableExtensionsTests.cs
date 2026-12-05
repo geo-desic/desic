@@ -48,7 +48,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { Alpha2 = "zz" }; // non-existant value
+        var filter = new Iso3166CountriesFilter { Alpha2 = "zz" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -81,7 +81,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { Alpha3 = "zzz" }; // non-existant value
+        var filter = new Iso3166CountriesFilter { Alpha3 = "zzz" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -112,7 +112,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { Id = Guid.AllBitsSet }; // non-existant value
+        var filter = new Iso3166CountriesFilter { Id = Guid.AllBitsSet }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -143,7 +143,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { IsoId = -1 }; // non-existant value
+        var filter = new Iso3166CountriesFilter { IsoId = -1 }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -174,7 +174,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { Name = "DoesNotExist" }; // non-existant value
+        var filter = new Iso3166CountriesFilter { Name = "DoesNotExist" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -205,7 +205,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new Iso3166CountriesFilter { NameContains = "DoesNotExist" }; // non-existant value
+        var filter = new Iso3166CountriesFilter { NameContains = "DoesNotExist" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();

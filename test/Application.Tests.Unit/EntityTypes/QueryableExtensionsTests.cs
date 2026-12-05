@@ -43,7 +43,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new EntityTypesFilter { Key = "zzzz" }; // non-existant value
+        var filter = new EntityTypesFilter { Key = "zzzz" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
@@ -74,7 +74,7 @@ public class QueryableExtensionsTests
         // arrange
         var expected = new List<TestItem>();
         var items = GetItems();
-        var filter = new EntityTypesFilter { Name = "DoesNotExist" }; // non-existant value
+        var filter = new EntityTypesFilter { Name = "DoesNotExist" }; // nonexistent value
 
         // act
         var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();

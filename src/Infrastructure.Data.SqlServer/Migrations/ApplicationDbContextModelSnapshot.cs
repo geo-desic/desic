@@ -18,7 +18,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("app")
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -315,7 +315,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnOrder(12);
 
-                    b.Property<DateTime?>("FaileddOn")
+                    b.Property<DateTime?>("FailedOn")
                         .HasColumnType("datetime2")
                         .HasColumnOrder(15);
 
@@ -368,7 +368,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
 
                     b.HasIndex("DeletedOn");
 
-                    b.HasIndex("FaileddOn");
+                    b.HasIndex("FailedOn");
 
                     b.HasIndex("ModifiedById");
 

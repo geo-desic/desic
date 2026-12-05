@@ -22,7 +22,7 @@ public class SeedLabelsRequestHandlerTests : ApplicationDbContextImSqliteDepende
 
     public SeedLabelsRequestHandlerTests()
     {
-        // these need to exist due to foriegn key constaints
+        // these need to exist due to foreign key constraints
         _dbSet = DbContext.Labels;
         DbContext.EntityTypes.AddRange(SystemEntityTypes.Label.ToEntity(), _by);
         DbContext.SaveChanges();

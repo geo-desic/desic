@@ -17,14 +17,14 @@ public class CsvResourceStreamRequestHandlerTests
     private const int TotalRecordCount = 5;
 
     [Fact]
-    public async Task Handle_NonExistantResource_ErrorLoggedAndExpectedException()
+    public async Task Handle_NonExistentResource_ErrorLoggedAndExpectedException()
     {
         // arrange
         var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
         var request = new CsvResourceStreamRequest<TestResource>
         {
             Assembly = typeof(IAssemblyReference).Assembly,
-            ResourceName = $"{ResourcePrefix}.NonExistantResource.csv",
+            ResourceName = $"{ResourcePrefix}.NonExistentResource.csv",
         };
         var act = async () => { await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken)) { /* nothing */ } };
 
