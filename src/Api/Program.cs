@@ -84,10 +84,6 @@ builder.Services.AddHealthChecks()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
 if (httpLoggingEnabled)
 {
     builder.Services.AddHttpLogging(logging =>
@@ -123,8 +119,7 @@ if (isDevelopment)
 {
     app.Logger.LogInformation("Configuring the app for mapping open api");
     app.MapOpenApi();
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
 app.Logger.LogInformation("Configuring the app to use https redirection");
