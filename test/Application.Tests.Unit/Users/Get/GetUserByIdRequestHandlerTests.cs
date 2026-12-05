@@ -18,51 +18,45 @@ public class GetUserByIdRequestHandlerTests
     private readonly Guid IdThatExists = 1.ToGuid();
     private readonly Guid IdThatDoesNotExist = Guid.AllBitsSet;
 
-    public class GetUserByIdRequestHandlerTests001 : GetUserByIdRequestHandlerTests
+    [Fact]
+    public async Task Handle_RequestedUserExists_ReturnsExpectedUser()
     {
-        [Fact]
-        public async Task Handle_RequestedUserExists_ReturnsExpectedUser()
+        // arrange
+        Setup();
+        var expected = DomainUser().ToModel();
+        var handler = new GetUserByIdRequestHandler(logger: _logger, dbContext: _dbContext.Object);
+        var request = new GetUserByIdRequest
         {
-            // arrange
-            Setup();
-            var expected = DomainUser().ToModel();
-            var handler = new GetUserByIdRequestHandler(logger: _logger, dbContext: _dbContext.Object);
-            var request = new GetUserByIdRequest
-            {
-                Id = IdThatExists,
-            };
+            Id = IdThatExists,
+        };
 
-            // act
-            var result = await handler.Handle(request, TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request, TestContext.Current.CancellationToken);
 
-            // assert
-            result.IsSuccess.Should().BeTrue();
-            result.Value.Should().NotBeNull();
-            result.Value.Id.Should().NotBeEmpty();
-            result.Value.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().NotBeNull();
+        result.Value.Id.Should().NotBeEmpty();
+        result.Value.Should().BeEquivalentTo(expected);
     }
 
-    public class GetUserByIdRequestHandlerTests002 : GetUserByIdRequestHandlerTests
+    [Fact]
+    public async Task Handle_RequestedUserDoesNotExist_ReturnsNotFoundError()
     {
-        [Fact]
-        public async Task Handle_RequestedUserDoesNotExist_ReturnsNotFoundError()
+        // arrange
+        Setup();
+        var handler = new GetUserByIdRequestHandler(logger: _logger, dbContext: _dbContext.Object);
+        var request = new GetUserByIdRequest
         {
-            // arrange
-            Setup();
-            var handler = new GetUserByIdRequestHandler(logger: _logger, dbContext: _dbContext.Object);
-            var request = new GetUserByIdRequest
-            {
-                Id = IdThatDoesNotExist,
-            };
+            Id = IdThatDoesNotExist,
+        };
 
-            // act
-            var result = await handler.Handle(request, TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request, TestContext.Current.CancellationToken);
 
-            // assert
-            result.IsFailure.Should().BeTrue();
-            result.Error.Should().BeOfType<NotFoundError>();
-        }
+        // assert
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().BeOfType<NotFoundError>();
     }
 
     private Domain.Users.User DomainUser()

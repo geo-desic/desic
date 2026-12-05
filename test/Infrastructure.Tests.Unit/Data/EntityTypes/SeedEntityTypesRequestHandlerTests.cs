@@ -25,129 +25,114 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
         _dbSet = DbContext.EntityTypes;
     }
 
-    public class SeedEntityTypesRequestHandlerTests001 : SeedEntityTypesRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)]
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast)]
-        [InlineData(SeedApplicationDatabaseMethod.Full)]
-        public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
-        {
-            // arrange
-            var expected = ExpectedEntities();
-            var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-            var request = new SeedEntityTypesRequest { By = _by, Method = method };
+        // arrange
+        var expected = ExpectedEntities();
+        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
+        var request = new SeedEntityTypesRequest { By = _by, Method = method };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
     }
 
-    public class SeedEntityTypesRequestHandlerTests002 : SeedEntityTypesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
-        {
-            // arrange
-            // seed one so fast method should skip seeding altogether
-            await Setup(seededEntity: _seededEntity);
-            var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-            var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Fast };
+        // arrange
+        // seed one so fast method should skip seeding altogether
+        await Setup(seededEntity: _seededEntity);
+        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
+        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Fast };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(0);
-            result.ReferenceCount.Should().Be(0);
-            result.Updates.Should().Be(0);
-        }
+        // assert
+        _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(0);
+        result.ReferenceCount.Should().Be(0);
+        result.Updates.Should().Be(0);
     }
 
-    public class SeedEntityTypesRequestHandlerTests003 : SeedEntityTypesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that is already correct (i.e. does not need to be updated or deleted)
-            await Setup(seededEntity: _seededEntity);
-            var expected = ExpectedEntities();
-            var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-            var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that is already correct (i.e. does not need to be updated or deleted)
+        await Setup(seededEntity: _seededEntity);
+        var expected = ExpectedEntities();
+        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
+        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count - 1);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count - 1);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
     }
 
-    public class SeedEntityTypesRequestHandlerTests004 : SeedEntityTypesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that needs to be updated
-            _seededEntity.Name = "NeedsToBeUpdated";
-            await Setup(seededEntity: _seededEntity);
-            var expected = ExpectedEntities();
-            var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-            var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that needs to be updated
+        _seededEntity.Name = "NeedsToBeUpdated";
+        await Setup(seededEntity: _seededEntity);
+        var expected = ExpectedEntities();
+        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
+        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count - 1);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(1);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count - 1);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(1);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
     }
 
-    public class SeedEntityTypesRequestHandlerTests005 : SeedEntityTypesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that needs to be deleted
-            var seededEntity = new EntityType { Id = Guid.AllBitsSet, Key = "zzzz", Name = "NeedsToBeDeleted" };
-            await Setup(seededEntity: seededEntity);
-            var expected = ExpectedEntities();
-            var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-            var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that needs to be deleted
+        var seededEntity = new EntityType { Id = Guid.AllBitsSet, Key = "zzzz", Name = "NeedsToBeDeleted" };
+        await Setup(seededEntity: seededEntity);
+        var expected = ExpectedEntities();
+        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
+        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(1);
-            result.Inserts.Should().Be(expected.Count);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(1);
+        result.Inserts.Should().Be(expected.Count);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected);
     }
 
     public static List<EntityType> ExpectedEntities()
@@ -155,7 +140,7 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
         return [.. SystemEntityTypes.AllAsEntities()];
     }
 
-    public async Task Setup(EntityType? seededEntity = null)
+    private async Task Setup(EntityType? seededEntity = null)
     {
         if (seededEntity != null)
         {

@@ -37,131 +37,116 @@ public class SeedIso3166CountriesRequestHandlerTests : ApplicationDbContextImSql
         DbContext.SaveChanges();
     }
 
-    public class SeedIso3166CountriesRequestHandlerTests001 : SeedIso3166CountriesRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)]
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast)]
-        [InlineData(SeedApplicationDatabaseMethod.Full)]
-        public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
-        {
-            // arrange
-            await Setup();
-            var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-            var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
-            var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = method };
+        // arrange
+        await Setup();
+        var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = method };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
     }
 
-    public class SeedIso3166CountriesRequestHandlerTests002 : SeedIso3166CountriesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
-        {
-            // arrange
-            // seed one so fast method should skip seeding altogether
-            await Setup(seededEntity: _seededEntity);
-            var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
-            var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Fast };
+        // arrange
+        // seed one so fast method should skip seeding altogether
+        await Setup(seededEntity: _seededEntity);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Fast };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(0);
-            result.ReferenceCount.Should().Be(0);
-            result.Updates.Should().Be(0);
-        }
+        // assert
+        _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(0);
+        result.ReferenceCount.Should().Be(0);
+        result.Updates.Should().Be(0);
     }
 
-    public class SeedIso3166CountriesRequestHandlerTests003 : SeedIso3166CountriesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that is already correct (i.e. does not need to be updated or deleted)
-            await Setup(seededEntity: _seededEntity);
-            var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-            var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
-            var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that is already correct (i.e. does not need to be updated or deleted)
+        await Setup(seededEntity: _seededEntity);
+        var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count - 1);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count - 1);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
     }
 
-    public class SeedIso3166CountriesRequestHandlerTests004 : SeedIso3166CountriesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that needs to be updated
-            _seededEntity.Name = "NeedsToBeUpdated";
-            await Setup(seededEntity: _seededEntity);
-            var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-            var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
-            var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that needs to be updated
+        _seededEntity.Name = "NeedsToBeUpdated";
+        await Setup(seededEntity: _seededEntity);
+        var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(0);
-            result.Inserts.Should().Be(expected.Count - 1);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(1);
-            _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(0);
+        result.Inserts.Should().Be(expected.Count - 1);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(1);
+        _dbSet.AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
     }
 
-    public class SeedIso3166CountriesRequestHandlerTests005 : SeedIso3166CountriesRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
     {
-        [Fact]
-        public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
-        {
-            // arrange
-            // seed one that needs to be deleted
-            var seededEntity = new Iso3166Country { Id = Guid.AllBitsSet, IsoId = -1, Alpha2 = "zz", Alpha3 = $"zzz", Name = "NeedsToBeDeleted" }; // non-existant in expected entities: IsoId = -1
-            seededEntity.SetCreatedAndModifiedBy(_by);
-            await Setup(seededEntity: seededEntity);
-            var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-            var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
-            var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        // arrange
+        // seed one that needs to be deleted
+        var seededEntity = new Iso3166Country { Id = Guid.AllBitsSet, IsoId = -1, Alpha2 = "zz", Alpha3 = $"zzz", Name = "NeedsToBeDeleted" }; // non-existant in expected entities: IsoId = -1
+        seededEntity.SetCreatedAndModifiedBy(_by);
+        await Setup(seededEntity: seededEntity);
+        var expected = await ExpectedEntities(count: TotalReferencedEntities).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var handler = new SeedIso3166CountriesRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object);
+        var request = new SeedIso3166CountriesRequest { BatchSize = BatchSize, By = _by, Method = SeedApplicationDatabaseMethod.Full };
 
-            // act
-            var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
-            result.Deletes.Should().Be(1);
-            result.Inserts.Should().Be(expected.Count);
-            result.ReferenceCount.Should().Be(expected.Count);
-            result.Updates.Should().Be(0);
-            _dbSet.Where(x => x.DeletedOn == null).AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
-        }
+        // assert
+        _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
+        result.Deletes.Should().Be(1);
+        result.Inserts.Should().Be(expected.Count);
+        result.ReferenceCount.Should().Be(expected.Count);
+        result.Updates.Should().Be(0);
+        _dbSet.Where(x => x.DeletedOn == null).AsEnumerable().Should().BeEquivalentTo(expected, o => o.Excluding(x => x.Id).Excluding(x => x.CreatedOn).Excluding(x => x.ModifiedOn));
     }
 
     private async IAsyncEnumerable<Iso3166Country> ExpectedEntities(int count)

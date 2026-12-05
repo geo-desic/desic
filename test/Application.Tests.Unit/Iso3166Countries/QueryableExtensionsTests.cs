@@ -9,496 +9,442 @@ namespace Desic.Application.Tests.Unit.Iso3166Countries;
 
 public class QueryableExtensionsTests
 {
-    public class QueryableExtensionsTests001 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_NoFilters_AllItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_NoFilters_AllItemsReturned()
-        {
-            // arrange
-            var expected = GetItems().ToList();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter();
+        // arrange
+        var expected = GetItems().ToList();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter();
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
-    public class QueryableExtensionsTests002 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByAlpha2ThatMatches2Items_MatchingItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByAlpha2ThatMatches2Items_MatchingItemsReturned()
-        {
-            // arrange
-            var expectedItem1 = ItemA2eA3dId2IsoId1NameC;
-            var expectedItem2 = ItemA2eA3dId3IsoId2NameD;
-            expectedItem1.Alpha2.Should().Be(expectedItem2.Alpha2);
-            var expected = new List<TestItem> { expectedItem1, expectedItem2 };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Alpha2 = expectedItem1.Alpha2 };
+        // arrange
+        var expectedItem1 = ItemA2eA3dId2IsoId1NameC;
+        var expectedItem2 = ItemA2eA3dId3IsoId2NameD;
+        expectedItem1.Alpha2.Should().Be(expectedItem2.Alpha2);
+        var expected = new List<TestItem> { expectedItem1, expectedItem2 };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Alpha2 = expectedItem1.Alpha2 };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests003 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByAlpha2ThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByAlpha2ThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Alpha2 = "zz" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Alpha2 = "zz" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests004 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByAlpha3ThatMatches2Items_MatchingItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByAlpha3ThatMatches2Items_MatchingItemsReturned()
-        {
-            // arrange
-            var expectedItem1 = ItemA2eA3dId2IsoId1NameC;
-            var expectedItem2 = ItemA2eA3dId3IsoId2NameD;
-            expectedItem1.Alpha3.Should().Be(expectedItem2.Alpha3);
-            var expected = new List<TestItem> { expectedItem1, expectedItem2 };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Alpha3 = expectedItem1.Alpha3 };
+        // arrange
+        var expectedItem1 = ItemA2eA3dId2IsoId1NameC;
+        var expectedItem2 = ItemA2eA3dId3IsoId2NameD;
+        expectedItem1.Alpha3.Should().Be(expectedItem2.Alpha3);
+        var expected = new List<TestItem> { expectedItem1, expectedItem2 };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Alpha3 = expectedItem1.Alpha3 };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests005 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByAlpha3ThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByAlpha3ThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Alpha3 = "zzz" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Alpha3 = "zzz" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests006 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByIdThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByIdThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemA2eA3dId2IsoId1NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Id = expectedItem.Id };
+        // arrange
+        var expectedItem = ItemA2eA3dId2IsoId1NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Id = expectedItem.Id };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests007 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByIdThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByIdThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Id = Guid.AllBitsSet }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Id = Guid.AllBitsSet }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests008 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByIsoIdThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByIsoIdThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemA2eA3dId2IsoId1NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { IsoId = expectedItem.IsoId };
+        // arrange
+        var expectedItem = ItemA2eA3dId2IsoId1NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { IsoId = expectedItem.IsoId };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests009 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByIsoIdThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByIsoIdThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { IsoId = -1 }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { IsoId = -1 }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests010 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemA2eA3dId2IsoId1NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Name = expectedItem.Name };
+        // arrange
+        var expectedItem = ItemA2eA3dId2IsoId1NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Name = expectedItem.Name };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests011 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { Name = "DoesNotExist" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { Name = "DoesNotExist" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests012 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameContainsThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameContainsThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemA2eA3dId2IsoId1NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { NameContains = expectedItem.Name.Right(length: expectedItem.Name.Length - 1) };
+        // arrange
+        var expectedItem = ItemA2eA3dId2IsoId1NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { NameContains = expectedItem.Name.Right(length: expectedItem.Name.Length - 1) };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests013 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameContainsThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameContainsThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter { NameContains = "DoesNotExist" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter { NameContains = "DoesNotExist" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests014 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByAllThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByAllThatMatchesAnItem_MatchingItemReturned()
+        // arrange
+        var expectedItem = ItemA2eA3dId2IsoId1NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter
         {
-            // arrange
-            var expectedItem = ItemA2eA3dId2IsoId1NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter
+            Alpha2 = expectedItem.Alpha2,
+            Alpha3 = expectedItem.Alpha3,
+            Id = expectedItem.Id,
+            IsoId = expectedItem.IsoId,
+            Name = expectedItem.Name,
+            NameContains = expectedItem.Name,
+        };
+
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+
+        // assert
+        result.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void ApplyFilter_FilterByAllThatDoesNotMatchAnItem_NoItemsReturned()
+    {
+        // arrange
+        var expected = new List<Domain.Iso3166Countries.Iso3166Country>();
+        var items = GetItems();
+        var filter = new Iso3166CountriesFilter
+        {
+            // each filter individually matches an item, but none when combined because different source reference is used for the first
+            Alpha2 = ItemA2aA3eId4IsoId3NameE.Alpha2,
+            Alpha3 = ItemA2eA3dId2IsoId1NameC.Alpha3,
+            Id = ItemA2eA3dId2IsoId1NameC.Id,
+            IsoId = ItemA2eA3dId2IsoId1NameC.IsoId,
+            Name = ItemA2eA3dId2IsoId1NameC.Name,
+            NameContains = ItemA2eA3dId2IsoId1NameC.Name,
+        };
+
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+
+        // assert
+        result.Should().BeEquivalentTo(expected);
+    }
+
+    [Theory]
+    [InlineData(null, null, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha2, true, Iso3166CountriesOrderingProperty.Id, true)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha2, true, Iso3166CountriesOrderingProperty.Id, false)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha2, false, Iso3166CountriesOrderingProperty.Id, true)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha2, false, Iso3166CountriesOrderingProperty.Id, false)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha3, true, Iso3166CountriesOrderingProperty.IsoId, true)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha3, true, Iso3166CountriesOrderingProperty.IsoId, false)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha3, false, Iso3166CountriesOrderingProperty.IsoId, true)]
+    [InlineData(Iso3166CountriesOrderingProperty.Alpha3, false, Iso3166CountriesOrderingProperty.IsoId, false)]
+    [InlineData(Iso3166CountriesOrderingProperty.Id, true, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.Id, false, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.IsoId, true, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.IsoId, false, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.Name, true, null, null)]
+    [InlineData(Iso3166CountriesOrderingProperty.Name, false, null, null)]
+    public void OrderBy_SpecifiedOrderingMethod_OrdersItemsAsExpected(Iso3166CountriesOrderingProperty? property1, bool? ascending1, Iso3166CountriesOrderingProperty? property2, bool? ascending2)
+    {
+        // arrange
+        var expected = GetItemsOrdered(property1: property1, ascending1: ascending1, property2: property2, ascending2: ascending2).ToList();
+        var items = GetItems();
+        OrderingMethod<Iso3166CountriesOrderingProperty> orderingMethod;
+        if (property1.HasValue && ascending1.HasValue)
+        {
+            orderingMethod = new OrderingMethod<Iso3166CountriesOrderingProperty>
             {
-                Alpha2 = expectedItem.Alpha2,
-                Alpha3 = expectedItem.Alpha3,
-                Id = expectedItem.Id,
-                IsoId = expectedItem.IsoId,
-                Name = expectedItem.Name,
-                NameContains = expectedItem.Name,
+                OrderBy = [new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending1.Value, Property = property1.Value }],
             };
-
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
-
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
-    }
-
-    public class QueryableExtensionsTests015 : QueryableExtensionsTests
-    {
-        [Fact]
-        public void ApplyFilter_FilterByAllThatDoesNotMatchAnItem_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<Domain.Iso3166Countries.Iso3166Country>();
-            var items = GetItems();
-            var filter = new Iso3166CountriesFilter
+            if (property2.HasValue && ascending2.HasValue)
             {
-                // each filter individually matches an item, but none when combined because different source reference is used for the first
-                Alpha2 = ItemA2aA3eId4IsoId3NameE.Alpha2,
-                Alpha3 = ItemA2eA3dId2IsoId1NameC.Alpha3,
-                Id = ItemA2eA3dId2IsoId1NameC.Id,
-                IsoId = ItemA2eA3dId2IsoId1NameC.IsoId,
-                Name = ItemA2eA3dId2IsoId1NameC.Name,
-                NameContains = ItemA2eA3dId2IsoId1NameC.Name,
-            };
-
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
-
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
-    }
-
-    public class QueryableExtensionsTests016 : QueryableExtensionsTests
-    {
-        [Theory]
-        [InlineData(null, null, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha2, true, Iso3166CountriesOrderingProperty.Id, true)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha2, true, Iso3166CountriesOrderingProperty.Id, false)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha2, false, Iso3166CountriesOrderingProperty.Id, true)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha2, false, Iso3166CountriesOrderingProperty.Id, false)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha3, true, Iso3166CountriesOrderingProperty.IsoId, true)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha3, true, Iso3166CountriesOrderingProperty.IsoId, false)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha3, false, Iso3166CountriesOrderingProperty.IsoId, true)]
-        [InlineData(Iso3166CountriesOrderingProperty.Alpha3, false, Iso3166CountriesOrderingProperty.IsoId, false)]
-        [InlineData(Iso3166CountriesOrderingProperty.Id, true, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.Id, false, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.IsoId, true, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.IsoId, false, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.Name, true, null, null)]
-        [InlineData(Iso3166CountriesOrderingProperty.Name, false, null, null)]
-        public void OrderBy_SpecifiedOrderingMethod_OrdersItemsAsExpected(Iso3166CountriesOrderingProperty? property1, bool? ascending1, Iso3166CountriesOrderingProperty? property2, bool? ascending2)
-        {
-            // arrange
-            var expected = GetItemsOrdered(property1: property1, ascending1: ascending1, property2: property2, ascending2: ascending2).ToList();
-            var items = GetItems();
-            OrderingMethod<Iso3166CountriesOrderingProperty> orderingMethod;
-            if (property1.HasValue && ascending1.HasValue)
-            {
-                orderingMethod = new OrderingMethod<Iso3166CountriesOrderingProperty>
-                {
-                    OrderBy = [new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending1.Value, Property = property1.Value }],
-                };
-                if (property2.HasValue && ascending2.HasValue)
-                {
-                    orderingMethod.OrderBy.Add(new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value });
-                }
+                orderingMethod.OrderBy.Add(new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value });
             }
-            else
+        }
+        else
+        {
+            orderingMethod = OrderingMethod<Iso3166CountriesOrderingProperty>.Default;
+        }
+
+        // act
+        var result = QueryableExtensions.OrderBy(source: items.AsQueryable(), orderingMethod: orderingMethod).ToList();
+
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void SelectToModel_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
+    {
+        // arrange
+        var createdByType = SystemEntityTypes.Unspecified;
+        var modifiedByType = SystemEntityTypes.Label;
+        var deletedByType = SystemEntityTypes.User;
+        var entity = new TestItem
+        {
+            Id = 101.ToGuid(),
+            CreatedById = 102.ToGuid(),
+            CreatedByName = nameof(TestItem.CreatedByName),
+            CreatedByTypeId = createdByType.Id,
+            CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ModifiedById = 103.ToGuid(),
+            ModifiedByName = nameof(TestItem.ModifiedByName),
+            ModifiedByTypeId = modifiedByType.Id,
+            ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+            DeletedById = 104.ToGuid(),
+            DeletedByName = nameof(TestItem.DeletedByName),
+            DeletedByTypeId = deletedByType.Id,
+            DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
+            IsoId = 101,
+            Alpha2 = "zz",
+            Alpha3 = "zzz",
+            Name = "ExpectedName",
+        };
+        var expected = new List<Iso3166Country>
+        {
+            new()
             {
-                orderingMethod = OrderingMethod<Iso3166CountriesOrderingProperty>.Default;
+                Id = entity.Id,
+                Created = new()
+                {
+                    By = new()
+                    {
+                        Id = entity.CreatedById,
+                        Name = entity.CreatedByName,
+                        Type = new()
+                        {
+                            Key = createdByType.Key,
+                            Name = createdByType.Name,
+                        },
+                    },
+                    On = entity.CreatedOn,
+                },
+                Modified = new()
+                {
+                    By = new()
+                    {
+                        Id = entity.ModifiedById,
+                        Name = entity.ModifiedByName,
+                        Type = new()
+                        {
+                            Key = modifiedByType.Key,
+                            Name = modifiedByType.Name,
+                        },
+                    },
+                    On = entity.ModifiedOn,
+                },
+                Deleted = new()
+                {
+                    By = new()
+                    {
+                        Id = entity.DeletedById,
+                        Name = entity.DeletedByName,
+                        Type = new()
+                        {
+                            Key = deletedByType.Key,
+                            Name = deletedByType.Name,
+                        },
+                    },
+                    On = entity.DeletedOn,
+                },
+                IsoId = entity.IsoId,
+                Alpha2 = entity.Alpha2,
+                Alpha3 = entity.Alpha3,
+                Name = entity.Name,
             }
+        };
+        var list = GetItems().ToList();
+        list.Add(entity);
+        var source = list.AsQueryable().Where(x => x.Id == entity.Id);
 
-            // act
-            var result = QueryableExtensions.OrderBy(source: items.AsQueryable(), orderingMethod: orderingMethod).ToList();
+        // act
+        var result = QueryableExtensions.SelectToModel(source: source).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests017 : QueryableExtensionsTests
+    [Fact]
+    public void SelectToView_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
     {
-        [Fact]
-        public void SelectToModel_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
+        // arrange
+        var createdByType = SystemEntityTypes.Unspecified;
+        var modifiedByType = SystemEntityTypes.Label;
+        var deletedByType = SystemEntityTypes.User;
+        var entity = new TestItem
         {
-            // arrange
-            var createdByType = SystemEntityTypes.Unspecified;
-            var modifiedByType = SystemEntityTypes.Label;
-            var deletedByType = SystemEntityTypes.User;
-            var entity = new TestItem
-            {
-                Id = 101.ToGuid(),
-                CreatedById = 102.ToGuid(),
-                CreatedByName = nameof(TestItem.CreatedByName),
-                CreatedByTypeId = createdByType.Id,
-                CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-                ModifiedById = 103.ToGuid(),
-                ModifiedByName = nameof(TestItem.ModifiedByName),
-                ModifiedByTypeId = modifiedByType.Id,
-                ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
-                DeletedById = 104.ToGuid(),
-                DeletedByName = nameof(TestItem.DeletedByName),
-                DeletedByTypeId = deletedByType.Id,
-                DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
-                IsoId = 101,
-                Alpha2 = "zz",
-                Alpha3 = "zzz",
-                Name = "ExpectedName",
-            };
-            var expected = new List<Iso3166Country>
-            {
-                new()
-                {
-                    Id = entity.Id,
-                    Created = new()
-                    {
-                        By = new()
-                        {
-                            Id = entity.CreatedById,
-                            Name = entity.CreatedByName,
-                            Type = new()
-                            {
-                                Key = createdByType.Key,
-                                Name = createdByType.Name,
-                            },
-                        },
-                        On = entity.CreatedOn,
-                    },
-                    Modified = new()
-                    {
-                        By = new()
-                        {
-                            Id = entity.ModifiedById,
-                            Name = entity.ModifiedByName,
-                            Type = new()
-                            {
-                                Key = modifiedByType.Key,
-                                Name = modifiedByType.Name,
-                            },
-                        },
-                        On = entity.ModifiedOn,
-                    },
-                    Deleted = new()
-                    {
-                        By = new()
-                        {
-                            Id = entity.DeletedById,
-                            Name = entity.DeletedByName,
-                            Type = new()
-                            {
-                                Key = deletedByType.Key,
-                                Name = deletedByType.Name,
-                            },
-                        },
-                        On = entity.DeletedOn,
-                    },
-                    IsoId = entity.IsoId,
-                    Alpha2 = entity.Alpha2,
-                    Alpha3 = entity.Alpha3,
-                    Name = entity.Name,
-                }
-            };
-            var list = GetItems().ToList();
-            list.Add(entity);
-            var source = list.AsQueryable().Where(x => x.Id == entity.Id);
-
-            // act
-            var result = QueryableExtensions.SelectToModel(source: source).ToList();
-
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
-    }
-
-    public class QueryableExtensionsTests018 : QueryableExtensionsTests
-    {
-        [Fact]
-        public void SelectToView_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
+            Id = 101.ToGuid(),
+            CreatedById = 102.ToGuid(),
+            CreatedByName = nameof(TestItem.CreatedByName),
+            CreatedByTypeId = createdByType.Id,
+            CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ModifiedById = 103.ToGuid(),
+            ModifiedByName = nameof(TestItem.ModifiedByName),
+            ModifiedByTypeId = modifiedByType.Id,
+            ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+            DeletedById = 104.ToGuid(),
+            DeletedByName = nameof(TestItem.DeletedByName),
+            DeletedByTypeId = deletedByType.Id,
+            DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
+            IsoId = 101,
+            Alpha2 = "zz",
+            Alpha3 = "zzz",
+            Name = "ExpectedName",
+        };
+        var expected = new List<Iso3166CountryView>
         {
-            // arrange
-            var createdByType = SystemEntityTypes.Unspecified;
-            var modifiedByType = SystemEntityTypes.Label;
-            var deletedByType = SystemEntityTypes.User;
-            var entity = new TestItem
+            new()
             {
-                Id = 101.ToGuid(),
-                CreatedById = 102.ToGuid(),
-                CreatedByName = nameof(TestItem.CreatedByName),
-                CreatedByTypeId = createdByType.Id,
-                CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-                ModifiedById = 103.ToGuid(),
-                ModifiedByName = nameof(TestItem.ModifiedByName),
-                ModifiedByTypeId = modifiedByType.Id,
-                ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
-                DeletedById = 104.ToGuid(),
-                DeletedByName = nameof(TestItem.DeletedByName),
-                DeletedByTypeId = deletedByType.Id,
-                DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
-                IsoId = 101,
-                Alpha2 = "zz",
-                Alpha3 = "zzz",
-                Name = "ExpectedName",
-            };
-            var expected = new List<Iso3166CountryView>
-            {
-                new()
-                {
-                    Id = entity.Id,
-                    IsoId = entity.IsoId,
-                    Alpha2 = entity.Alpha2,
-                    Alpha3 = entity.Alpha3,
-                    Name = entity.Name,
-                }
-            };
-            var list = GetItems().ToList();
-            list.Add(entity);
-            var source = list.AsQueryable().Where(x => x.Id == entity.Id);
+                Id = entity.Id,
+                IsoId = entity.IsoId,
+                Alpha2 = entity.Alpha2,
+                Alpha3 = entity.Alpha3,
+                Name = entity.Name,
+            }
+        };
+        var list = GetItems().ToList();
+        list.Add(entity);
+        var source = list.AsQueryable().Where(x => x.Id == entity.Id);
 
-            // act
-            var result = QueryableExtensions.SelectToView(source: source).ToList();
+        // act
+        var result = QueryableExtensions.SelectToView(source: source).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
     // purposely constructed so that ordering by each property is different

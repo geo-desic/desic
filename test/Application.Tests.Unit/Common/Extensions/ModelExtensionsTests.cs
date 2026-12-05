@@ -13,200 +13,182 @@ public class ModelExtensionsTests
     private readonly SystemLabel _by = SystemLabels.System;
     private const string Unchanged = nameof(Unchanged);
 
-    public class ModelExtensionsTests001 : ModelExtensionsTests
+    [Fact]
+    public void MapId_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapId_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var item = new TestIdModel();
+        var entity = new TestIdEntity()
         {
-            // arrange
-            var item = new TestIdModel();
-            var entity = new TestIdEntity()
-            {
-                Id = 1.ToGuid(),
-            };
+            Id = 1.ToGuid(),
+        };
 
-            // act
-            ModelExtensions.MapId(item, entity);
+        // act
+        ModelExtensions.MapId(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Id.Should().Be(entity.Id);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Id.Should().Be(entity.Id);
     }
 
-    public class ModelExtensionsTests002 : ModelExtensionsTests
+    [Fact]
+    public void MapCreated_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapCreated_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var createdBy = _by;
+        var item = new TestCreatableModel();
+        var entity = new TestCreatableEntity()
         {
-            // arrange
-            var createdBy = _by;
-            var item = new TestCreatableModel();
-            var entity = new TestCreatableEntity()
-            {
-                CreatedById = createdBy.Id,
-                CreatedByName = createdBy.Name,
-                CreatedByTypeId = createdBy.SystemEntityType.Id,
-                CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            };
+            CreatedById = createdBy.Id,
+            CreatedByName = createdBy.Name,
+            CreatedByTypeId = createdBy.SystemEntityType.Id,
+            CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        };
 
-            // act
-            ModelExtensions.MapCreated(item, entity);
+        // act
+        ModelExtensions.MapCreated(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Created.By.Id.Should().Be(createdBy.Id);
-            item.Created.By.Name.Should().Be(createdBy.Name);
-            item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
-            item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
-            item.Created.On.Should().Be(entity.CreatedOn);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Created.By.Id.Should().Be(createdBy.Id);
+        item.Created.By.Name.Should().Be(createdBy.Name);
+        item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
+        item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
+        item.Created.On.Should().Be(entity.CreatedOn);
     }
 
-    public class ModelExtensionsTests003 : ModelExtensionsTests
+    [Fact]
+    public void MapModified_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapModified_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var modifiedBy = _by;
+        var item = new TestModifiableModel();
+        var entity = new TestModifiableEntity()
         {
-            // arrange
-            var modifiedBy = _by;
-            var item = new TestModifiableModel();
-            var entity = new TestModifiableEntity()
-            {
-                ModifiedById = modifiedBy.Id,
-                ModifiedByName = modifiedBy.Name,
-                ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
-                ModifiedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            };
+            ModifiedById = modifiedBy.Id,
+            ModifiedByName = modifiedBy.Name,
+            ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
+            ModifiedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        };
 
-            // act
-            ModelExtensions.MapModified(item, entity);
+        // act
+        ModelExtensions.MapModified(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Modified.By.Id.Should().Be(modifiedBy.Id);
-            item.Modified.By.Name.Should().Be(modifiedBy.Name);
-            item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
-            item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
-            item.Modified.On.Should().Be(entity.ModifiedOn);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Modified.By.Id.Should().Be(modifiedBy.Id);
+        item.Modified.By.Name.Should().Be(modifiedBy.Name);
+        item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
+        item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
+        item.Modified.On.Should().Be(entity.ModifiedOn);
     }
 
-    public class ModelExtensionsTests004 : ModelExtensionsTests
+    [Fact]
+    public void MapDeleted_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapDeleted_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var deletedBy = _by;
+        var item = new TestSoftDeletableModel();
+        var entity = new TestSoftDeletableEntity()
         {
-            // arrange
-            var deletedBy = _by;
-            var item = new TestSoftDeletableModel();
-            var entity = new TestSoftDeletableEntity()
-            {
-                DeletedById = deletedBy.Id,
-                DeletedByName = deletedBy.Name,
-                DeletedByTypeId = deletedBy.SystemEntityType.Id,
-                DeletedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            };
+            DeletedById = deletedBy.Id,
+            DeletedByName = deletedBy.Name,
+            DeletedByTypeId = deletedBy.SystemEntityType.Id,
+            DeletedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        };
 
-            // act
-            ModelExtensions.MapDeleted(item, entity);
+        // act
+        ModelExtensions.MapDeleted(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Deleted.By.Id.Should().Be(deletedBy.Id);
-            item.Deleted.By.Name.Should().Be(deletedBy.Name);
-            item.Deleted.By.Type.Key.Should().Be(deletedBy.SystemEntityType.Key);
-            item.Deleted.By.Type.Name.Should().Be(deletedBy.SystemEntityType.Name);
-            item.Deleted.On.Should().Be(entity.DeletedOn);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Deleted.By.Id.Should().Be(deletedBy.Id);
+        item.Deleted.By.Name.Should().Be(deletedBy.Name);
+        item.Deleted.By.Type.Key.Should().Be(deletedBy.SystemEntityType.Key);
+        item.Deleted.By.Type.Name.Should().Be(deletedBy.SystemEntityType.Name);
+        item.Deleted.On.Should().Be(entity.DeletedOn);
     }
 
-    public class ModelExtensionsTests005 : ModelExtensionsTests
+    [Fact]
+    public void MapCreatedModified_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapCreatedModified_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var createdBy = _by;
+        var modifiedBy = new User { Username = "user-1" };
+        var item = new TestModifiableModel();
+        var entity = new TestModifiableEntity()
         {
-            // arrange
-            var createdBy = _by;
-            var modifiedBy = new User { Username = "user-1" };
-            var item = new TestModifiableModel();
-            var entity = new TestModifiableEntity()
-            {
-                CreatedById = createdBy.Id,
-                CreatedByName = createdBy.Name,
-                CreatedByTypeId = createdBy.SystemEntityType.Id,
-                CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-                ModifiedById = modifiedBy.Id,
-                ModifiedByName = ((IReadOnlyNameable)modifiedBy).Name,
-                ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
-                ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
-            };
+            CreatedById = createdBy.Id,
+            CreatedByName = createdBy.Name,
+            CreatedByTypeId = createdBy.SystemEntityType.Id,
+            CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ModifiedById = modifiedBy.Id,
+            ModifiedByName = ((IReadOnlyNameable)modifiedBy).Name,
+            ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
+            ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+        };
 
-            // act
-            ModelExtensions.MapCreatedModified(item, entity);
+        // act
+        ModelExtensions.MapCreatedModified(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Created.By.Id.Should().Be(createdBy.Id);
-            item.Created.By.Name.Should().Be(createdBy.Name);
-            item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
-            item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
-            item.Created.On.Should().Be(entity.CreatedOn);
-            item.Modified.By.Id.Should().Be(modifiedBy.Id);
-            item.Modified.By.Name.Should().Be(((IReadOnlyNameable)modifiedBy).Name);
-            item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
-            item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
-            item.Modified.On.Should().Be(entity.ModifiedOn);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Created.By.Id.Should().Be(createdBy.Id);
+        item.Created.By.Name.Should().Be(createdBy.Name);
+        item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
+        item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
+        item.Created.On.Should().Be(entity.CreatedOn);
+        item.Modified.By.Id.Should().Be(modifiedBy.Id);
+        item.Modified.By.Name.Should().Be(((IReadOnlyNameable)modifiedBy).Name);
+        item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
+        item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
+        item.Modified.On.Should().Be(entity.ModifiedOn);
     }
 
-    public class ModelExtensionsTests006 : ModelExtensionsTests
+    [Fact]
+    public void MapCreatedModifiedDeleted_SpecifiedModels_PerformsExpectedMapping()
     {
-        [Fact]
-        public void MapCreatedModifiedDeleted_SpecifiedModels_PerformsExpectedMapping()
+        // arrange
+        var createdBy = _by;
+        var modifiedBy = new User { Id = 1.ToGuid(), Username = "user-1" };
+        var deletedBy = new User { Id = 2.ToGuid(), Username = "user-2" };
+        var item = new TestSoftDeletableModel();
+        var entity = new TestSoftDeletableEntity()
         {
-            // arrange
-            var createdBy = _by;
-            var modifiedBy = new User { Id = 1.ToGuid(), Username = "user-1" };
-            var deletedBy = new User { Id = 2.ToGuid(), Username = "user-2" };
-            var item = new TestSoftDeletableModel();
-            var entity = new TestSoftDeletableEntity()
-            {
-                CreatedById = createdBy.Id,
-                CreatedByName = createdBy.Name,
-                CreatedByTypeId = createdBy.SystemEntityType.Id,
-                CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-                ModifiedById = modifiedBy.Id,
-                ModifiedByName = ((IReadOnlyNameable)modifiedBy).Name,
-                ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
-                ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
-                DeletedById = deletedBy.Id,
-                DeletedByName = ((IReadOnlyNameable)deletedBy).Name,
-                DeletedByTypeId = deletedBy.SystemEntityType.Id,
-                DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
-            };
+            CreatedById = createdBy.Id,
+            CreatedByName = createdBy.Name,
+            CreatedByTypeId = createdBy.SystemEntityType.Id,
+            CreatedOn = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ModifiedById = modifiedBy.Id,
+            ModifiedByName = ((IReadOnlyNameable)modifiedBy).Name,
+            ModifiedByTypeId = modifiedBy.SystemEntityType.Id,
+            ModifiedOn = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+            DeletedById = deletedBy.Id,
+            DeletedByName = ((IReadOnlyNameable)deletedBy).Name,
+            DeletedByTypeId = deletedBy.SystemEntityType.Id,
+            DeletedOn = new DateTime(2020, 1, 3, 0, 0, 0, DateTimeKind.Utc),
+        };
 
-            // act
-            ModelExtensions.MapCreatedModifiedDeleted(item, entity);
+        // act
+        ModelExtensions.MapCreatedModifiedDeleted(item, entity);
 
-            // assert
-            item.ExtraProperty.Should().Be(Unchanged);
-            item.Created.By.Id.Should().Be(createdBy.Id);
-            item.Created.By.Name.Should().Be(createdBy.Name);
-            item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
-            item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
-            item.Created.On.Should().Be(entity.CreatedOn);
-            item.Modified.By.Id.Should().Be(modifiedBy.Id);
-            item.Modified.By.Name.Should().Be(((IReadOnlyNameable)modifiedBy).Name);
-            item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
-            item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
-            item.Modified.On.Should().Be(entity.ModifiedOn);
-            item.Deleted.By.Id.Should().Be(deletedBy.Id);
-            item.Deleted.By.Name.Should().Be(((IReadOnlyNameable)deletedBy).Name);
-            item.Deleted.By.Type.Key.Should().Be(deletedBy.SystemEntityType.Key);
-            item.Deleted.By.Type.Name.Should().Be(deletedBy.SystemEntityType.Name);
-            item.Deleted.On.Should().Be(entity.DeletedOn);
-        }
+        // assert
+        item.ExtraProperty.Should().Be(Unchanged);
+        item.Created.By.Id.Should().Be(createdBy.Id);
+        item.Created.By.Name.Should().Be(createdBy.Name);
+        item.Created.By.Type.Key.Should().Be(createdBy.SystemEntityType.Key);
+        item.Created.By.Type.Name.Should().Be(createdBy.SystemEntityType.Name);
+        item.Created.On.Should().Be(entity.CreatedOn);
+        item.Modified.By.Id.Should().Be(modifiedBy.Id);
+        item.Modified.By.Name.Should().Be(((IReadOnlyNameable)modifiedBy).Name);
+        item.Modified.By.Type.Key.Should().Be(modifiedBy.SystemEntityType.Key);
+        item.Modified.By.Type.Name.Should().Be(modifiedBy.SystemEntityType.Name);
+        item.Modified.On.Should().Be(entity.ModifiedOn);
+        item.Deleted.By.Id.Should().Be(deletedBy.Id);
+        item.Deleted.By.Name.Should().Be(((IReadOnlyNameable)deletedBy).Name);
+        item.Deleted.By.Type.Key.Should().Be(deletedBy.SystemEntityType.Key);
+        item.Deleted.By.Type.Name.Should().Be(deletedBy.SystemEntityType.Name);
+        item.Deleted.On.Should().Be(entity.DeletedOn);
     }
 
     private class TestIdModel : Application.Common.Interfaces.IGuidId

@@ -6,185 +6,158 @@ namespace Desic.Application.Tests.Unit.EntityTypes;
 
 public class QueryableExtensionsTests
 {
-    public class QueryableExtensionsTests001 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_NoFilters_AllItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_NoFilters_AllItemsReturned()
-        {
-            // arrange
-            var expected = GetItems().ToList();
-            var items = GetItems();
-            var filter = new EntityTypesFilter();
+        // arrange
+        var expected = GetItems().ToList();
+        var items = GetItems();
+        var filter = new EntityTypesFilter();
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
-    public class QueryableExtensionsTests002 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByKeyThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByKeyThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemKey3NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Key = expectedItem.Key };
+        // arrange
+        var expectedItem = ItemKey3NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Key = expectedItem.Key };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests003 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByKeyThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByKeyThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Key = "zzzz" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Key = "zzzz" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests004 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemKey3NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Name = expectedItem.Name };
+        // arrange
+        var expectedItem = ItemKey3NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Name = expectedItem.Name };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests005 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByNameThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByNameThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<TestItem>();
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Name = "DoesNotExist" }; // non-existant value
+        // arrange
+        var expected = new List<TestItem>();
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Name = "DoesNotExist" }; // non-existant value
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests006 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByKeyAndNameThatMatchesAnItem_MatchingItemReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByKeyAndNameThatMatchesAnItem_MatchingItemReturned()
-        {
-            // arrange
-            var expectedItem = ItemKey3NameC;
-            var expected = new List<TestItem> { expectedItem };
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Key = expectedItem.Key, Name = expectedItem.Name };
+        // arrange
+        var expectedItem = ItemKey3NameC;
+        var expected = new List<TestItem> { expectedItem };
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Key = expectedItem.Key, Name = expectedItem.Name };
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests007 : QueryableExtensionsTests
+    [Fact]
+    public void ApplyFilter_FilterByKeyAndNameThatDoesNotMatchAnyItems_NoItemsReturned()
     {
-        [Fact]
-        public void ApplyFilter_FilterByKeyAndNameThatDoesNotMatchAnyItems_NoItemsReturned()
-        {
-            // arrange
-            var expected = new List<Domain.EntityTypes.EntityType>();
-            var items = GetItems();
-            var filter = new EntityTypesFilter { Key = ItemKey2NameB.Key, Name = ItemKey3NameC.Name }; // each individually matches an item, but none when combined
+        // arrange
+        var expected = new List<Domain.EntityTypes.EntityType>();
+        var items = GetItems();
+        var filter = new EntityTypesFilter { Key = ItemKey2NameB.Key, Name = ItemKey3NameC.Name }; // each individually matches an item, but none when combined
 
-            // act
-            var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
+        // act
+        var result = QueryableExtensions.ApplyFilter(source: items.AsQueryable(), filter: filter).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests008 : QueryableExtensionsTests
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(EntityTypesOrderingProperty.Key, true)]
+    [InlineData(EntityTypesOrderingProperty.Key, false)]
+    [InlineData(EntityTypesOrderingProperty.Name, true)]
+    [InlineData(EntityTypesOrderingProperty.Name, false)]
+    public void OrderBy_SpecifiedOrderingMethod_OrdersItemsAsExpected(EntityTypesOrderingProperty? property, bool? ascending)
     {
-        [Theory]
-        [InlineData(null, null)]
-        [InlineData(EntityTypesOrderingProperty.Key, true)]
-        [InlineData(EntityTypesOrderingProperty.Key, false)]
-        [InlineData(EntityTypesOrderingProperty.Name, true)]
-        [InlineData(EntityTypesOrderingProperty.Name, false)]
-        public void OrderBy_SpecifiedOrderingMethod_OrdersItemsAsExpected(EntityTypesOrderingProperty? property, bool? ascending)
+        // arrange
+        var expected = GetItemsOrdered(property: property, ascending: ascending).ToList();
+        var items = GetItems();
+        OrderingMethod<EntityTypesOrderingProperty> orderingMethod;
+        if (property.HasValue && ascending.HasValue)
         {
-            // arrange
-            var expected = GetItemsOrdered(property: property, ascending: ascending).ToList();
-            var items = GetItems();
-            OrderingMethod<EntityTypesOrderingProperty> orderingMethod;
-            if (property.HasValue && ascending.HasValue)
+            orderingMethod = new OrderingMethod<EntityTypesOrderingProperty>
             {
-                orderingMethod = new OrderingMethod<EntityTypesOrderingProperty>
-                {
-                    OrderBy = [new OrderBy<EntityTypesOrderingProperty> { Ascending = ascending.Value, Property = property.Value }],
-                };
-            }
-            else
-            {
-                orderingMethod = OrderingMethod<EntityTypesOrderingProperty>.Default;
-            }
-
-            // act
-            var result = QueryableExtensions.OrderBy(source: items.AsQueryable(), orderingMethod: orderingMethod).ToList();
-
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
+                OrderBy = [new OrderBy<EntityTypesOrderingProperty> { Ascending = ascending.Value, Property = property.Value }],
+            };
         }
+        else
+        {
+            orderingMethod = OrderingMethod<EntityTypesOrderingProperty>.Default;
+        }
+
+        // act
+        var result = QueryableExtensions.OrderBy(source: items.AsQueryable(), orderingMethod: orderingMethod).ToList();
+
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
-    public class QueryableExtensionsTests009 : QueryableExtensionsTests
+    [Fact]
+    public void SelectToModel_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
     {
-        [Fact]
-        public void SelectToModel_SpecifiedSingleItemQuery_ExpectedModelQueryReturned()
-        {
-            // arrange
-            var expectedItem = ItemKey3NameC;
-            var expected = new List<EntityType> { new() { Key = expectedItem.Key, Name = expectedItem.Name } };
-            var source = GetItems().AsQueryable().Where(x => x.Key == expectedItem.Key);
+        // arrange
+        var expectedItem = ItemKey3NameC;
+        var expected = new List<EntityType> { new() { Key = expectedItem.Key, Name = expectedItem.Name } };
+        var source = GetItems().AsQueryable().Where(x => x.Key == expectedItem.Key);
 
-            // act
-            var result = QueryableExtensions.SelectToModel(source: source).ToList();
+        // act
+        var result = QueryableExtensions.SelectToModel(source: source).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
     // purposely constructed so that ordering by each property is different

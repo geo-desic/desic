@@ -16,75 +16,63 @@ public class Iso3166CountriesResourceStreamRequestHandlerTests
 
     private const int ExpectedRecordCount = 249;
 
-    public class Iso3166CountriesResourceStreamRequestHandlerTests001 : Iso3166CountriesResourceStreamRequestHandlerTests
+    [Fact]
+    public async Task Handle_EmbeddedResource_ExpectedRecordCount()
     {
-        [Fact]
-        public async Task Handle_EmbeddedResource_ExpectedRecordCount()
-        {
-            // act
-            var records = await ReadAllRecords();
+        // act
+        var records = await ReadAllRecords();
 
-            // assert
-            records.Should().HaveCount(ExpectedRecordCount);
-        }
+        // assert
+        records.Should().HaveCount(ExpectedRecordCount);
     }
 
-    public class Iso3166CountriesResourceStreamRequestHandlerTests002 : Iso3166CountriesResourceStreamRequestHandlerTests
+    [Theory]
+    [InlineData(4, "af", "afg", "Afghanistan")] // first record
+    [InlineData(68, "bo", "bol", "Bolivia, Plurinational State of")] // quoted value containing a comma
+    [InlineData(840, "us", "usa", "United States of America")] // quoted value
+    public async Task Handle_EmbeddedResource_CsvColumnsMappedToExpectedProperties(int isoId, string alpha2, string alpha3, string name)
     {
-        [Theory]
-        [InlineData(4, "af", "afg", "Afghanistan")] // first record
-        [InlineData(68, "bo", "bol", "Bolivia, Plurinational State of")] // quoted value containing a comma
-        [InlineData(840, "us", "usa", "United States of America")] // quoted value
-        public async Task Handle_EmbeddedResource_CsvColumnsMappedToExpectedProperties(int isoId, string alpha2, string alpha3, string name)
-        {
-            // act
-            var records = await ReadAllRecords();
+        // act
+        var records = await ReadAllRecords();
 
-            // assert
-            var record = records.Should().ContainSingle(x => x.IsoId == isoId).Subject;
-            record.Alpha2.Should().Be(alpha2);
-            record.Alpha3.Should().Be(alpha3);
-            record.Name.Should().Be(name);
-        }
+        // assert
+        var record = records.Should().ContainSingle(x => x.IsoId == isoId).Subject;
+        record.Alpha2.Should().Be(alpha2);
+        record.Alpha3.Should().Be(alpha3);
+        record.Name.Should().Be(name);
     }
 
-    public class Iso3166CountriesResourceStreamRequestHandlerTests003 : Iso3166CountriesResourceStreamRequestHandlerTests
+    [Fact]
+    public async Task Handle_EmbeddedResource_InheritedEntityMembersNotMapped()
     {
-        [Fact]
-        public async Task Handle_EmbeddedResource_InheritedEntityMembersNotMapped()
-        {
-            // act
-            var records = await ReadAllRecords();
+        // act
+        var records = await ReadAllRecords();
 
-            // assert
-            records.Should().AllSatisfy(x =>
-            {
-                x.Id.Should().BeEmpty(because: $"the csv '{nameof(Iso3166CountryCsvMap.IsoId)}' column must not be mapped to {nameof(BaseEntity)}.{nameof(BaseEntity.Id)}");
-                x.CreatedById.Should().BeEmpty();
-                x.CreatedOn.Should().Be(default);
-                x.DeletedOn.Should().BeNull();
-                x.IsBeingSeeded.Should().BeFalse();
-            });
-        }
+        // assert
+        records.Should().AllSatisfy(x =>
+        {
+            x.Id.Should().BeEmpty(because: $"the csv '{nameof(Iso3166CountryCsvMap.IsoId)}' column must not be mapped to {nameof(BaseEntity)}.{nameof(BaseEntity.Id)}");
+            x.CreatedById.Should().BeEmpty();
+            x.CreatedOn.Should().Be(default);
+            x.DeletedOn.Should().BeNull();
+            x.IsBeingSeeded.Should().BeFalse();
+        });
     }
 
-    public class Iso3166CountriesResourceStreamRequestHandlerTests004 : Iso3166CountriesResourceStreamRequestHandlerTests
+    [Theory]
+    [InlineData(248, "Åland Islands")]
+    [InlineData(384, "Côte d'Ivoire")]
+    [InlineData(531, "Curaçao")]
+    [InlineData(638, "Réunion")]
+    [InlineData(652, "Saint Barthélemy")]
+    [InlineData(792, "Türkiye")]
+    public async Task Handle_EmbeddedResource_NonAsciiNamesDecodedCorrectly(int isoId, string name)
     {
-        [Theory]
-        [InlineData(248, "Åland Islands")]
-        [InlineData(384, "Côte d'Ivoire")]
-        [InlineData(531, "Curaçao")]
-        [InlineData(638, "Réunion")]
-        [InlineData(652, "Saint Barthélemy")]
-        [InlineData(792, "Türkiye")]
-        public async Task Handle_EmbeddedResource_NonAsciiNamesDecodedCorrectly(int isoId, string name)
-        {
-            // act
-            var records = await ReadAllRecords();
+        // act
+        var records = await ReadAllRecords();
 
-            // assert
-            records.Should().ContainSingle(x => x.IsoId == isoId).Which.Name.Should().Be(name);
-        }
+        // assert
+        records.Should().ContainSingle(x => x.IsoId == isoId).Which.Name.Should().Be(name);
     }
 
     private async Task<List<Iso3166Country>> ReadAllRecords()

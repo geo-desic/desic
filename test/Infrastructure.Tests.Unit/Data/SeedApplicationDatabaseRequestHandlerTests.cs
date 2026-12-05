@@ -20,174 +20,153 @@ public class SeedApplicationDatabaseRequestHandlerTests : ApplicationDbContextIm
     private readonly ILogger<SeedApplicationDatabaseRequestHandler> _logger = NullLogger<SeedApplicationDatabaseRequestHandler>.Instance;
     private readonly Mock<IMediator> _mediator = new();
 
-    public class SeedApplicationDatabaseRequestHandlerTests001 : SeedApplicationDatabaseRequestHandlerTests
+    [Fact]
+    public async Task Handle_SeedingNotEnabled_NoSeedingOccurs()
     {
-        [Fact]
-        public async Task Handle_SeedingNotEnabled_NoSeedingOccurs()
-        {
-            // arrange
-            Setup();
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: NewOptions(enabled: false));
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        Setup();
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: NewOptions(enabled: false));
+        var request = new SeedApplicationDatabaseRequest();
 
-            // act
-            await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            (await DbContext.Processes.AnyAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(false);
-            VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never());
-        }
+        // assert
+        (await DbContext.Processes.AnyAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(false);
+        VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never());
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests002 : SeedApplicationDatabaseRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)]
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task Handle_SeedingOnlyEntityTypesEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast)]
-        [InlineData(SeedApplicationDatabaseMethod.Full)]
-        public async Task Handle_SeedingOnlyEntityTypesEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
-        {
-            // arrange
-            Setup();
-            var options = NewOptions();
-            options.Value.EntityTypes!.Enabled = true;
-            options.Value.EntityTypes!.Method = expectedMethod;
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        Setup();
+        var options = NewOptions();
+        options.Value.EntityTypes!.Enabled = true;
+        options.Value.EntityTypes!.Method = expectedMethod;
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
 
-            // act
-            await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
-            _mediator.Verify(x => x.Send(It.Is<SeedEntityTypesRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
-            VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedEntityTypesRequestHandler));
-        }
+        // assert
+        (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
+        _mediator.Verify(x => x.Send(It.Is<SeedEntityTypesRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
+        VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedEntityTypesRequestHandler));
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests003 : SeedApplicationDatabaseRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)]
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task Handle_SeedingOnlyLabelsEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast)]
-        [InlineData(SeedApplicationDatabaseMethod.Full)]
-        public async Task Handle_SeedingOnlyLabelsEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
-        {
-            // arrange
-            Setup();
-            var options = NewOptions();
-            options.Value.Labels!.Enabled = true;
-            options.Value.Labels!.Method = expectedMethod;
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        Setup();
+        var options = NewOptions();
+        options.Value.Labels!.Enabled = true;
+        options.Value.Labels!.Method = expectedMethod;
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
 
-            // act
-            await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
-            _mediator.Verify(x => x.Send(It.Is<SeedLabelsRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
-            VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedLabelsRequestHandler));
-        }
+        // assert
+        (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
+        _mediator.Verify(x => x.Send(It.Is<SeedLabelsRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
+        VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedLabelsRequestHandler));
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests004 : SeedApplicationDatabaseRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)]
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task Handle_SeedingOnlyIso3166CountriesEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast)]
-        [InlineData(SeedApplicationDatabaseMethod.Full)]
-        public async Task Handle_SeedingOnlyIso3166CountriesEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod)
-        {
-            // arrange
-            Setup();
-            var options = NewOptions();
-            options.Value.Iso3166Countries!.Enabled = true;
-            options.Value.Iso3166Countries!.Method = expectedMethod;
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        Setup();
+        var options = NewOptions();
+        options.Value.Iso3166Countries!.Enabled = true;
+        options.Value.Iso3166Countries!.Method = expectedMethod;
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
 
-            // act
-            await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
-            _mediator.Verify(x => x.Send(It.Is<SeedIso3166CountriesRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
-            VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedIso3166CountriesRequestHandler));
-        }
+        // assert
+        (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
+        _mediator.Verify(x => x.Send(It.Is<SeedIso3166CountriesRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Once());
+        VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedIso3166CountriesRequestHandler));
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests005 : SeedApplicationDatabaseRequestHandlerTests
+    [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast, false)]
+    [InlineData(SeedApplicationDatabaseMethod.Fast, true)]
+    [InlineData(SeedApplicationDatabaseMethod.Full, true)]
+    public async Task Handle_SeedingOnlyTestUsersEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod, bool testEnabled)
     {
-        [Theory]
-        [InlineData(SeedApplicationDatabaseMethod.Fast, false)]
-        [InlineData(SeedApplicationDatabaseMethod.Fast, true)]
-        [InlineData(SeedApplicationDatabaseMethod.Full, true)]
-        public async Task Handle_SeedingOnlyTestUsersEnabled_OnlyExpectedSeedingOccurs(SeedApplicationDatabaseMethod expectedMethod, bool testEnabled)
-        {
-            // arrange
-            Setup();
-            var expectedTimes = testEnabled ? 1 : 0;
-            var options = NewOptions(testEnabled: testEnabled);
-            options.Value.Test!.Users!.Enabled = true;
-            options.Value.Test!.Users!.Method = expectedMethod;
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        Setup();
+        var expectedTimes = testEnabled ? 1 : 0;
+        var options = NewOptions(testEnabled: testEnabled);
+        options.Value.Test!.Users!.Enabled = true;
+        options.Value.Test!.Users!.Method = expectedMethod;
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
 
-            // act
-            await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
-            _mediator.Verify(x => x.Send(It.Is<SeedTestUsersRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Exactly(expectedTimes));
-            VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedTestUsersRequestHandler));
-        }
+        // assert
+        (await DbContext.Processes.CountAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(1);
+        _mediator.Verify(x => x.Send(It.Is<SeedTestUsersRequest>(x => x.Method == expectedMethod), It.IsAny<CancellationToken>()), Times.Exactly(expectedTimes));
+        VerifyAllSeedRequestHandlers(mediator: _mediator, Times.Never(), except: typeof(SeedTestUsersRequestHandler));
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests006 : SeedApplicationDatabaseRequestHandlerTests
+    [Fact]
+    public async Task Handle_ExceptionOccursBeforeProcessDependenciesPersisted_NoProcessPersisted()
     {
-        [Fact]
-        public async Task Handle_ExceptionOccursBeforeProcessDependenciesPersisted_NoProcessPersisted()
-        {
-            // arrange
-            var expectedException = new TestException("Test exception");
-            Setup(includeSeedEntityTypes: false);
-            _mediator.Setup(x => x.Send(It.IsAny<SeedEntityTypesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
-            var options = NewOptions(individualEntitiesEnabled: true);
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
-            var act = async () => await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        // arrange
+        var expectedException = new TestException("Test exception");
+        Setup(includeSeedEntityTypes: false);
+        _mediator.Setup(x => x.Send(It.IsAny<SeedEntityTypesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
+        var options = NewOptions(individualEntitiesEnabled: true);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
+        var act = async () => await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // act & assert
-            await act.Should().ThrowAsync<TestException>().WithMessage(expectedException.Message);
-            (await DbContext.Processes.AnyAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(false);
-        }
+        // act & assert
+        await act.Should().ThrowAsync<TestException>().WithMessage(expectedException.Message);
+        (await DbContext.Processes.AnyAsync(cancellationToken: TestContext.Current.CancellationToken)).Should().Be(false);
     }
 
-    public class SeedApplicationDatabaseRequestHandlerTests007 : SeedApplicationDatabaseRequestHandlerTests
+    [Fact]
+    public async Task Handle_ExceptionOccursAfterProcessDependenciesPersisted_ProcessPersistedWithExpectedMessage()
     {
-        [Fact]
-        public async Task Handle_ExceptionOccursAfterProcessDependenciesPersisted_ProcessPersistedWithExpectedMessage()
-        {
-            // arrange
-            var expectedException = new TestException("Test exception");
-            Setup(includeSeedIso3166Countries: false);
-            _mediator.Setup(x => x.Send(It.IsAny<SeedIso3166CountriesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
-            var options = NewOptions(individualEntitiesEnabled: true);
-            var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
-            var request = new SeedApplicationDatabaseRequest();
+        // arrange
+        var expectedException = new TestException("Test exception");
+        Setup(includeSeedIso3166Countries: false);
+        _mediator.Setup(x => x.Send(It.IsAny<SeedIso3166CountriesRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception: expectedException);
+        var options = NewOptions(individualEntitiesEnabled: true);
+        var handler = new SeedApplicationDatabaseRequestHandler(context: DbContext, logger: _logger, mediator: _mediator.Object, seedingOptions: options);
+        var request = new SeedApplicationDatabaseRequest();
 
-            // seed process dependencies to ensure process can be persisted
-            DbContext.EntityTypes.AddRange(SystemEntityTypes.AllAsEntities());
-            DbContext.Labels.Add(SystemLabels.System.ToEntity());
-            await DbContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
-            DbContext.ChangeTracker.Clear();
+        // seed process dependencies to ensure process can be persisted
+        DbContext.EntityTypes.AddRange(SystemEntityTypes.AllAsEntities());
+        DbContext.Labels.Add(SystemLabels.System.ToEntity());
+        await DbContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        DbContext.ChangeTracker.Clear();
 
-            var act = async () => await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var act = async () => await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
 
-            // act & assert
-            await act.Should().ThrowAsync<TestException>().WithMessage(expectedException.Message);
-            var processCreated = await DbContext.Processes.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
-            processCreated.Should().NotBeNull();
-            processCreated.Message.Should().Be(expectedException.Message);
-        }
+        // act & assert
+        await act.Should().ThrowAsync<TestException>().WithMessage(expectedException.Message);
+        var processCreated = await DbContext.Processes.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
+        processCreated.Should().NotBeNull();
+        processCreated.Message.Should().Be(expectedException.Message);
     }
 
     private static IOptions<SeedApplicationDatabaseOptions> NewOptions(bool enabled = true, bool testEnabled = true, bool individualEntitiesEnabled = false)

@@ -6,29 +6,26 @@ namespace Desic.Application.Tests.Unit.EntityTypes;
 
 public class EntityTypeTests
 {
-    public class EntityTypeTests001 : EntityTypeTests
+    [Fact]
+    public void Constructor_WithDomainEntity_AllPropertiesMappedCorrectly()
     {
-        [Fact]
-        public void Constructor_WithDomainEntity_AllPropertiesMappedCorrectly()
+        // arrange
+        var source = new Domain.EntityTypes.EntityType
         {
-            // arrange
-            var source = new Domain.EntityTypes.EntityType
-            {
-                Id = 1.ToGuid(),
-                Key = "key1",
-                Name = "ExpectedName",
-            };
-            var expected = new EntityType
-            {
-                Key = source.Key,
-                Name = source.Name,
-            };
+            Id = 1.ToGuid(),
+            Key = "key1",
+            Name = "ExpectedName",
+        };
+        var expected = new EntityType
+        {
+            Key = source.Key,
+            Name = source.Name,
+        };
 
-            // act
-            var result = new EntityType(source: source);
+        // act
+        var result = new EntityType(source: source);
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 }

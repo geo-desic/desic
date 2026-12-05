@@ -8,25 +8,22 @@ namespace Desic.Application.Tests.Unit.Iso3166Countries;
 // note: most functionality is already tested in the base class, so testing only a few things here such as all properties are mapped properly
 public class Iso3166CountriesOrdererTests
 {
-    public class Iso3166CountriesOrdererTests001 : Iso3166CountriesOrdererTests
+    [Fact]
+    public void Constructor_ApplyOrderingMethodCalledOnConstructedObjectForAllPossibleEnumValues_AllEnumValuesAreMapped()
     {
-        [Fact]
-        public void Constructor_ApplyOrderingMethodCalledOnConstructedObjectForAllPossibleEnumValues_AllEnumValuesAreMapped()
+        // arrange
+        var orderer = new Iso3166CountriesOrderer<TestItem>();
+        var expected = GetItems().ToList();
+
+        foreach (var value in Enum.GetValues<Iso3166CountriesOrderingProperty>())
         {
-            // arrange
-            var orderer = new Iso3166CountriesOrderer<TestItem>();
-            var expected = GetItems().ToList();
+            var orderingMethod = new OrderingMethod<Iso3166CountriesOrderingProperty> { OrderBy = [new() { Property = value }] };
 
-            foreach (var value in Enum.GetValues<Iso3166CountriesOrderingProperty>())
-            {
-                var orderingMethod = new OrderingMethod<Iso3166CountriesOrderingProperty> { OrderBy = [new() { Property = value }] };
+            // act ====> should not throw any exceptions
+            var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
 
-                // act ====> should not throw any exceptions
-                var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
-
-                // assert
-                result.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
-            }
+            // assert
+            result.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
         }
     }
 

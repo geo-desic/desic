@@ -7,120 +7,105 @@ namespace Desic.Application.Tests.Unit.Common.Infrastructure;
 
 public class EnumQueryableOrdererTests
 {
-    public class EnumQueryableOrdererTests001 : EnumQueryableOrdererTests
+    [Fact]
+    public void ApplyOrderingMethod_OrderByIsEmpty_ThrowsArgumentException()
     {
-        [Fact]
-        public void ApplyOrderingMethod_OrderByIsEmpty_ThrowsArgumentException()
-        {
-            // arrange
-            var orderer = new TestEnumQueryableOrderer();
-            var orderingMethod = new OrderingMethod<TestSourceOrderingProperty> { OrderBy = [] }; // problematic ====> OrderBy must have at least 1 item
-            var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
+        // arrange
+        var orderer = new TestEnumQueryableOrderer();
+        var orderingMethod = new OrderingMethod<TestSourceOrderingProperty> { OrderBy = [] }; // problematic ====> OrderBy must have at least 1 item
+        var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
 
-            // act & assert
-            act.Should().Throw<ArgumentException>();
-        }
+        // act & assert
+        act.Should().Throw<ArgumentException>();
     }
 
-    public class EnumQueryableOrdererTests002 : EnumQueryableOrdererTests
+    [Fact]
+    public void ApplyOrderingMethod_OrderByHasMoreItemsThanAllowed_ThrowsArgumentException()
     {
-        [Fact]
-        public void ApplyOrderingMethod_OrderByHasMoreItemsThanAllowed_ThrowsArgumentException()
+        // arrange
+        var orderer = new TestEnumQueryableOrderer();
+        var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
         {
-            // arrange
-            var orderer = new TestEnumQueryableOrderer();
-            var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
-            {
-                OrderBy =
-                [
-                    new() { Property = TestSourceOrderingProperty.Unique },
-                    new() { Property = TestSourceOrderingProperty.NonUniqueString },
-                    new() { Property = TestSourceOrderingProperty.NonUniqueDateTime },
-                    new() { Property = TestSourceOrderingProperty.NonUniqueInteger }, // problematic ====> OrderBy cannot have more than 3 items
-                ],
-            };
-            var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
+            OrderBy =
+            [
+                new() { Property = TestSourceOrderingProperty.Unique },
+                new() { Property = TestSourceOrderingProperty.NonUniqueString },
+                new() { Property = TestSourceOrderingProperty.NonUniqueDateTime },
+                new() { Property = TestSourceOrderingProperty.NonUniqueInteger }, // problematic ====> OrderBy cannot have more than 3 items
+            ],
+        };
+        var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
 
-            // act & assert
-            act.Should().Throw<ArgumentException>();
-        }
+        // act & assert
+        act.Should().Throw<ArgumentException>();
     }
 
-    public class EnumQueryableOrdererTests003 : EnumQueryableOrdererTests
+    [Fact]
+    public void ApplyOrderingMethod_OrderByHasUnmappedProperty_ThrowsArgumentException()
     {
-        [Fact]
-        public void ApplyOrderingMethod_OrderByHasUnmappedProperty_ThrowsArgumentException()
+        // arrange
+        var orderer = new TestEnumQueryableOrderer();
+        var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
         {
-            // arrange
-            var orderer = new TestEnumQueryableOrderer();
-            var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
-            {
-                OrderBy = [new() { Property = TestSourceOrderingProperty.Unmapped }],
-            };
-            var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
+            OrderBy = [new() { Property = TestSourceOrderingProperty.Unmapped }],
+        };
+        var act = () => orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod);
 
-            // act & assert
-            act.Should().Throw<NotSupportedException>();
-        }
+        // act & assert
+        act.Should().Throw<NotSupportedException>();
     }
 
-    public class EnumQueryableOrdererTests004 : EnumQueryableOrdererTests
+    [Theory]
+    // ascending = true: the following 3 test cases all order the same way since the first item in OrderBy has all unique values (so the additional ordering properties do not have any impact)
+    [InlineData(true, null, null)]
+    [InlineData(true, TestSourceOrderingProperty.NonUniqueString, null)]
+    [InlineData(true, TestSourceOrderingProperty.NonUniqueString, TestSourceOrderingProperty.NonUniqueDateTime)]
+    // ascending = false: the following 3 test cases all order the same way since the first item in OrderBy has all unique values (so the additional ordering properties do not have any impact)
+    [InlineData(false, null, null)]
+    [InlineData(false, TestSourceOrderingProperty.NonUniqueString, null)]
+    [InlineData(false, TestSourceOrderingProperty.NonUniqueString, TestSourceOrderingProperty.NonUniqueDateTime)]
+    public void ApplyOrderingMethod_FirstOrderByItemPropertyHasAllUniqueValues_ResultingOrderingCompletelyBasedOnUniqueValuesAndFirstItemAscendingValue(bool ascending, TestSourceOrderingProperty? additionalProperty1 = null, TestSourceOrderingProperty? additionalProperty2 = null)
     {
-        [Theory]
-        // ascending = true: the following 3 test cases all order the same way since the first item in OrderBy has all unique values (so the additional ordering properties do not have any impact)
-        [InlineData(true, null, null)]
-        [InlineData(true, TestSourceOrderingProperty.NonUniqueString, null)]
-        [InlineData(true, TestSourceOrderingProperty.NonUniqueString, TestSourceOrderingProperty.NonUniqueDateTime)]
-        // ascending = false: the following 3 test cases all order the same way since the first item in OrderBy has all unique values (so the additional ordering properties do not have any impact)
-        [InlineData(false, null, null)]
-        [InlineData(false, TestSourceOrderingProperty.NonUniqueString, null)]
-        [InlineData(false, TestSourceOrderingProperty.NonUniqueString, TestSourceOrderingProperty.NonUniqueDateTime)]
-        public void ApplyOrderingMethod_FirstOrderByItemPropertyHasAllUniqueValues_ResultingOrderingCompletelyBasedOnUniqueValuesAndFirstItemAscendingValue(bool ascending, TestSourceOrderingProperty? additionalProperty1 = null, TestSourceOrderingProperty? additionalProperty2 = null)
+        // arrange
+        var orderer = new TestEnumQueryableOrderer();
+        var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
         {
-            // arrange
-            var orderer = new TestEnumQueryableOrderer();
-            var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
-            {
-                OrderBy = [new() { Property = TestSourceOrderingProperty.Unique, Ascending = ascending }],
-            };
-            if (additionalProperty1 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty1.Value });
-            if (additionalProperty2 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty2.Value });
-            var expected = GetItemsOrderedByUnique(ascending).ToList();
+            OrderBy = [new() { Property = TestSourceOrderingProperty.Unique, Ascending = ascending }],
+        };
+        if (additionalProperty1 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty1.Value });
+        if (additionalProperty2 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty2.Value });
+        var expected = GetItemsOrderedByUnique(ascending).ToList();
 
-            // act
-            var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
+        // act
+        var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
-    public class EnumQueryableOrdererTests005 : EnumQueryableOrdererTests
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ApplyOrderingMethod_FirstTwoOrderByItemsPropertyValuesDoNotResultingInUniqueOrdering_3rdItemValuesAndAscendingValueHaveAnImpactOnResultingOrdering(bool asendingUnique)
     {
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void ApplyOrderingMethod_FirstTwoOrderByItemsPropertyValuesDoNotResultingInUniqueOrdering_3rdItemValuesAndAscendingValueHaveAnImpactOnResultingOrdering(bool asendingUnique)
+        // arrange
+        var orderer = new TestEnumQueryableOrderer();
+        var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
         {
-            // arrange
-            var orderer = new TestEnumQueryableOrderer();
-            var orderingMethod = new OrderingMethod<TestSourceOrderingProperty>
-            {
-                OrderBy =
-                [
-                    new() { Property = TestSourceOrderingProperty.NonUniqueString, Ascending = true },
-                    new() { Property = TestSourceOrderingProperty.NonUniqueDateTime, Ascending = false },
-                    new() { Property = TestSourceOrderingProperty.Unique, Ascending = asendingUnique },
-                ],
-            };
-            var expected = GetItemsOrderedByNonUniqueStringAscNonUniqueDateTimeDescUnique(asendingUnique).ToList();
+            OrderBy =
+            [
+                new() { Property = TestSourceOrderingProperty.NonUniqueString, Ascending = true },
+                new() { Property = TestSourceOrderingProperty.NonUniqueDateTime, Ascending = false },
+                new() { Property = TestSourceOrderingProperty.Unique, Ascending = asendingUnique },
+            ],
+        };
+        var expected = GetItemsOrderedByNonUniqueStringAscNonUniqueDateTimeDescUnique(asendingUnique).ToList();
 
-            // act
-            var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
+        // act
+        var result = orderer.ApplyOrderingMethod(GetItems().AsQueryable(), orderingMethod).ToList();
 
-            // assert
-            result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, opt => opt.WithStrictOrdering());
     }
 
     // purposely in no particular order

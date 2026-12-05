@@ -13,28 +13,25 @@ public class SoftDeletableEntityValidatorTests
     private readonly IReadOnlyMinimalEntity _by = SystemLabels.System;
     private const string ValidName = nameof(ValidName);
 
-    public class SoftDeletableEntityValidatorTests001 : SoftDeletableEntityValidatorTests
+    [Theory]
+    [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", null)]
+    [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", "")]
+    [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", ValidName)]
+    [InlineData(false, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is too long", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")] // length: 101
+    public void Validate_OnlySpecifiedDeletedByNameValue_ExpectedResult(bool expected, string because, string? deletedByName)
     {
-        [Theory]
-        [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", null)]
-        [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", "")]
-        [InlineData(true, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is valid", ValidName)]
-        [InlineData(false, $"{nameof(SoftDeletableEntity.DeletedByName)} = {{0}} is too long", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")] // length: 101
-        public void Validate_OnlySpecifiedDeletedByNameValue_ExpectedResult(bool expected, string because, string? deletedByName)
-        {
-            // arrange
-            var item = NewItem(deletedByName: deletedByName);
-            var validator1 = new ReadOnlySoftDeletableValidator();
-            var validator2 = new SoftDeletableEntityValidator();
+        // arrange
+        var item = NewItem(deletedByName: deletedByName);
+        var validator1 = new ReadOnlySoftDeletableValidator();
+        var validator2 = new SoftDeletableEntityValidator();
 
-            // act
-            var result1 = validator1.Validate(item, o => { o.IncludeProperties(x => x.DeletedByName); });
-            var result2 = validator2.Validate(item, o => { o.IncludeProperties(x => x.DeletedByName); });
+        // act
+        var result1 = validator1.Validate(item, o => { o.IncludeProperties(x => x.DeletedByName); });
+        var result2 = validator2.Validate(item, o => { o.IncludeProperties(x => x.DeletedByName); });
 
-            // assert
-            result1.IsValid.Should().Be(expected: expected, because: because, becauseArgs: deletedByName);
-            result2.IsValid.Should().Be(expected: expected, because: because, becauseArgs: deletedByName);
-        }
+        // assert
+        result1.IsValid.Should().Be(expected: expected, because: because, becauseArgs: deletedByName);
+        result2.IsValid.Should().Be(expected: expected, because: because, becauseArgs: deletedByName);
     }
 
     private TestItem NewItem(string? deletedByName)

@@ -13,27 +13,24 @@ public class ModifiableEntityValidatorTests
     private readonly IReadOnlyMinimalEntity _by = SystemLabels.System;
     private const string ValidName = nameof(ValidName);
 
-    public class ModifiableEntityValidatorTests001 : ModifiableEntityValidatorTests
+    [Theory]
+    [InlineData(true, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is valid", ValidName)]
+    [InlineData(false, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is empty", "")]
+    [InlineData(false, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is too long", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")] // length: 101 characters
+    public void Validate_OnlySpecifiedModifiedByNameValue_ExpectedResult(bool expected, string because, string modifiedByName)
     {
-        [Theory]
-        [InlineData(true, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is valid", ValidName)]
-        [InlineData(false, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is empty", "")]
-        [InlineData(false, $"{nameof(ModifiableEntity.ModifiedByName)} = {{0}} is too long", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")] // length: 101 characters
-        public void Validate_OnlySpecifiedModifiedByNameValue_ExpectedResult(bool expected, string because, string modifiedByName)
-        {
-            // arrange
-            var item = NewItem(modifiedByName: modifiedByName);
-            var validator1 = new ReadOnlyModifiableValidator();
-            var validator2 = new ModifiableEntityValidator();
+        // arrange
+        var item = NewItem(modifiedByName: modifiedByName);
+        var validator1 = new ReadOnlyModifiableValidator();
+        var validator2 = new ModifiableEntityValidator();
 
-            // act
-            var result1 = validator1.Validate(item, o => { o.IncludeProperties(x => x.ModifiedByName); });
-            var result2 = validator2.Validate(item, o => { o.IncludeProperties(x => x.ModifiedByName); });
+        // act
+        var result1 = validator1.Validate(item, o => { o.IncludeProperties(x => x.ModifiedByName); });
+        var result2 = validator2.Validate(item, o => { o.IncludeProperties(x => x.ModifiedByName); });
 
-            // assert
-            result1.IsValid.Should().Be(expected: expected, because: because, becauseArgs: modifiedByName);
-            result2.IsValid.Should().Be(expected: expected, because: because, becauseArgs: modifiedByName);
-        }
+        // assert
+        result1.IsValid.Should().Be(expected: expected, because: because, becauseArgs: modifiedByName);
+        result2.IsValid.Should().Be(expected: expected, because: because, becauseArgs: modifiedByName);
     }
 
     private TestItem NewItem(string modifiedByName)

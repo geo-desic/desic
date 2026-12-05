@@ -16,74 +16,65 @@ public class CsvResourceStreamRequestHandlerTests
     private const string ResourceNameUtf16Le = $"{ResourcePrefix}.{ResourceFileNameUtf16Le}";
     private const int TotalRecordCount = 5;
 
-    public class CsvResourceStreamRequestHandlerTests001 : CsvResourceStreamRequestHandlerTests
+    [Fact]
+    public async Task Handle_NonExistantResource_ErrorLoggedAndExpectedException()
     {
-        [Fact]
-        public async Task Handle_NonExistantResource_ErrorLoggedAndExpectedException()
+        // arrange
+        var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
+        var request = new CsvResourceStreamRequest<TestResource>
         {
-            // arrange
-            var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
-            var request = new CsvResourceStreamRequest<TestResource>
-            {
-                Assembly = typeof(IAssemblyReference).Assembly,
-                ResourceName = $"{ResourcePrefix}.NonExistantResource.csv",
-            };
-            var act = async () => { await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken)) { /* nothing */ } };
+            Assembly = typeof(IAssemblyReference).Assembly,
+            ResourceName = $"{ResourcePrefix}.NonExistantResource.csv",
+        };
+        var act = async () => { await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken)) { /* nothing */ } };
 
-            // act / assert
-            await act.Should().ThrowAsync<ArgumentException>().WithMessage(expectedWildcardPattern: "Invalid resource name*");
-        }
+        // act / assert
+        await act.Should().ThrowAsync<ArgumentException>().WithMessage(expectedWildcardPattern: "Invalid resource name*");
     }
 
-    public class CsvResourceStreamRequestHandlerTests002 : CsvResourceStreamRequestHandlerTests
+    [Fact]
+    public async Task Handle_ValidRequestWithNoEncodingSpecified_Utf8EncodingUsedAndExpectedRecordsReturned()
     {
-        [Fact]
-        public async Task Handle_ValidRequestWithNoEncodingSpecified_Utf8EncodingUsedAndExpectedRecordsReturned()
+        // arrange
+        var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
+        var request = new CsvResourceStreamRequest<TestResource>
         {
-            // arrange
-            var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
-            var request = new CsvResourceStreamRequest<TestResource>
-            {
-                Assembly = typeof(IAssemblyReference).Assembly,
-                ResourceName = ResourceNameUtf8,
-            };
-            var records = new List<TestResource>();
+            Assembly = typeof(IAssemblyReference).Assembly,
+            ResourceName = ResourceNameUtf8,
+        };
+        var records = new List<TestResource>();
 
-            // act
-            await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken))
-            {
-                records.Add(item);
-            }
-
-            // assert
-            records.Should().BeEquivalentTo(ExpectedRecords());
+        // act
+        await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken))
+        {
+            records.Add(item);
         }
+
+        // assert
+        records.Should().BeEquivalentTo(ExpectedRecords());
     }
 
-    public class CsvResourceStreamRequestHandlerTests003 : CsvResourceStreamRequestHandlerTests
+    [Fact]
+    public async Task Handle_ValidRequestWithUtf16LeEncodingSpecified_ExpectedRecordsReturned()
     {
-        [Fact]
-        public async Task Handle_ValidRequestWithUtf16LeEncodingSpecified_ExpectedRecordsReturned()
+        // arrange
+        var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
+        var request = new CsvResourceStreamRequest<TestResource>
         {
-            // arrange
-            var handler = new CsvResourceStreamRequestHandler<TestResource>(logger: _logger);
-            var request = new CsvResourceStreamRequest<TestResource>
-            {
-                Assembly = typeof(IAssemblyReference).Assembly,
-                Encoding = Encoding.Unicode, // this is the encoding for utf 16 little endian
-                ResourceName = ResourceNameUtf16Le,
-            };
-            var records = new List<TestResource>();
+            Assembly = typeof(IAssemblyReference).Assembly,
+            Encoding = Encoding.Unicode, // this is the encoding for utf 16 little endian
+            ResourceName = ResourceNameUtf16Le,
+        };
+        var records = new List<TestResource>();
 
-            // act
-            await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken))
-            {
-                records.Add(item);
-            }
-
-            // assert
-            records.Should().BeEquivalentTo(ExpectedRecords());
+        // act
+        await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken))
+        {
+            records.Add(item);
         }
+
+        // assert
+        records.Should().BeEquivalentTo(ExpectedRecords());
     }
 
     private static IEnumerable<TestResource> ExpectedRecords()

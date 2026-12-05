@@ -21,228 +21,198 @@ public class QueryableExtensionsTests : InMemoryEfCoreDependencyTests<TestDbCont
         DbContext.SaveChanges();
     }
 
-    public class QueryableExtensionsTests001 : QueryableExtensionsTests
+    [Fact]
+    public async Task GetEntityByIdAsync_EntityWithSpecifiedIdExists_ReturnsExpectedEntity()
     {
-        [Fact]
-        public async Task GetEntityByIdAsync_EntityWithSpecifiedIdExists_ReturnsExpectedEntity()
-        {
-            // arrange
-            var expected = new TestEntity { Id = IdThatExists };
+        // arrange
+        var expected = new TestEntity { Id = IdThatExists };
 
-            // act
-            var result = await QueryableExtensions.GetEntityByIdAsync(source: DbContext.TestEntities, id: IdThatExists, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.GetEntityByIdAsync(source: DbContext.TestEntities, id: IdThatExists, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests002 : QueryableExtensionsTests
+    [Fact]
+    public async Task GetEntityByIdAsync_EntityWithSpecifiedIdDoesNotExist_ReturnsNull()
     {
-        [Fact]
-        public async Task GetEntityByIdAsync_EntityWithSpecifiedIdDoesNotExist_ReturnsNull()
-        {
-            // act
-            var result = await QueryableExtensions.GetEntityByIdAsync(source: DbContext.TestEntities, id: IdThatDoesNotExist, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.GetEntityByIdAsync(source: DbContext.TestEntities, id: IdThatDoesNotExist, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeNull();
-        }
+        // assert
+        result.Should().BeNull();
     }
 
-    public class QueryableExtensionsTests003 : QueryableExtensionsTests
+    [Fact]
+    public async Task GetEntityByIdQuery_EntityWithSpecifiedIdExists_ReturnsExpectedQuery()
     {
-        [Fact]
-        public async Task GetEntityByIdQuery_EntityWithSpecifiedIdExists_ReturnsExpectedQuery()
-        {
-            // arrange
-            var expected = new TestEntity { Id = IdThatExists };
+        // arrange
+        var expected = new TestEntity { Id = IdThatExists };
 
-            // act
-            var query = QueryableExtensions.GetEntityByIdQuery(source: DbContext.TestEntities, id: IdThatExists);
-            var result = await query.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var query = QueryableExtensions.GetEntityByIdQuery(source: DbContext.TestEntities, id: IdThatExists);
+        var result = await query.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
-    public class QueryableExtensionsTests004 : QueryableExtensionsTests
+    [Fact]
+    public async Task GetEntityByIdQuery_EntityWithSpecifiedIdDoesNotExist_ReturnsExpectedQuery()
     {
-        [Fact]
-        public async Task GetEntityByIdQuery_EntityWithSpecifiedIdDoesNotExist_ReturnsExpectedQuery()
-        {
-            // act
-            var query = QueryableExtensions.GetEntityByIdQuery(source: DbContext.TestEntities, id: IdThatDoesNotExist);
-            var result = await query.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var query = QueryableExtensions.GetEntityByIdQuery(source: DbContext.TestEntities, id: IdThatDoesNotExist);
+        var result = await query.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeNull();
-        }
+        // assert
+        result.Should().BeNull();
     }
 
     // at quick glance tests may look like they are duplicated twice, but each set are acting on different extension methods
-    public class QueryableExtensionsTests005 : QueryableExtensionsTests
+    [Theory]
+    [InlineData(1, 1, 0, 1)] // count is 1 => only the first item returned
+    [InlineData(1, TotalEntityCount - 1, 0, TotalEntityCount - 1)] // count is one less than total number of items => all items except the last returned
+    [InlineData(1, TotalEntityCount, 0, TotalEntityCount)] // count is the total number of items => all items returned
+    [InlineData(1, TotalEntityCount, 0, TotalEntityCount + 1)] // count is one greater than total number of items => all items returned
+    [InlineData(2, TotalEntityCount, 1, TotalEntityCount)] // startIndex is 1 => all items except the first returned
+    [InlineData(TotalEntityCount, TotalEntityCount, TotalEntityCount - 1, TotalEntityCount)] // startIndex is one less than the total number of items => only the last item returned
+    [InlineData(TotalEntityCount + 1, TotalEntityCount, TotalEntityCount, TotalEntityCount)] // startIndex is the total number of items => no items returned
+    [InlineData(2, 2, 1, 1)] // startIndex is 1 and count is 1 => only the second item returned
+    [InlineData(3, 3, 2, 1)] // startIndex is 2 and count is 1 => only the third item returned
+    public async Task ToListResultAsync_SpecifiedArguments_ResultContainsExpectedItems(int expectedMinId, int expectedMaxId, int startIndex, int count)
     {
-        [Theory]
-        [InlineData(1, 1, 0, 1)] // count is 1 => only the first item returned
-        [InlineData(1, TotalEntityCount - 1, 0, TotalEntityCount - 1)] // count is one less than total number of items => all items except the last returned
-        [InlineData(1, TotalEntityCount, 0, TotalEntityCount)] // count is the total number of items => all items returned
-        [InlineData(1, TotalEntityCount, 0, TotalEntityCount + 1)] // count is one greater than total number of items => all items returned
-        [InlineData(2, TotalEntityCount, 1, TotalEntityCount)] // startIndex is 1 => all items except the first returned
-        [InlineData(TotalEntityCount, TotalEntityCount, TotalEntityCount - 1, TotalEntityCount)] // startIndex is one less than the total number of items => only the last item returned
-        [InlineData(TotalEntityCount + 1, TotalEntityCount, TotalEntityCount, TotalEntityCount)] // startIndex is the total number of items => no items returned
-        [InlineData(2, 2, 1, 1)] // startIndex is 1 and count is 1 => only the second item returned
-        [InlineData(3, 3, 2, 1)] // startIndex is 2 and count is 1 => only the third item returned
-        public async Task ToListResultAsync_SpecifiedArguments_ResultContainsExpectedItems(int expectedMinId, int expectedMaxId, int startIndex, int count)
+        // arrange
+        var expected = new ListResult<IntIdEntity> { Items = GetTestIntIdEntities(minId: expectedMinId, maxId: expectedMaxId), StartIndex = startIndex };
+        var source = DbContext.IntIdEntities.AsQueryable();
+        var pagination = new Pagination
         {
-            // arrange
-            var expected = new ListResult<IntIdEntity> { Items = GetTestIntIdEntities(minId: expectedMinId, maxId: expectedMaxId), StartIndex = startIndex };
-            var source = DbContext.IntIdEntities.AsQueryable();
-            var pagination = new Pagination
-            {
-                Count = count,
-                IncludeTotalCount = false,
-                StartIndex = startIndex,
-            };
+            Count = count,
+            IncludeTotalCount = false,
+            StartIndex = startIndex,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
     }
 
-    public class QueryableExtensionsTests006 : QueryableExtensionsTests
+    [Theory]
+    [InlineData(1, 1, 0, 1)] // count is 1 => only the first item returned
+    [InlineData(1, TotalEntityCount - 1, 0, TotalEntityCount - 1)] // count is one less than total number of items => all items except the last returned
+    [InlineData(1, TotalEntityCount, 0, TotalEntityCount)] // count is the total number of items => all items returned
+    [InlineData(1, TotalEntityCount, 0, TotalEntityCount + 1)] // count is one greater than total number of items => all items returned
+    [InlineData(2, TotalEntityCount, 1, TotalEntityCount)] // startIndex is 1 => all items except the first returned
+    [InlineData(TotalEntityCount, TotalEntityCount, TotalEntityCount - 1, TotalEntityCount)] // startIndex is one less than the total number of items => only the last item returned
+    [InlineData(TotalEntityCount + 1, TotalEntityCount, TotalEntityCount, TotalEntityCount)] // startIndex is the total number of items => no items returned
+    [InlineData(2, 2, 1, 1)] // startIndex is 1 and count is 1 => only the second item returned
+    [InlineData(3, 3, 2, 1)] // startIndex is 2 and count is 1 => only the third item returned
+    public async Task ToListResultAsyncTR_SpecifiedArguments_ResultContainsExpectedItems(int expectedMinId, int expectedMaxId, int startIndex, int count)
     {
-        [Theory]
-        [InlineData(1, 1, 0, 1)] // count is 1 => only the first item returned
-        [InlineData(1, TotalEntityCount - 1, 0, TotalEntityCount - 1)] // count is one less than total number of items => all items except the last returned
-        [InlineData(1, TotalEntityCount, 0, TotalEntityCount)] // count is the total number of items => all items returned
-        [InlineData(1, TotalEntityCount, 0, TotalEntityCount + 1)] // count is one greater than total number of items => all items returned
-        [InlineData(2, TotalEntityCount, 1, TotalEntityCount)] // startIndex is 1 => all items except the first returned
-        [InlineData(TotalEntityCount, TotalEntityCount, TotalEntityCount - 1, TotalEntityCount)] // startIndex is one less than the total number of items => only the last item returned
-        [InlineData(TotalEntityCount + 1, TotalEntityCount, TotalEntityCount, TotalEntityCount)] // startIndex is the total number of items => no items returned
-        [InlineData(2, 2, 1, 1)] // startIndex is 1 and count is 1 => only the second item returned
-        [InlineData(3, 3, 2, 1)] // startIndex is 2 and count is 1 => only the third item returned
-        public async Task ToListResultAsyncTR_SpecifiedArguments_ResultContainsExpectedItems(int expectedMinId, int expectedMaxId, int startIndex, int count)
+        // arrange
+        var expected = new ListIntIdEntitiesResult { Items = GetTestIntIdEntities(minId: expectedMinId, maxId: expectedMaxId), StartIndex = startIndex };
+        var source = DbContext.IntIdEntities.AsQueryable();
+        var pagination = new Pagination
         {
-            // arrange
-            var expected = new ListIntIdEntitiesResult { Items = GetTestIntIdEntities(minId: expectedMinId, maxId: expectedMaxId), StartIndex = startIndex };
-            var source = DbContext.IntIdEntities.AsQueryable();
-            var pagination = new Pagination
-            {
-                Count = count,
-                IncludeTotalCount = false,
-                StartIndex = startIndex,
-            };
+            Count = count,
+            IncludeTotalCount = false,
+            StartIndex = startIndex,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeOfType(expected.GetType());
-            result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
-        }
+        // assert
+        result.Should().BeOfType(expected.GetType());
+        result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
     }
 
-    public class QueryableExtensionsTests007 : QueryableExtensionsTests
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ToListResultAsync_SpecifiedIncludeTotalCount_TotalCountOnlyIncludedIfSpecified(bool includeTotalCount)
     {
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public async Task ToListResultAsync_SpecifiedIncludeTotalCount_TotalCountOnlyIncludedIfSpecified(bool includeTotalCount)
+        // arrange
+        var source = DbContext.IntIdEntities.AsQueryable();
+        var pagination = new Pagination
         {
-            // arrange
-            var source = DbContext.IntIdEntities.AsQueryable();
-            var pagination = new Pagination
-            {
-                Count = 1,
-                IncludeTotalCount = includeTotalCount,
-                StartIndex = 0,
-            };
+            Count = 1,
+            IncludeTotalCount = includeTotalCount,
+            StartIndex = 0,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.TotalCount.Should().Be(includeTotalCount ? TotalEntityCount : null);
-        }
+        // assert
+        result.TotalCount.Should().Be(includeTotalCount ? TotalEntityCount : null);
     }
 
-    public class QueryableExtensionsTests008 : QueryableExtensionsTests
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ToListResultAsyncTR_SpecifiedIncludeTotalCount_TotalCountOnlyIncludedIfSpecified(bool includeTotalCount)
     {
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public async Task ToListResultAsyncTR_SpecifiedIncludeTotalCount_TotalCountOnlyIncludedIfSpecified(bool includeTotalCount)
+        // arrange
+        var source = DbContext.IntIdEntities.AsQueryable();
+        var pagination = new Pagination
         {
-            // arrange
-            var source = DbContext.IntIdEntities.AsQueryable();
-            var pagination = new Pagination
-            {
-                Count = 1,
-                IncludeTotalCount = includeTotalCount,
-                StartIndex = 0,
-            };
+            Count = 1,
+            IncludeTotalCount = includeTotalCount,
+            StartIndex = 0,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.TotalCount.Should().Be(includeTotalCount ? TotalEntityCount : null);
-        }
+        // assert
+        result.TotalCount.Should().Be(includeTotalCount ? TotalEntityCount : null);
     }
 
-    public class QueryableExtensionsTests009 : QueryableExtensionsTests
+    [Fact]
+    public async Task ToListResultAsync_Take2WithOrderByDescending_Last2ItemsInReverseOrderReturned()
     {
-        [Fact]
-        public async Task ToListResultAsync_Take2WithOrderByDescending_Last2ItemsInReverseOrderReturned()
+        // arrange
+        var items = GetTestIntIdEntities(minId: TotalEntityCount - 1, maxId: TotalEntityCount);
+        items.Reverse();
+        var expected = new ListResult<IntIdEntity> { Items = items, StartIndex = 0 };
+        var source = DbContext.IntIdEntities.AsQueryable().OrderByDescending(x => x.Id);
+        var pagination = new Pagination
         {
-            // arrange
-            var items = GetTestIntIdEntities(minId: TotalEntityCount - 1, maxId: TotalEntityCount);
-            items.Reverse();
-            var expected = new ListResult<IntIdEntity> { Items = items, StartIndex = 0 };
-            var source = DbContext.IntIdEntities.AsQueryable().OrderByDescending(x => x.Id);
-            var pagination = new Pagination
-            {
-                Count = 2,
-                IncludeTotalCount = false,
-                StartIndex = 0,
-            };
+            Count = 2,
+            IncludeTotalCount = false,
+            StartIndex = 0,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
     }
 
-    public class QueryableExtensionsTests010 : QueryableExtensionsTests
+    [Fact]
+    public async Task ToListResultAsyncTR_Take2WithOrderByDescending_Last2ItemsInReverseOrderReturned()
     {
-        [Fact]
-        public async Task ToListResultAsyncTR_Take2WithOrderByDescending_Last2ItemsInReverseOrderReturned()
+        // arrange
+        var items = GetTestIntIdEntities(minId: TotalEntityCount - 1, maxId: TotalEntityCount);
+        items.Reverse();
+        var expected = new ListIntIdEntitiesResult { Items = items, StartIndex = 0 };
+        var source = DbContext.IntIdEntities.AsQueryable().OrderByDescending(x => x.Id);
+        var pagination = new Pagination
         {
-            // arrange
-            var items = GetTestIntIdEntities(minId: TotalEntityCount - 1, maxId: TotalEntityCount);
-            items.Reverse();
-            var expected = new ListIntIdEntitiesResult { Items = items, StartIndex = 0 };
-            var source = DbContext.IntIdEntities.AsQueryable().OrderByDescending(x => x.Id);
-            var pagination = new Pagination
-            {
-                Count = 2,
-                IncludeTotalCount = false,
-                StartIndex = 0,
-            };
+            Count = 2,
+            IncludeTotalCount = false,
+            StartIndex = 0,
+        };
 
-            // act
-            var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
+        // act
+        var result = await QueryableExtensions.ToListResultAsync<IntIdEntity, ListIntIdEntitiesResult>(source: source, pagination: pagination, cancellationToken: TestContext.Current.CancellationToken);
 
-            // assert
-            result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected, o => o.WithStrictOrderingFor(x => x.Items));
     }
 
     private static List<TestEntity> GetTestEntities(int minIndex, int maxIndex)

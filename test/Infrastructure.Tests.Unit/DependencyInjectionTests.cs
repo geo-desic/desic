@@ -10,25 +10,22 @@ namespace Desic.Infrastructure.Tests.Unit;
 
 public class DependencyInjectionTests
 {
-    public class DependencyInjectionTests001 : DependencyInjectionTests
+    [Fact]
+    public void AddInfrastructure_ToServiceCollection_RegistersExpectedServices()
     {
-        [Fact]
-        public void AddInfrastructure_ToServiceCollection_RegistersExpectedServices()
-        {
-            // arrange
-            var serviceCollection = NewServiceCollection();
+        // arrange
+        var serviceCollection = NewServiceCollection();
 
-            // act
-            serviceCollection.AddInfrastructure();
+        // act
+        serviceCollection.AddInfrastructure();
 
-            // assert
-            serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IApplicationDbContext)).Should().NotBeNull();
-            // at least one request handler is registered
-            serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IRequestHandler<SeedApplicationDatabaseRequest, Task>)).Should().NotBeNull();
-            // at least one IOptions is registered
-            var serviceProvider = serviceCollection.BuildServiceProvider(); // can't validate IOptions<T> until service provider is built
-            serviceProvider.GetService<IOptions<SeedApplicationDatabaseOptions>>().Should().NotBeNull();
-        }
+        // assert
+        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IApplicationDbContext)).Should().NotBeNull();
+        // at least one request handler is registered
+        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IRequestHandler<SeedApplicationDatabaseRequest, Task>)).Should().NotBeNull();
+        // at least one IOptions is registered
+        var serviceProvider = serviceCollection.BuildServiceProvider(); // can't validate IOptions<T> until service provider is built
+        serviceProvider.GetService<IOptions<SeedApplicationDatabaseOptions>>().Should().NotBeNull();
     }
 
     private static IServiceCollection NewServiceCollection()

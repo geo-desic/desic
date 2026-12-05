@@ -7,27 +7,24 @@ namespace Desic.Application.Tests.Unit.Common.Models;
 
 public class BaseModelTests
 {
-    public class BaseModelTests001 : BaseModelTests
+    [Fact]
+    public void Contructor_WithBaseEntity_AllPropertiesMappedCorrectly()
     {
-        [Fact]
-        public void Contructor_WithBaseEntity_AllPropertiesMappedCorrectly()
+        // arrange
+        var entity = new TestEntity
         {
-            // arrange
-            var entity = new TestEntity
-            {
-                Id = 1.ToGuid(),
-            };
-            var expected = new TestModel
-            {
-                Id = entity.Id,
-            };
+            Id = 1.ToGuid(),
+        };
+        var expected = new TestModel
+        {
+            Id = entity.Id,
+        };
 
-            // act
-            var result = new TestModel(entity);
+        // act
+        var result = new TestModel(entity);
 
-            // assert
-            result.Should().BeEquivalentTo(expected);
-        }
+        // assert
+        result.Should().BeEquivalentTo(expected);
     }
 
     private class TestEntity : IReadOnlyGuidId

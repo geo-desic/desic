@@ -17,46 +17,39 @@ public class UsersControllerTests
     private readonly ILogger<UsersController> _logger = NullLogger<UsersController>.Instance;
     private readonly Mock<IMediator> _mediator = new();
 
-    // each test has its own class so it can be run in parallel
-    public class UserControllerTests001 : UsersControllerTests
+    [Fact]
+    public async Task Get_UserDoesNotExist_Status404NotFound()
     {
-        [Fact]
-        public async Task Get_UserDoesNotExist_Status404NotFound()
-        {
-            // arrange
-            Setup(item: null);
-            var controller = NewController();
+        // arrange
+        Setup(item: null);
+        var controller = NewController();
 
-            // act
-            var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
+        // act
+        var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
 
-            // assert
-            result.Should().NotBeNull();
-            result.StatusCode.Should().Be(404);
-            var problemDetails = result.Value as ProblemDetails;
-            problemDetails.Should().NotBeNull();
-            problemDetails.Status.Should().Be(404);
-        }
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(404);
+        var problemDetails = result.Value as ProblemDetails;
+        problemDetails.Should().NotBeNull();
+        problemDetails.Status.Should().Be(404);
     }
 
-    public class UserControllerTests002 : UsersControllerTests
+    [Fact]
+    public async Task Get_UserExists_Status200OK()
     {
-        [Fact]
-        public async Task Get_UserExists_Status200OK()
-        {
-            // arrange
-            var expectedItem = NewItem();
-            Setup(item: expectedItem);
-            var controller = NewController();
+        // arrange
+        var expectedItem = NewItem();
+        Setup(item: expectedItem);
+        var controller = NewController();
 
-            // act
-            var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as OkObjectResult;
+        // act
+        var result = (await controller.Get(_id, cancellationToken: TestContext.Current.CancellationToken))?.Result as OkObjectResult;
 
-            // assert
-            result.Should().NotBeNull();
-            result.StatusCode.Should().Be(200);
-            result.Value.Should().BeEquivalentTo(expectedItem);
-        }
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(200);
+        result.Value.Should().BeEquivalentTo(expectedItem);
     }
 
     private void Setup(User? item)

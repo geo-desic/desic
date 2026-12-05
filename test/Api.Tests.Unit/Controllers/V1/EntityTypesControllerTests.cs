@@ -20,101 +20,92 @@ public class EntityTypesControllerTests
     private readonly ILogger<EntityTypesController> _logger = NullLogger<EntityTypesController>.Instance;
     private readonly Mock<IMediator> _mediator = new();
 
-    public class EntityTypesControllerTests001 : EntityTypesControllerTests
+    [Fact]
+    public async Task List_ValidRequestWithNonDefaultInputs_200OkWithExpectedResultAndSendHasExpectedValues()
     {
-        [Fact]
-        public async Task List_ValidRequestWithNonDefaultInputs_200OkWithExpectedResultAndSendHasExpectedValues()
+        // arrange
+        var pagination = new Pagination
         {
-            // arrange
-            var pagination = new Pagination
-            {
-                StartIndex = 1,
-                Count = 10,
-                IncludeTotalCount = true,
-            };
-            var orderingMethodFromQuery = new Dtos.OrderingMethodFromQuery<EntityTypesOrderingProperty>
-            {
-                Asc = [false, true],
-                OrderBy = [EntityTypesOrderingProperty.Key, EntityTypesOrderingProperty.Name],
-            };
-            var expectedOrderingMethod = new OrderingMethod<EntityTypesOrderingProperty>
-            {
-                OrderBy =
-                [
-                    new OrderBy<EntityTypesOrderingProperty> { Ascending = false, Property = EntityTypesOrderingProperty.Key},
-                    new OrderBy<EntityTypesOrderingProperty> { Ascending = true, Property = EntityTypesOrderingProperty.Name},
-                ],
-            };
-            var filter = new EntityTypesFilter
-            {
-                Key = "aaaa",
-                Name = "Name1",
-            };
-            var sendResult = GetSendResult(items: GetItems(count: 1), pagination: pagination);
-            Setup(result: sendResult);
-            var controller = NewController();
+            StartIndex = 1,
+            Count = 10,
+            IncludeTotalCount = true,
+        };
+        var orderingMethodFromQuery = new Dtos.OrderingMethodFromQuery<EntityTypesOrderingProperty>
+        {
+            Asc = [false, true],
+            OrderBy = [EntityTypesOrderingProperty.Key, EntityTypesOrderingProperty.Name],
+        };
+        var expectedOrderingMethod = new OrderingMethod<EntityTypesOrderingProperty>
+        {
+            OrderBy =
+            [
+                new OrderBy<EntityTypesOrderingProperty> { Ascending = false, Property = EntityTypesOrderingProperty.Key},
+                new OrderBy<EntityTypesOrderingProperty> { Ascending = true, Property = EntityTypesOrderingProperty.Name},
+            ],
+        };
+        var filter = new EntityTypesFilter
+        {
+            Key = "aaaa",
+            Name = "Name1",
+        };
+        var sendResult = GetSendResult(items: GetItems(count: 1), pagination: pagination);
+        Setup(result: sendResult);
+        var controller = NewController();
 
-            // act
-            var result = (await controller.List(pagination: pagination, filter: filter, orderingMethodFromQuery: orderingMethodFromQuery, cancellationToken: TestContext.Current.CancellationToken))?.Result as OkObjectResult;
+        // act
+        var result = (await controller.List(pagination: pagination, filter: filter, orderingMethodFromQuery: orderingMethodFromQuery, cancellationToken: TestContext.Current.CancellationToken))?.Result as OkObjectResult;
 
-            // assert
-            _mediator.Verify(x => x.Send(It.Is<ListEntityTypesRequest>(x =>
-                x.Pagination.IsEquivalentTo(pagination)
-                && x.OrderingMethod.IsEquivalentTo(expectedOrderingMethod)
-                && IsEquivalentTo(source: x.Filter, compare: filter)), It.IsAny<CancellationToken>()), Times.Once());
-            result.Should().NotBeNull();
-            result.StatusCode.Should().Be((int)HttpStatusCode.OK);
-            var objectResult = result.Value as ListEntityTypesResult;
-            objectResult.Should().BeEquivalentTo(sendResult.Value);
-        }
+        // assert
+        _mediator.Verify(x => x.Send(It.Is<ListEntityTypesRequest>(x =>
+            x.Pagination.IsEquivalentTo(pagination)
+            && x.OrderingMethod.IsEquivalentTo(expectedOrderingMethod)
+            && IsEquivalentTo(source: x.Filter, compare: filter)), It.IsAny<CancellationToken>()), Times.Once());
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be((int)HttpStatusCode.OK);
+        var objectResult = result.Value as ListEntityTypesResult;
+        objectResult.Should().BeEquivalentTo(sendResult.Value);
     }
 
-    public class EntityTypesControllerTests002 : EntityTypesControllerTests
+    [Fact]
+    public async Task List_InvalidRequestInvalidOrderingMethodFromQuery_400BadRequestWithExpectedProblemDetails()
     {
-        [Fact]
-        public async Task List_InvalidRequestInvalidOrderingMethodFromQuery_400BadRequestWithExpectedProblemDetails()
+        // arrange
+        var sendResult = GetSendResult(items: GetItems(count: 1), pagination: new Pagination());
+        Setup(result: sendResult);
+        var controller = NewController();
+        var orderingMethodFromQueryInvalid = new OrderingMethodFromQuery<EntityTypesOrderingProperty>
         {
-            // arrange
-            var sendResult = GetSendResult(items: GetItems(count: 1), pagination: new Pagination());
-            Setup(result: sendResult);
-            var controller = NewController();
-            var orderingMethodFromQueryInvalid = new OrderingMethodFromQuery<EntityTypesOrderingProperty>
-            {
-                Asc = [true, true], // has more items than OrderBy which is invalid
-                OrderBy = [EntityTypesOrderingProperty.Name],
-            };
+            Asc = [true, true], // has more items than OrderBy which is invalid
+            OrderBy = [EntityTypesOrderingProperty.Name],
+        };
 
-            // act
-            var result = (await controller.List(pagination: new(), filter: new(), orderingMethodFromQuery: orderingMethodFromQueryInvalid, cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
+        // act
+        var result = (await controller.List(pagination: new(), filter: new(), orderingMethodFromQuery: orderingMethodFromQueryInvalid, cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
 
-            // assert
-            result.Should().NotBeNull();
-            result.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
-            var objectResult = result.Value as ProblemDetails;
-            objectResult.Should().NotBeNull();
-            objectResult.Status.Should().Be((int)HttpStatusCode.BadRequest);
-        }
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        var objectResult = result.Value as ProblemDetails;
+        objectResult.Should().NotBeNull();
+        objectResult.Status.Should().Be((int)HttpStatusCode.BadRequest);
     }
 
-    public class EntityTypesControllerTests003 : EntityTypesControllerTests
+    [Fact]
+    public async Task List_InvalidRequestSendReturnsError_400BadRequestWithExpectedProblemDetails()
     {
-        [Fact]
-        public async Task List_InvalidRequestSendReturnsError_400BadRequestWithExpectedProblemDetails()
-        {
-            // arrange
-            Setup(result: new(new Error("Test")));
-            var controller = NewController();
+        // arrange
+        Setup(result: new(new Error("Test")));
+        var controller = NewController();
 
-            // act
-            var result = (await controller.List(pagination: new(), filter: new(), orderingMethodFromQuery: new(), cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
+        // act
+        var result = (await controller.List(pagination: new(), filter: new(), orderingMethodFromQuery: new(), cancellationToken: TestContext.Current.CancellationToken))?.Result as ObjectResult;
 
-            // assert
-            result.Should().NotBeNull();
-            result.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
-            var objectResult = result.Value as ProblemDetails;
-            objectResult.Should().NotBeNull();
-            objectResult.Status.Should().Be((int)HttpStatusCode.BadRequest);
-        }
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        var objectResult = result.Value as ProblemDetails;
+        objectResult.Should().NotBeNull();
+        objectResult.Status.Should().Be((int)HttpStatusCode.BadRequest);
     }
 
     private void Setup(Result<ListEntityTypesResult>? result = null)
