@@ -1,4 +1,5 @@
-﻿using Desic.Shared.Mediator;
+﻿using Desic.Application.Common.Behaviors;
+using Desic.Shared.Mediator;
 using DispatchR.Extensions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +14,7 @@ public static class DependencyInjection
             {
                 options.Assemblies.AddRange([typeof(IAssemblyReference).Assembly, typeof(Shared.IAssemblyReference).Assembly]);
                 options.RegisterPipelines = true;
-                options.PipelineOrder = [typeof(LoggingBehavior<,>)];
+                options.PipelineOrder = [typeof(LoggingBehavior<,>), typeof(ValidationBehavior<,>)];
             })
             .AddValidatorsFromAssemblyContaining<IAssemblyReference>();
 }

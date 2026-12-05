@@ -1,9 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Desic.Application.Users.Create;
+﻿namespace Desic.Application.Users.Create;
 
 public class CreateUser
 {
-    [Required]
+    // validated by CreateUserValidator (FluentValidation); "required" also makes the property mandatory in the request body json
     public required string Username { get; set; }
 }

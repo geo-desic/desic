@@ -4,7 +4,6 @@ using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
 using Desic.Shared.Extensions;
 using EntityFramework.Exceptions.Common;
-using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -16,7 +15,6 @@ public class CreateUserRequestHandlerTests
 {
     private readonly ILogger<CreateUserRequestHandler> _logger = NullLogger<CreateUserRequestHandler>.Instance;
     private readonly Mock<IApplicationDbContext> _dbContext = new();
-    private readonly IValidator<CreateUser> _validator = new CreateUserValidator();
 
     [Theory]
     [InlineData(false)]
@@ -26,7 +24,7 @@ public class CreateUserRequestHandlerTests
         // arrange
         var expectedId = 1.ToGuid();
         Setup(createSequentialGuidResult: expectedId);
-        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
         {
             Model = new CreateUser { Username = "username" },
@@ -50,32 +48,12 @@ public class CreateUserRequestHandlerTests
     }
 
     [Fact]
-    public async Task Handle_InvalidUsername_FailureResult()
-    {
-        // arrange
-        Setup();
-        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
-        var request = new CreateUserRequest
-        {
-            Model = new CreateUser { Username = "invalid username" }, // contains space character
-        };
-
-        // act
-        var result = await handler.Handle(request, TestContext.Current.CancellationToken);
-
-        // assert
-        result.IsSuccess.Should().BeFalse();
-        _dbContext.Verify(x => x.Users.Add(It.IsAny<Domain.Users.User>()), Times.Never());
-        _dbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never());
-    }
-
-    [Fact]
     public async Task Handle_UsernameExists_FailureResult()
     {
         // arrange
         var username = "username";
         Setup(usernameSeed: username);
-        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
         {
             Model = new CreateUser { Username = username },
@@ -101,7 +79,7 @@ public class CreateUserRequestHandlerTests
         Setup();
         var exception = NewUniqueConstraintException(constraintIdentified ? [nameof(Domain.Users.User.Username)] : null);
         _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
-        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
         {
             Model = new CreateUser { Username = "username" },
@@ -122,7 +100,7 @@ public class CreateUserRequestHandlerTests
         Setup();
         var exception = NewUniqueConstraintException([nameof(Domain.Users.User.Id)]);
         _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
-        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object, validator: _validator);
+        var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
         {
             Model = new CreateUser { Username = "username" },

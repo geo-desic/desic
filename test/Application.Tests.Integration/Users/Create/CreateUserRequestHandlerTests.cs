@@ -7,12 +7,32 @@ using Desic.Testing.Integration;
 using Desic.Testing.Integration.Db;
 using DispatchR;
 using EntityFramework.Exceptions.Common;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Desic.Application.Tests.Integration.Users.Create;
 
 public class CreateUserRequestHandlerTests(SeededAppDatabase testDatabase) : TestHostDependencyTests(testDatabase), IClassFixture<SeededAppDatabase>
 {
+    [Fact]
+    public async Task CreateUserRequestSend_InvalidUsername_ValidationErrorAndUserNotCreated()
+    {
+        // arrange
+        const string username = "invalid username"; // contains space character
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var request = new CreateUserRequest { Model = new CreateUser { Username = username } };
+
+        // act
+        var result = await mediator.Send(request: request, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        // validated by the ValidationBehavior mediator pipeline before reaching the handler
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().BeOfType<ValidationError>().Which.Failures.Should().ContainKey(nameof(CreateUser.Username));
+        var dbContext = ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        (await dbContext.Users.AnyAsync(x => x.Username == username, TestContext.Current.CancellationToken)).Should().BeFalse();
+    }
+
     [Fact]
     public async Task CreateUserRequestSend_UsernameOfSoftDeletedUser_ConflictError()
     {

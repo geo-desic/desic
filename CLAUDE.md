@@ -50,7 +50,7 @@ Clean Architecture with strict layer dependencies (Domain ← Application ← In
 
 Projects under `src/`:
 - **Domain** — entities and domain rules. Entities derive from `BaseEntity` → `CreatableEntity` → `ModifiableEntity` → `SoftDeletableEntity`. `SystemEntityTypes.cs` is the central registry of entity types.
-- **Application** — use cases, organized by **vertical slice** (e.g. `Users/Create/`, `Iso3166Countries/List/`). Each slice typically has a `*Request`, `*RequestHandler`, `*Result`, `*Validator`, and a model class. Defines `IApplicationDbContext` and the pagination/ordering/filtering infrastructure in `Common/`.
+- **Application** — use cases, organized by **vertical slice** (e.g. `Users/Create/`, `Iso3166Countries/List/`). Each slice typically has a `*Request`, `*RequestHandler`, `*Result`, `*RequestValidator` (plus a model `*Validator` where there is a model), and a model class. Defines `IApplicationDbContext` and the pagination/ordering/filtering infrastructure in `Common/`.
 - **Infrastructure** — `ApplicationDbContext`, EF Core entity configurations (`Data/Configurations/`), seeding. Provider-agnostic.
 - **Infrastructure.Data.Providers / .Sqlite / .SqlServer** — provider-specific concerns. `Infrastructure.Data.Providers` is the single place that binds `ApplicationDbContext` to a provider (`AddApplicationDbContext` / `UseApplicationDbProvider`: `UseSqlite`/`UseSqlServer` + the EF exception processor); the Api, the provider libraries and the test hosts all go through it. Each provider library holds its own EF Core migrations (and, for SqlServer, database initialization). To add a new database provider, add a case to that switch and create a parallel `Infrastructure.Data.<Provider>` library for its migrations.
 - **Shared** — cross-cutting helpers, including the `Mediator/` pipeline behaviors (e.g. `LoggingBehavior`) and `GuidExtensions` (sequential GUID generation).
@@ -69,7 +69,9 @@ This project uses **DispatchR**, not MediatR (MediatR was removed; do not reintr
 
 ### Result pattern
 
-Use cases return `Result<T>` rather than throwing for expected failures. Validation/business failures return an `Error`; success returns the value. Controllers resolve it with `result.Match(onSuccess: r => Ok(r), onFailure: e => Problem(e))`. Validation uses **FluentValidation** (`validator.InstanceIsValid(model, out var error)`).
+Use cases return `Result<T>` rather than throwing for expected failures. Validation/business failures return an `Error`; success returns the value. Controllers resolve it with `result.Match(onSuccess: r => Ok(r), onFailure: e => Problem(e))`.
+
+Validation uses **FluentValidation** only (no DataAnnotations on request models) and runs in the mediator pipeline: `ValidationBehavior` (`Application/Common/Behaviors/`, ordered after `LoggingBehavior`) runs every `IValidator<TRequest>` before the handler and returns a `ValidationError` for `Result<T>` responses, so handlers don't validate. Give each request that needs it a `*RequestValidator : AbstractValidator<*Request>`; reuse a model validator via `RuleFor(x => x.Model).SetValidator(new ...Validator()).OverridePropertyName(string.Empty)` so error keys match the request body (`Username`, not `Model.Username`). Pipeline behaviors must stay fully generic over `TResponse` (`IPipelineBehavior<TRequest, Task<TResponse>>`): DispatchR closes every behavior it finds for every request, and one constrained to `Task<Result<T>>` makes `AddDispatchR` throw. Requests with a non-generic `Task` response get no pipeline behaviors.
 
 ### Audit values and time
 

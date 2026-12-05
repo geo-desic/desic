@@ -99,13 +99,34 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(user);
 
         // act
-        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ValidationProblemDetails>(request: request, output: Output);
 
         // assert
         response.StatusCode.Should().Be(expectedStatusCode);
         response.Message.Headers.TryGetValues(Headers.Keys.EntityId, out _).Should().BeFalse();
         response.Content.Should().NotBeNull();
         response.Content.Status.Should().Be((int)expectedStatusCode);
+        response.Content.Errors.Should().ContainKey(nameof(CreateUser.Username)); // keyed as in the request body
+    }
+
+    [Theory]
+    [InlineData("{}")] // username missing
+    [InlineData("{\"username\":null}")]
+    public async Task Create_InvalidRequestBodyUsernameMissingOrNull_Status400(string body)
+    {
+        // arrange
+        var expectedStatusCode = System.Net.HttpStatusCode.BadRequest;
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri);
+        request.HttpRequestMessage.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ValidationProblemDetails>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(expectedStatusCode);
+        response.Message.Headers.TryGetValues(Headers.Keys.EntityId, out _).Should().BeFalse();
+        response.Content.Should().NotBeNull();
+        response.Content.Errors.Should().NotBeEmpty();
     }
 
     [Fact]

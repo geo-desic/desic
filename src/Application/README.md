@@ -6,7 +6,7 @@ This project is the [application](https://github.com/jasontaylordev/CleanArchite
 - Example Contents
   - Application services and use case handlers (e.g. [CreateUserRequestHandler.cs](Users/Create/CreateUserRequestHandler.cs))
   - Data transfor objects (DTOs) (e.g. [User](Users/User.cs))
-  - Application specific rules and validation (e.g. [CreateUserValidator.cs](Users/Create/CreateUserValidator.cs))
+  - Application specific rules and validation (e.g. [CreateUserValidator.cs](Users/Create/CreateUserValidator.cs), applied to the request by [CreateUserRequestValidator.cs](Users/Create/CreateUserRequestValidator.cs) and run before the handler by [ValidationBehavior.cs](Common/Behaviors/ValidationBehavior.cs))
 
 This library is not for defining any persistence formats which are in [Infrastructure.Data.Configurations](../Infrastructure/Data/Configurations).
 

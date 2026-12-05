@@ -1,26 +1,23 @@
 ﻿using Desic.Application.Common;
-using Desic.Application.Common.Extensions;
 using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
 using DispatchR.Abstractions.Send;
 using EntityFramework.Exceptions.Common;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Desic.Application.Users.Create;
 
-public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> logger, IApplicationDbContext dbContext, IValidator<CreateUser> validator) : IRequestHandler<CreateUserRequest, Task<Result<CreateUserResult>>>
+public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> logger, IApplicationDbContext dbContext) : IRequestHandler<CreateUserRequest, Task<Result<CreateUserResult>>>
 {
     private readonly ILogger<CreateUserRequestHandler> _logger = logger;
     private readonly IApplicationDbContext _dbContext = dbContext;
-    private readonly IValidator<CreateUser> _validator = validator;
 
     private const int LogEventId = LogEvents.CreateUser;
 
     public async Task<Result<CreateUserResult>> Handle(CreateUserRequest request, CancellationToken cancellationToken)
     {
-        if (!_validator.InstanceIsValid(request.Model, out var error)) return error!;
+        // the request has already been validated by CreateUserRequestValidator (run by the ValidationBehavior mediator pipeline)
 
         // soft deleted users are included because usernames remain reserved after deletion (and are covered by the unique index)
         if (await _dbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
