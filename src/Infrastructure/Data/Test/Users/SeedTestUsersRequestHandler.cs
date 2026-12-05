@@ -40,11 +40,14 @@ public sealed class SeedTestUsersRequestHandler(ApplicationDbContext context, IL
         else // full method
         {
             var itemsToAdd = new List<User>();
+            var ids = items.Select(x => x.Id).ToList();
+            var usernames = items.Select(x => x.Username).ToList();
+            var existing = await query.Where(x => ids.Contains(x.Id) || usernames.Contains(x.Username)).Select(x => new { x.Id, x.Username }).ToListAsync(cancellationToken); // single query
+            var existingIds = existing.Select(x => x.Id).ToHashSet();
+            var existingUsernames = existing.Select(x => x.Username).ToHashSet(StringComparer.OrdinalIgnoreCase); // matches the database comparison (e.g. sql server's default case insensitive collation)
             foreach (var item in items)
             {
-                var existing = await query.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
-                var existingByUsername = await query.AsNoTracking().FirstOrDefaultAsync(x => x.Username == item.Username, cancellationToken);
-                if (existing == null && existingByUsername == null) // inserts
+                if (!existingIds.Contains(item.Id) && !existingUsernames.Contains(item.Username)) // inserts
                 {
                     itemsToAdd.Add(item);
                     ++result.Inserts;

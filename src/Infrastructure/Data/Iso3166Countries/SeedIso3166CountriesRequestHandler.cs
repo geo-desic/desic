@@ -45,42 +45,22 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
             ResourceName = CsvResourceName,
         };
 
-        var batchInserts = new List<Iso3166Country>();
+        // the reference data is streamed and processed in batches so memory use and the number of database round trips stay bounded
+        var batch = new List<Iso3166Country>(request.BatchSize.Value);
         _logger.LogDebug(LogEventId, "Starting comparison of data to determine if any records need to be inserted or updated");
         _logger.LogDebug(LogEventId, "Creating stream for csv resource = {ResourceName}", requestStream.ResourceName);
         await foreach (var item in _mediator.CreateStream(requestStream, cancellationToken))
         {
             ++result.ReferenceCount;
-            var countryExisting = await query.AsTracking().FirstOrDefaultAsync(x => x.IsoId == item.IsoId, cancellationToken);
-            if (countryExisting == null)
+            batch.Add(item);
+            if (batch.Count == request.BatchSize)
             {
-                item.Id = _context.CreateSequentialGuid();
-                item.IsBeingSeeded = false;
-                item.SetCreatedAndModifiedBy(request.By);
-                batchInserts.Add(item);
-                ++result.Inserts;
-                // will be persisted on next PerformBatchChanges
-            }
-            else
-            {
-                countryExisting.IsBeingSeeded = false;
-                if (!countryExisting.IsEquivalentTo(item) || countryExisting.IsDeleted) // referenced items that were previously soft deleted are restored
-                {
-                    countryExisting.UpdateFrom(item);
-                    countryExisting.SetNotDeletedAndModifiedBy(request.By);
-                    ++result.Updates;
-                    // will be persisted on next PerformBatchChanges
-                }
-            }
-            if (result.ReferenceCount % request.BatchSize == 0)
-            {
-                // no reason to track any inserted/updated items once they are saved to the context
-                await PerformBatchChanges(cancellationToken: cancellationToken, batchInserts: batchInserts, clearChangeTracker: true);
+                await SeedBatch(batch: batch, query: query, request: request, result: result, cancellationToken: cancellationToken);
             }
         }
-        if (result.ReferenceCount % request.BatchSize != 0) // for potential partial batch at end
+        if (batch.Count > 0) // for potential partial batch at end
         {
-            await PerformBatchChanges(cancellationToken: cancellationToken, batchInserts: batchInserts, clearChangeTracker: true);
+            await SeedBatch(batch: batch, query: query, request: request, result: result, cancellationToken: cancellationToken);
         }
 
         // soft deletes (any records with IsBeingSeeded == true since this was set to false for all inserts/updates above)
@@ -100,19 +80,35 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         return result;
     }
 
-    private async Task PerformBatchChanges(CancellationToken cancellationToken, List<Iso3166Country>? batchInserts = null, bool clearChangeTracker = false)
+    private async Task SeedBatch(List<Iso3166Country> batch, IQueryable<Iso3166Country> query, SeedIso3166CountriesRequest request, SeedIso3166CountriesResult result, CancellationToken cancellationToken)
     {
         ++_batchNumber;
-        if (batchInserts != null)
+        var isoIds = batch.Select(x => x.IsoId).ToList();
+        var existingByIsoId = await query.AsTracking().Where(x => isoIds.Contains(x.IsoId)).ToDictionaryAsync(x => x.IsoId, cancellationToken); // single query per batch
+        foreach (var item in batch)
         {
-            await _context.Iso3166Countries.AddRangeAsync(batchInserts, cancellationToken);
+            if (!existingByIsoId.TryGetValue(item.IsoId, out var countryExisting))
+            {
+                item.Id = _context.CreateSequentialGuid();
+                item.IsBeingSeeded = false;
+                item.SetCreatedAndModifiedBy(request.By);
+                _context.Iso3166Countries.Add(item);
+                ++result.Inserts;
+            }
+            else
+            {
+                countryExisting.IsBeingSeeded = false;
+                if (!countryExisting.IsEquivalentTo(item) || countryExisting.IsDeleted) // referenced items that were previously soft deleted are restored
+                {
+                    countryExisting.UpdateFrom(item);
+                    countryExisting.SetNotDeletedAndModifiedBy(request.By);
+                    ++result.Updates;
+                }
+            }
         }
         _logger.LogDebug(LogEventId, "Saving changes for batch {BatchNumber}", _batchNumber);
         await _context.SaveChangesAsync(cancellationToken);
-        batchInserts?.Clear();
-        if (clearChangeTracker)
-        {
-            _context.ChangeTracker.Clear();
-        }
+        _context.ChangeTracker.Clear(); // no reason to track any inserted/updated items once they are saved
+        batch.Clear();
     }
 }

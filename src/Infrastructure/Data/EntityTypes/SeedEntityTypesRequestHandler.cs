@@ -37,10 +37,11 @@ public sealed class SeedEntityTypesRequestHandler(ApplicationDbContext context, 
         else // full method
         {
             var itemsToAdd = new List<EntityType>();
+            var ids = items.Select(x => x.Id).ToList();
+            var existingById = await dbSet.AsTracking().Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, cancellationToken); // single query
             foreach (var item in items)
             {
-                var existing = await dbSet.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
-                if (existing == null) // inserts
+                if (!existingById.TryGetValue(item.Id, out var existing)) // inserts
                 {
                     itemsToAdd.Add(item);
                     ++result.Inserts;
@@ -58,7 +59,6 @@ public sealed class SeedEntityTypesRequestHandler(ApplicationDbContext context, 
             await _context.SaveChangesAsync(cancellationToken);
 
             // deletes
-            var ids = items.Select(x => x.Id).ToList();
             // note: this bulk delete method will likely not be appropriate for other entity types
             // this is safe because the set of all entity types is small and completely defined by the Desic.Domain assembly; for reference see Desic.Domain.EntityTypes.SystemEntityType and SystemEntityTypes.Generate()
             // therefore database inserts/updates/deletes (other that this seeding code) should never occur and if it does it is safe to overwrite/delete it (e.g. corrupted database table data)

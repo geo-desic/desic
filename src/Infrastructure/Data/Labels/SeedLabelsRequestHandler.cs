@@ -39,10 +39,11 @@ public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogg
         else // full method
         {
             var itemsToAdd = new List<Label>();
+            var ids = items.Select(x => x.Id).ToList();
+            var existingById = await query.AsTracking().Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, cancellationToken); // single query
             foreach (var item in items)
             {
-                var existing = await query.AsTracking().FirstOrDefaultAsync(x => x.Id == item.Id, cancellationToken);
-                if (existing == null) // inserts
+                if (!existingById.TryGetValue(item.Id, out var existing)) // inserts
                 {
                     itemsToAdd.Add(item);
                     ++result.Inserts;
