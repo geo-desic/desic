@@ -69,6 +69,7 @@ var projectResourceApi = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithEnvironment("DbProvider", dbProvider)
     .WithEnvironment(callbackEnvironmentApi)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
+    .WithHttpHealthCheck("/v1/healthz/ready") // resources waiting for the api (e.g. web) wait until it reports ready, not just started
     .WaitFor(database)
     .WaitForCompletion(projectResourceDbUpdater);
 
