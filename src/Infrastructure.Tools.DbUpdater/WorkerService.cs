@@ -35,8 +35,7 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
         // initialization
         if (_config.InitializationEnabled())
         {
-            var connectionStringInitialization = _config.GetConnectionStringInitialization();
-            initializationPerformed = await PerformInitialization(dbProvider: dbProvider, connectionString: connectionStringInitialization, cancellationToken: stoppingToken);
+            initializationPerformed = await PerformInitialization(dbProvider: dbProvider, cancellationToken: stoppingToken);
         }
         else
         {
@@ -78,10 +77,11 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
         _hostApplicationLifetime.StopApplication();
     }
 
-    private async Task<bool> PerformInitialization(string dbProvider, string connectionString, CancellationToken cancellationToken)
+    private async Task<bool> PerformInitialization(string dbProvider, CancellationToken cancellationToken)
     {
         if (dbProvider == DbProviders.SqlServer)
         {
+            var connectionString = _config.GetConnectionStringInitialization(); // only resolved for providers that support initialization
             if (connectionString == MigrationsConnectionStringSentinel)
             {
                 connectionString = _config.GetConnectionStringMigrations();
