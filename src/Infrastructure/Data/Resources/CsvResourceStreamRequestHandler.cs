@@ -1,10 +1,17 @@
 ﻿using CsvHelper;
 using Microsoft.Extensions.Logging;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace Desic.Infrastructure.Data.Resources;
 
+/// <summary>
+/// Streams records of type <typeparamref name="T"/> from a csv embedded resource.
+/// </summary>
+/// <remarks>
+/// Column mapping is resolved by CsvHelper's source generator: <typeparamref name="T"/> must either be a partial class marked
+/// with <c>[CsvRecord]</c>, or have a corresponding partial map class marked with <c>[CsvRecordMap(typeof(T))]</c>.
+/// Numbers and dates are parsed using the invariant culture (CsvHelper default).
+/// </remarks>
 public class CsvResourceStreamRequestHandler<T>(ILogger<CsvResourceStreamRequestHandler<T>> logger)
 {
     private readonly ILogger<CsvResourceStreamRequestHandler<T>> _logger = logger;
@@ -12,7 +19,6 @@ public class CsvResourceStreamRequestHandler<T>(ILogger<CsvResourceStreamRequest
     public async IAsyncEnumerable<T> Handle(CsvResourceStreamRequest<T> request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         request.Encoding ??= System.Text.Encoding.UTF8;
-        var culture = CultureInfo.InvariantCulture;
         _logger.LogDebug("Creating stream for resource {ResourceName} in {AssemblyName}", request.ResourceName, request.Assembly.FullName);
         using var stream = request.Assembly.GetManifestResourceStream(request.ResourceName);
         if (stream == null)
@@ -22,18 +28,11 @@ public class CsvResourceStreamRequestHandler<T>(ILogger<CsvResourceStreamRequest
         }
         _logger.LogDebug("Creating stream reader with encoding {EncodingName} for previously created stream", request.Encoding.EncodingName);
         using var streamReader = new StreamReader(stream, request.Encoding);
-        _logger.LogTrace("Creating csv reader with culture {CultureName} for previously created stream reader", culture.Name);
-        using var csvReader = new CsvReader(streamReader, culture);
-        if (request.ClassMapType != null)
+        _logger.LogTrace("Creating csv reader for previously created stream reader");
+        await using var csvReader = CsvReader.Create(streamReader);
+        await foreach (var record in csvReader.GetRecordsAsync<T>(cancellationToken))
         {
-            _logger.LogDebug("Registering the class map type supplied in the request with the context of the csv reader");
-            csvReader.Context.RegisterClassMap(request.ClassMapType);
-        }
-        await csvReader.ReadAsync();
-        csvReader.ReadHeader();
-        while (await csvReader.ReadAsync() && !cancellationToken.IsCancellationRequested)
-        {
-            yield return csvReader.GetRecord<T>();
+            yield return record;
         }
     }
 }

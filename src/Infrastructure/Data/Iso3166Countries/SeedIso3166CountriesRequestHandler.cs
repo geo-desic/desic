@@ -17,6 +17,7 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
 
     private const int DefaultBatchSize = 50;
     private const int LogEventId = LogEvents.SeedIso3166Countries;
+    internal static readonly string CsvResourceName = $"{typeof(Iso3166CountriesResourceStreamRequest).Namespace}.iso-3166-countries.csv";
 
     public async Task<SeedIso3166CountriesResult> Handle(SeedIso3166CountriesRequest request, CancellationToken cancellationToken)
     {
@@ -40,13 +41,12 @@ public sealed class SeedIso3166CountriesRequestHandler(ApplicationDbContext cont
         var requestStream = new Iso3166CountriesResourceStreamRequest
         {
             Assembly = typeof(IAssemblyReference).Assembly,
-            ClassMapType = typeof(Iso3166CountryClassMap),
-            ResourceName = $"{typeof(Iso3166CountryClassMap).Namespace}.iso-3166-countries.csv",
+            ResourceName = CsvResourceName,
         };
 
         var batchInserts = new List<Iso3166Country>();
         _logger.LogDebug(LogEventId, "Starting comparison of data to determine if any records need to be inserted or updated");
-        _logger.LogDebug(LogEventId, "Creating stream for csv resource = {ResourceName} using class map type = {ClassMapType}", requestStream.ResourceName, requestStream.ClassMapType);
+        _logger.LogDebug(LogEventId, "Creating stream for csv resource = {ResourceName}", requestStream.ResourceName);
         await foreach (var item in _mediator.CreateStream(requestStream, cancellationToken))
         {
             ++result.ReferenceCount;

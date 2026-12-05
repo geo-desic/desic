@@ -9,7 +9,6 @@ public class CsvResourceStreamRequestHandlerTests
 {
     private readonly FakeLogger<CsvResourceStreamRequestHandler<TestResource>> _logger = new();
 
-    private readonly Type ClassMapType = typeof(TestResourceClassMap);
     private const string ResourceFileNameUtf8 = "TestResourceUtf8.csv";
     private const string ResourceFileNameUtf16Le = "TestResourceUtf16Le.csv";
     private const string ResourcePrefix = "Desic.Infrastructure.Tests.Unit.Data.Resources";
@@ -27,7 +26,6 @@ public class CsvResourceStreamRequestHandlerTests
             var request = new CsvResourceStreamRequest<TestResource>
             {
                 Assembly = typeof(IAssemblyReference).Assembly,
-                ClassMapType = ClassMapType,
                 ResourceName = $"{ResourcePrefix}.NonExistantResource.csv",
             };
             var act = async () => { await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken)) { /* nothing */ } };
@@ -47,7 +45,6 @@ public class CsvResourceStreamRequestHandlerTests
             var request = new CsvResourceStreamRequest<TestResource>
             {
                 Assembly = typeof(IAssemblyReference).Assembly,
-                ClassMapType = ClassMapType,
                 ResourceName = ResourceNameUtf8,
             };
             var records = new List<TestResource>();
@@ -73,7 +70,6 @@ public class CsvResourceStreamRequestHandlerTests
             var request = new CsvResourceStreamRequest<TestResource>
             {
                 Assembly = typeof(IAssemblyReference).Assembly,
-                ClassMapType = ClassMapType,
                 Encoding = Encoding.Unicode, // this is the encoding for utf 16 little endian
                 ResourceName = ResourceNameUtf16Le,
             };

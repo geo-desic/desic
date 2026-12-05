@@ -1,6 +1,6 @@
 id,alpha2,alpha3,name
 4,af,afg,Afghanistan
-248,ax,ala,"Åland Islands"
+248,ax,ala,"Ã…land Islands"
 8,al,alb,Albania
 12,dz,dza,Algeria
 16,as,asm,"American Samoa"
@@ -53,10 +53,10 @@ id,alpha2,alpha3,name
 180,cd,cod,"Congo, Democratic Republic of the"
 184,ck,cok,"Cook Islands"
 188,cr,cri,"Costa Rica"
-384,ci,civ,"Côte d'Ivoire"
+384,ci,civ,"CÃ´te d'Ivoire"
 191,hr,hrv,Croatia
 192,cu,cub,Cuba
-531,cw,cuw,Curaçao
+531,cw,cuw,CuraÃ§ao
 196,cy,cyp,Cyprus
 203,cz,cze,Czechia
 208,dk,dnk,Denmark
@@ -180,11 +180,11 @@ id,alpha2,alpha3,name
 620,pt,prt,Portugal
 630,pr,pri,"Puerto Rico"
 634,qa,qat,Qatar
-638,re,reu,Réunion
+638,re,reu,RÃ©union
 642,ro,rou,Romania
 643,ru,rus,"Russian Federation"
 646,rw,rwa,Rwanda
-652,bl,blm,"Saint Barthélemy"
+652,bl,blm,"Saint BarthÃ©lemy"
 654,sh,shn,"Saint Helena, Ascension and Tristan da Cunha"
 659,kn,kna,"Saint Kitts and Nevis"
 662,lc,lca,"Saint Lucia"
@@ -226,7 +226,7 @@ id,alpha2,alpha3,name
 776,to,ton,Tonga
 780,tt,tto,"Trinidad and Tobago"
 788,tn,tun,Tunisia
-792,tr,tur,Türkiye
+792,tr,tur,TÃ¼rkiye
 795,tm,tkm,Turkmenistan
 796,tc,tca,"Turks and Caicos Islands"
 798,tv,tuv,Tuvalu
