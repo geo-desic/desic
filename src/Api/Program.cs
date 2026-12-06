@@ -12,28 +12,12 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using ServiceDefaults = Microsoft.Extensions.Hosting.Extensions;
 
-using var loggerFactory = LoggerFactory.Create(loggingBuilder =>
-{
-    loggingBuilder.SetMinimumLevel(LogLevel.Information);
-    loggingBuilder.AddConsole();
-    loggingBuilder.AddDebug();
-});
-
-ILogger logger = loggerFactory.CreateLogger("BeforeAppBuilt");
-
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
 var dbProvider = config.GetValue("DbProvider", DbProviders.SqlServer)!;
-logger.LogInformation("Database provider determined from configuration: {DbProvider}", dbProvider);
-
 var httpLoggingEnabled = config.GetValue("HttpLogging:Enabled", false);
-logger.LogInformation("Http logging enabled value determined from configuration: {HttpLoggingEnabled}", httpLoggingEnabled);
-
 var httpsRedirectionEnabled = config.GetValue("HttpsRedirection:Enabled", true);
-logger.LogInformation("Https redirection enabled value determined from configuration: {HttpsRedirectionEnabled}", httpsRedirectionEnabled);
-
-logger.LogInformation("Starting configuration of the web application builder");
 
 builder.AddServiceDefaults();
 
@@ -98,56 +82,41 @@ if (httpLoggingEnabled)
     });
 }
 
-logger.LogInformation("Completed configuration of the web application builder");
-
 var app = builder.Build();
-logger = app.Logger;
 
-app.Logger.LogInformation("Built the web application");
+// the configuration driven choices (the framework already logs the environment, content root and listening urls)
+app.Logger.LogInformation("Startup settings: database provider {DbProvider}, http logging {HttpLoggingEnabled}, https redirection {HttpsRedirectionEnabled}", dbProvider, httpLoggingEnabled, httpsRedirectionEnabled);
 
-var isDevelopment = app.Environment.IsDevelopment();
-app.Logger.LogInformation("Application environment: {AppEnvironmentName}", app.Environment.EnvironmentName);
-app.Logger.LogInformation("Application is development: {AppIsDevelopment}", isDevelopment);
-
-app.Logger.LogInformation("Configuring the app to use exception handling");
 app.UseExceptionHandler();
 
 app.MapDefaultEndpoints();
 
 if (httpLoggingEnabled)
 {
-    app.Logger.LogInformation("Configuring the app to use http logging");
     app.UseHttpLogging();
 }
 
-if (isDevelopment)
+if (app.Environment.IsDevelopment())
 {
-    app.Logger.LogInformation("Configuring the app for mapping open api");
     app.MapOpenApi();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
 if (httpsRedirectionEnabled) // disable when tls is terminated before the app (e.g. reverse proxy / ingress), see the Dockerfile
 {
-    app.Logger.LogInformation("Configuring the app to use https redirection");
     app.UseHttpsRedirection();
 }
 
-//app.Logger.LogInformation("Configuring the app to use authentication");
 //app.UseAuthentication();
 
-app.Logger.LogInformation("Configuring the app to use authorization");
 app.UseAuthorization();
 
 // the live and ready health check endpoints are mapped by MapDefaultEndpoints (ServiceDefaults)
-var endpoint = $"{ServiceDefaults.HealthEndpointsBasePath}/report";
-app.Logger.LogInformation("Configuring the endpoint: {Endpoint}", endpoint);
-app.MapHealthChecks(endpoint, new HealthCheckOptions
+app.MapHealthChecks($"{ServiceDefaults.HealthEndpointsBasePath}/report", new HealthCheckOptions
 {
     ResponseWriter = ResponseWriter.Write
 });
 
-app.Logger.LogInformation("Configuring the app to use controllers");
 app.MapControllers();
 
 app.Run();
