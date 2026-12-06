@@ -82,7 +82,7 @@ A login is linked to a `User` by the token's issuer + subject (`UserIdentity`; n
 
 ### Audit values and time
 
-Created/Modified audit values (`*By*`, `*On`) are filled in on save by `AuditingInterceptor` (Infrastructure), using `ICurrentActor` (the calling user in the Api; the System label elsewhere or when there is no user) and the injected `TimeProvider`. Use cases should not set them. Values set explicitly in the unit of work are kept (added: only filled while `*On` is default; modified: only if `ModifiedOn` was not changed), which is how seeding records the seeding Process as the actor. Bulk `ExecuteUpdate`/`ExecuteDelete` bypass the interceptor. Get the current time from `TimeProvider`, not `DateTime.UtcNow`; the Domain `EntityExtensions.Set*By` methods take `on` explicitly.
+Created/Modified audit values (`*By*`, `*On`) are filled in on save by `AuditingInterceptor` (Infrastructure), using `ICurrentActor` (the calling user in the Api; the System label elsewhere or when there is no user) and the injected `TimeProvider`. Use cases should not set them. Values set explicitly in the unit of work are kept (added: only filled while `*On` is default; modified: only if `ModifiedOn` was not changed), which is how seeding records the seeding Process as the actor. The interceptor also turns the removal (`DbSet.Remove`) of an `ISoftDeletable` entity into a soft delete, filling in its Deleted values. Bulk `ExecuteUpdate`/`ExecuteDelete` bypass the interceptor, so `ExecuteDelete` really deletes. Get the current time from `TimeProvider`, not `DateTime.UtcNow`; the Domain `EntityExtensions.Set*By` methods take `on` explicitly.
 
 ### Identifiers
 

@@ -107,7 +107,7 @@ internal class PersonConfiguration(DatabaseFacade databaseFacade) : IEntityTypeC
 }
 ```
 
-Note that `ConfigureSoftDeletableEntity` also adds the named global query filter `QueryFilters.SoftDelete`, so soft deleted rows are excluded from queries by default. Queries that must include them (e.g. uniqueness checks, seeding) can use `IgnoreSoftDeleteFilter()`.
+Note that `ConfigureSoftDeletableEntity` also adds the named global query filter `QueryFilters.SoftDelete`, so soft deleted rows are excluded from queries by default. Queries that must include them (e.g. uniqueness checks, seeding) can use `IgnoreSoftDeleteFilter()`. Removing such an entity (`DbSet.Remove`) soft deletes it on save, only `ExecuteDelete` really deletes. Foreign keys to it should use `DeleteBehavior.ClientNoAction`, otherwise the removal fails while related records are being tracked (see `UserRoleConfiguration`).
 
 ### ApplicationDbContext
 In [ApplicationDbContext.cs](src/Infrastructure/Data/ApplicationDbContext.cs)

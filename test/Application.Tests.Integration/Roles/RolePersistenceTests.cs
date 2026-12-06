@@ -3,8 +3,6 @@ using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
 using Desic.Domain.Authorization;
 using Desic.Domain.Common.Entities;
-using Desic.Domain.Common.Extensions;
-using Desic.Domain.Labels;
 using Desic.Domain.RolePermissions;
 using Desic.Domain.Roles;
 using Desic.Domain.UserPermissions;
@@ -107,11 +105,10 @@ public class RolePersistenceTests(SeededAppDatabase testDatabase) : TestHostDepe
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         // act
-        var now = DateTime.UtcNow;
-        oldRole.SetDeletedAndModifiedBy(SystemLabels.System, on: now);
-        oldRolePermission.SetDeletedAndModifiedBy(SystemLabels.System, on: now);
-        oldUserRole.SetDeletedAndModifiedBy(SystemLabels.System, on: now);
-        oldUserPermission.SetDeletedAndModifiedBy(SystemLabels.System, on: now);
+        dbContext.Roles.Remove(oldRole); // soft deleted by the AuditingInterceptor
+        dbContext.RolePermissions.Remove(oldRolePermission);
+        dbContext.UserRoles.Remove(oldUserRole);
+        dbContext.UserPermissions.Remove(oldUserPermission);
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         dbContext.Roles.Add(newRole);
         dbContext.RolePermissions.Add(newRolePermission);
@@ -130,6 +127,54 @@ public class RolePersistenceTests(SeededAppDatabase testDatabase) : TestHostDepe
             (await query.Select(x => x.Id).ToListAsync(TestContext.Current.CancellationToken)).Should().Equal(currentId);
             (await query.IgnoreSoftDeleteFilter().Select(x => x.Id).ToListAsync(TestContext.Current.CancellationToken)).Should().BeEquivalentTo([deletedId, currentId]);
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveChanges_RoleRemovedTogetherWithTrackedPermission_BothSoftDeletedAndStillLinked(bool roleFirst)
+    {
+        // arrange
+        await using var scope = ServiceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var role = NewRole(dbContext, $"removed-together-{roleFirst}");
+        var rolePermission = NewRolePermission(dbContext, role.Id);
+        dbContext.Roles.Add(role);
+        dbContext.RolePermissions.Add(rolePermission);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // act
+        if (roleFirst) dbContext.Roles.Remove(role);
+        dbContext.RolePermissions.Remove(rolePermission);
+        if (!roleFirst) dbContext.Roles.Remove(role);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await dbContext.Roles.IgnoreSoftDeleteFilter().SingleAsync(x => x.Id == role.Id, TestContext.Current.CancellationToken)).IsDeleted.Should().BeTrue();
+        var storedPermission = await dbContext.RolePermissions.IgnoreSoftDeleteFilter().SingleAsync(x => x.Id == rolePermission.Id, TestContext.Current.CancellationToken);
+        storedPermission.IsDeleted.Should().BeTrue();
+        storedPermission.RoleId.Should().Be(role.Id);
+    }
+
+    [Fact]
+    public async Task SaveChanges_RoleRemovedWhilePermissionTracked_RoleSoftDeletedAndPermissionUnchanged()
+    {
+        // arrange
+        await using var scope = ServiceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var role = NewRole(dbContext, "removed-alone");
+        var rolePermission = NewRolePermission(dbContext, role.Id);
+        dbContext.Roles.Add(role);
+        dbContext.RolePermissions.Add(rolePermission);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // act
+        dbContext.Roles.Remove(role);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await dbContext.Roles.AnyAsync(x => x.Id == role.Id, TestContext.Current.CancellationToken)).Should().BeFalse();
+        (await dbContext.RolePermissions.SingleAsync(x => x.Id == rolePermission.Id, TestContext.Current.CancellationToken)).RoleId.Should().Be(role.Id);
     }
 
     private static Func<Task> SaveChanges(IApplicationDbContext dbContext) => () => dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);

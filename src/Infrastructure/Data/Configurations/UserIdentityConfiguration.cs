@@ -22,6 +22,6 @@ internal class UserIdentityConfiguration(DatabaseFacade databaseFacade) : IEntit
         builder.Property(x => x.Issuer).IsRequired().HasMaxLength(UserIdentity.MaxLengthIssuer).UseCollation(collation).HasColumnOrder(++columnOrder);
         builder.Property(x => x.Subject).IsRequired().HasMaxLength(UserIdentity.MaxLengthSubject).UseCollation(collation).HasColumnOrder(++columnOrder);
         builder.HasIndex(x => new { x.Issuer, x.Subject }).IsUnique();
-        builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction).IsRequired();
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.ClientNoAction).IsRequired();
     }
 }

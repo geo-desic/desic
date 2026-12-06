@@ -2,6 +2,7 @@
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Common.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Desic.Infrastructure.Data.Interceptors;
@@ -10,7 +11,8 @@ namespace Desic.Infrastructure.Data.Interceptors;
 // values that were set explicitly in the unit of work (e.g. seeding as a process, test data with fixed dates) are left as they are:
 // - added entities: created/modified are filled only while their "on" value is still unset (default)
 // - modified entities: modified is filled only if its "on" value was not changed explicitly
-// note: bulk operations (ExecuteUpdate/ExecuteDelete) bypass the change tracker and therefore this interceptor
+// removed entities that support it (ISoftDeletable) are soft deleted instead of really deleted, with their deleted/modified values filled in the same way
+// note: bulk operations (ExecuteUpdate/ExecuteDelete) bypass the change tracker and therefore this interceptor, so ExecuteDelete always really deletes
 internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvider timeProvider) : SaveChangesInterceptor
 {
     private readonly ICurrentActor _currentActor = currentActor;
@@ -28,12 +30,18 @@ internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvid
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
+    private static readonly string[] _softDeletePropertyNames =
+    [
+        nameof(ISoftDeletable.DeletedById), nameof(ISoftDeletable.DeletedByName), nameof(ISoftDeletable.DeletedByTypeId), nameof(ISoftDeletable.DeletedOn),
+        nameof(IModifiable.ModifiedById), nameof(IModifiable.ModifiedByName), nameof(IModifiable.ModifiedByTypeId), nameof(IModifiable.ModifiedOn),
+    ];
+
     private void ApplyAuditValues(DbContext? context)
     {
         if (context is null) return;
         var by = _currentActor.Actor;
         var on = _timeProvider.GetUtcNow().UtcDateTime; // the same value for every entity in the unit of work
-        foreach (var entry in context.ChangeTracker.Entries()) // detects changes first, so IsModified below is accurate
+        foreach (var entry in context.ChangeTracker.Entries().ToList()) // detects changes first, so IsModified below is accurate; copied because SoftDelete changes the state of entries
         {
             switch (entry.State)
             {
@@ -44,7 +52,24 @@ internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvid
                 case EntityState.Modified:
                     if (entry.Entity is IModifiable modifiable && !entry.Property(nameof(IModifiable.ModifiedOn)).IsModified) modifiable.SetModifiedBy(by, on);
                     break;
+                case EntityState.Deleted:
+                    if (entry.Entity is ISoftDeletableEntity softDeletable) SoftDelete(entry, softDeletable, by, on);
+                    break;
             }
         }
+    }
+
+    private static void SoftDelete(EntityEntry entry, ISoftDeletableEntity entity, IReadOnlyMinimalEntity by, DateTime on)
+    {
+        var alreadyDeleted = entry.Property(nameof(ISoftDeletable.DeletedOn)).OriginalValue != null;
+        var modifiedOn = entry.Property(nameof(IModifiable.ModifiedOn));
+        var modifiedExplicitly = !Equals(modifiedOn.CurrentValue, modifiedOn.OriginalValue);
+
+        entry.State = EntityState.Unchanged; // instead of Modified, which would overwrite every column
+        if (alreadyDeleted) return; // keep who deleted it first
+
+        if (entity.DeletedOn == null) entity.SetDeletedBy(by, on);
+        if (!modifiedExplicitly) entity.SetModifiedBy(by, on);
+        foreach (var name in _softDeletePropertyNames) entry.Property(name).IsModified = true;
     }
 }

@@ -1,9 +1,12 @@
 using AwesomeAssertions;
+using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
 using Desic.Domain.Common.Extensions;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
+using Desic.Domain.Roles;
 using Desic.Domain.Tags;
+using Desic.Domain.UserIdentities;
 using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Interceptors;
 using Desic.Infrastructure.Data.TestData.Users;
@@ -105,7 +108,115 @@ public class AuditingInterceptorTests
         AssertModified(tag, ExplicitBy, ExplicitOn);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveChanges_RemovedSoftDeletableEntity_SoftDeletedByCurrentActorAndNow(bool async)
+    {
+        // arrange
+        await using var context = NewContext();
+        context.Roles.Remove(await AddRole(context));
+
+        // act
+        await SaveChanges(context, async);
+
+        // assert
+        var role = await GetRole(context);
+        role.Name.Should().Be("name");
+        AssertCreated(role, ExplicitBy, ExplicitOn);
+        AssertModified(role, CurrentActor, Now);
+        AssertDeleted(role, CurrentActor, Now);
+    }
+
+    [Fact]
+    public async Task SaveChanges_RemovedSoftDeletableEntityWithExplicitValues_ExplicitValuesKept()
+    {
+        // arrange
+        var explicitDeletedOn = ExplicitOn.AddDays(1);
+        await using var context = NewContext();
+        var role = await AddRole(context);
+        role.SetDeletedAndModifiedBy(ExplicitBy, on: explicitDeletedOn);
+        context.Roles.Remove(role);
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        role = await GetRole(context);
+        AssertModified(role, ExplicitBy, explicitDeletedOn);
+        AssertDeleted(role, ExplicitBy, explicitDeletedOn);
+    }
+
+    [Fact]
+    public async Task SaveChanges_RemovedEntityAlreadySoftDeleted_FirstDeletionKept()
+    {
+        // arrange
+        await using var context = NewContext();
+        context.Roles.Remove(await AddRole(context, deleted: true));
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        var role = await GetRole(context);
+        AssertModified(role, ExplicitBy, ExplicitOn);
+        AssertDeleted(role, ExplicitBy, ExplicitOn);
+    }
+
+    [Fact]
+    public async Task SaveChanges_RemovedEntityOnlyKnownById_OtherValuesKept()
+    {
+        // arrange
+        await using var context = NewContext();
+        var id = (await AddRole(context)).Id;
+        context.ChangeTracker.Clear();
+        context.Roles.Remove(new Role { Id = id, Name = "" });
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        var role = await GetRole(context);
+        role.Name.Should().Be("name");
+        AssertCreated(role, ExplicitBy, ExplicitOn);
+        AssertDeleted(role, CurrentActor, Now);
+    }
+
+    [Fact]
+    public async Task SaveChanges_RemovedEntityWithoutSoftDelete_ReallyDeleted()
+    {
+        // arrange
+        await using var context = NewContext();
+        context.UserIdentities.Add(new UserIdentity { Id = 1.ToGuid(), Issuer = "issuer", Subject = "subject", UserId = 2.ToGuid() });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        context.UserIdentities.Remove(await context.UserIdentities.AsTracking().SingleAsync(TestContext.Current.CancellationToken));
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await context.UserIdentities.AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
+    }
+
     #region helpers
+    // returns the role tracked (unchanged) after it has been saved with explicit audit values
+    private static async Task<Role> AddRole(ApplicationDbContext context, bool deleted = false)
+    {
+        var role = new Role { Id = 1.ToGuid(), Name = "name" };
+        role.SetCreatedAndModifiedBy(ExplicitBy, on: ExplicitOn);
+        if (deleted) role.SetDeletedBy(ExplicitBy, on: ExplicitOn);
+        context.Roles.Add(role);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return role;
+    }
+
+    // as stored
+    private static async Task<Role> GetRole(ApplicationDbContext context)
+    {
+        context.ChangeTracker.Clear();
+        return await context.Roles.IgnoreSoftDeleteFilter().SingleAsync(TestContext.Current.CancellationToken);
+    }
+
     private static ApplicationDbContext NewContext()
     {
         var interceptor = new AuditingInterceptor(new FixedCurrentActor(CurrentActor), new FixedTimeProvider(Now));
@@ -141,6 +252,14 @@ public class AuditingInterceptorTests
         item.CreatedByName.Should().Be((by as IReadOnlyNameable)?.Name);
         item.CreatedByTypeId.Should().Be(by.SystemEntityType.Id);
         item.CreatedOn.Should().Be(on);
+    }
+
+    private static void AssertDeleted(ISoftDeletable item, IReadOnlyMinimalEntity by, DateTime on)
+    {
+        item.DeletedById.Should().Be(by.Id);
+        item.DeletedByName.Should().Be((by as IReadOnlyNameable)?.Name);
+        item.DeletedByTypeId.Should().Be(by.SystemEntityType.Id);
+        item.DeletedOn.Should().Be(on);
     }
 
     private static void AssertModified(IModifiable item, IReadOnlyMinimalEntity by, DateTime on)

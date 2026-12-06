@@ -20,6 +20,6 @@ internal class RolePermissionConfiguration(DatabaseFacade databaseFacade) : IEnt
         builder.Property(x => x.RoleId).IsRequired().HasColumnOrder(++columnOrder);
         builder.Property(x => x.Permission).IsRequired().HasMaxLength(Permissions.MaxLength).UseCollation(_databaseFacade.CaseSensitiveCollation()).HasColumnOrder(++columnOrder);
         builder.HasIndex(x => new { x.RoleId, x.Permission }).IsUnique().HasFilter(EntityTypeBuilderExtensions.NotDeletedIndexFilter);
-        builder.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.NoAction).IsRequired();
+        builder.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.ClientNoAction).IsRequired();
     }
 }
