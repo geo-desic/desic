@@ -52,7 +52,7 @@ All endpoints except the health checks (and the OpenAPI document and Swagger UI,
 dotnet user-jwts create --project src/Api --name dev --audience desic-api --output token
 ```
 
-Send it in the `Authorization` request header as `Bearer <token>`. The signing key is stored in your user secrets, so restart the api after creating the first token. The `--audience` option is required because it has to match [appsettings.Development.json](src/Api/appsettings.Development.json). See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
+Send it in the `Authorization` request header as `Bearer <token>`. Register once per database before using the other endpoints: `POST /v1/me` with the body `{ "username": "developer" }`. The signing key is stored in your user secrets, so restart the api after creating the first token. The `--audience` option is required because it has to match [appsettings.Development.json](src/Api/appsettings.Development.json). See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
 
 ## Adding A New Entity
 See the dedicated guide [here](new-entity.md).

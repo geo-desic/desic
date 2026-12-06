@@ -9,7 +9,11 @@ public static class TestTokens
 {
     public const string Audience = "desic-api-test";
     public const string Issuer = "https://issuer.test/";
-    public const string DefaultSubject = "test-subject";
+
+    // logins linked to seeded test users (see TestWebApplicationFactory)
+    public const string SubjectActiveUser = "active-user"; // TestUsers.User01Active
+    public const string SubjectDeletedUser = "deleted-user"; // TestUsers.User03DeletedInactive
+    public const string SubjectInactiveUser = "inactive-user"; // TestUsers.User02Inactive
 
     private static readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
 
@@ -22,7 +26,7 @@ public static class TestTokens
         ["Authentication:Schemes:Bearer:SigningKeys:0:Value"] = Convert.ToBase64String(_key),
     };
 
-    public static string Create(string subject = DefaultSubject, string audience = Audience, string issuer = Issuer, DateTime? expires = null, byte[]? key = null)
+    public static string Create(string subject = SubjectActiveUser, string audience = Audience, string issuer = Issuer, DateTime? expires = null, byte[]? key = null)
     {
         var expiresOn = expires ?? DateTime.UtcNow.AddHours(1);
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

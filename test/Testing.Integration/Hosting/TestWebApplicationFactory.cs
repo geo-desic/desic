@@ -1,10 +1,13 @@
-﻿using Desic.Infrastructure.Data;
+﻿using Desic.Domain.UserIdentities;
+using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Providers;
+using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System.Data.Common;
 using System.Net.Http.Headers;
 
@@ -14,7 +17,14 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
 {
     private readonly string _connectionString = connectionString;
 
-    // clients are authenticated by default
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        LinkTestLogins(host.Services);
+        return host;
+    }
+
+    // clients are authenticated (as TestUsers.User01Active) by default
     protected override void ConfigureClient(HttpClient client)
     {
         base.ConfigureClient(client);
@@ -41,5 +51,19 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
 
             services.AddApplicationDbContext(dbProvider: dbProvider.ToString(), connectionString: _connectionString);
         });
+    }
+
+    private static void LinkTestLogins(IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        if (dbContext.UserIdentities.Any(x => x.Subject == TestTokens.SubjectActiveUser)) return; // the database is shared by the tests of a class
+        dbContext.UserIdentities.AddRange(
+            NewUserIdentity(TestTokens.SubjectActiveUser, TestUsers.User01Active.Id),
+            NewUserIdentity(TestTokens.SubjectInactiveUser, TestUsers.User02Inactive.Id),
+            NewUserIdentity(TestTokens.SubjectDeletedUser, TestUsers.User03DeletedInactive.Id));
+        dbContext.SaveChanges();
+
+        UserIdentity NewUserIdentity(string subject, Guid userId) => new() { Id = dbContext.CreateSequentialGuid(), Issuer = TestTokens.Issuer, Subject = subject, UserId = userId };
     }
 }

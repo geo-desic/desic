@@ -34,6 +34,29 @@ public class MeControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper
     }
 
     [Fact]
+    public async Task Get_AfterRegistering_Status200AndRegisteredUserReturned()
+    {
+        // arrange
+        const string subject = "get-subject";
+        var registered = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: NewRequest(subject, "register-get"), output: Output);
+        var request = new FluentHttpRequest(HttpMethod.Get, RequestUri).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().NotBeNull();
+        response.Content.Id.Should().Be(registered.Content!.Id);
+    }
+
+    [Theory]
+    [InlineData(TestTokens.SubjectInactiveUser)]
+    [InlineData(TestTokens.SubjectDeletedUser)]
+    public async Task Register_LoginOfDisabledOrDeletedUser_Status409(string subject)
+        => (await HttpClient.SendAsyncAndReadResponseAsString(request: NewRequest(subject, $"register-{subject}"), output: Output)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+    [Fact]
     public async Task Register_SameLoginTwice_Status409()
     {
         // arrange

@@ -19,7 +19,7 @@ This API is designed not to have any dependencies on a specific entity framework
 
 ## Authentication
 
-Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okta, Auth0, Keycloak) and only validated by this API. Every endpoint requires a valid token unless it explicitly allows anonymous access (e.g. the health checks). The provider is configured under `Authentication:Schemes:Bearer`, and outside of development the API will not start without it:
+Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okta, Auth0, Keycloak) and only validated by this API. Every endpoint requires a valid token of a registered user (see below) unless it explicitly allows anonymous access (e.g. the health checks). The provider is configured under `Authentication:Schemes:Bearer`, and outside of development the API will not start without it:
 
 | Setting         | Value                                                                                                    |
 |-----------------|----------------------------------------------------------------------------------------------------------|
@@ -30,6 +30,13 @@ For example as environment variables: `Authentication__Schemes__Bearer__Authorit
 
 ### Users
 
-A login at the identity provider is linked to a user by the token's issuer and subject (the `UserIdentity` entity). Anyone with a valid token can register once using `POST /v1/me` with a username, which creates the user and the link. The login of a disabled or deleted user stays linked, so it can't be used to register again.
+A login at the identity provider is linked to a user by the token's issuer and subject (the `UserIdentity` entity). Anyone with a valid token can register once using `POST /v1/me` with a username, which creates the user and the link. The login of a disabled or deleted user stays linked, so it can't be used to register again. `GET /v1/me` returns the calling user.
+
+Requests with a valid token but without access get a 403 response with one of these problem `type` values:
+
+| Type                                   | Meaning                                                         |
+|----------------------------------------|-----------------------------------------------------------------|
+| `urn:problem-type:user-not-registered` | no user is linked to the login, the client can offer to register |
+| `urn:problem-type:user-not-active`     | the linked user is disabled or deleted                          |
 
 The subject is read from the `sub` claim, which can be changed with `Authentication:SubjectClaimType`. Use `oid` for Entra because its `sub` differs per app registration. Don't change this once users are registered, otherwise their logins no longer match.

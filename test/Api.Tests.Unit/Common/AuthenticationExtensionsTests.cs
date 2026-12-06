@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Desic.Api.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -40,6 +41,21 @@ public class AuthenticationExtensionsTests
 
         // assert
         act.Should().Throw<OptionsValidationException>().WithMessage(AuthenticationExtensions.ConfigurationInvalidMessage);
+    }
+
+    [Fact]
+    public void AddApiAuthentication_DefaultAndFallbackPolicies_RequireRegisteredUser()
+    {
+        // arrange
+        using var serviceProvider = new ServiceCollection().AddApiAuthentication().BuildServiceProvider();
+
+        // act
+        var options = serviceProvider.GetRequiredService<IOptions<AuthorizationOptions>>().Value;
+
+        // assert
+        options.DefaultPolicy.Requirements.Should().ContainSingle(x => x is RegisteredUserRequirement); // i.e. a plain [Authorize]
+        options.FallbackPolicy.Should().NotBeNull();
+        options.FallbackPolicy.Requirements.Should().ContainSingle(x => x is RegisteredUserRequirement);
     }
 
     private static JwtBearerOptions GetOptions(string? audience, string? authority, string? issuer)

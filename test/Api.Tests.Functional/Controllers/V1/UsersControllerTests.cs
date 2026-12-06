@@ -3,7 +3,6 @@ using Desic.Api.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Domain.Common.Interfaces;
-using Desic.Domain.Labels;
 using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
 using Desic.Testing.Integration.Http;
@@ -240,7 +239,7 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
     private static UserModel NewUser(Guid? id = null, string? username = null, DateTime? on = null, IReadOnlyMinimalEntity? by = null)
     {
         on ??= DateTime.UtcNow;
-        by ??= SystemLabels.System;
+        by ??= TestUsers.User01Active; // the authenticated user
         var byNamed = by as IReadOnlyNameable;
         return new UserModel
         {

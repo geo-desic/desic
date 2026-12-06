@@ -3,6 +3,8 @@ using Desic.Api.Common;
 using Desic.Api.Controllers.V1;
 using Desic.Application.Common;
 using Desic.Application.Users;
+using Desic.Application.Users.Current;
+using Desic.Application.Users.Get;
 using Desic.Application.Users.Register;
 using DispatchR;
 using Microsoft.AspNetCore.Http;
@@ -18,6 +20,22 @@ public class MeControllerTests
     private const string Location = "/location";
     private static readonly ExternalIdentity _identity = new(Issuer: "issuer", Subject: "subject");
     private readonly Mock<IMediator> _mediator = new();
+
+    [Fact]
+    public async Task Get_CurrentUser_Status200WithUser()
+    {
+        // arrange
+        var expected = new UserModel { Id = Guid.CreateVersion7(), Username = "username" };
+        _mediator.Setup(x => x.Send(It.Is<GetUserByIdRequest>(r => r.Id == expected.Id), It.IsAny<CancellationToken>())).ReturnsAsync(new Result<UserModel>(expected));
+        var controller = NewController(_identity, new CurrentUser(Id: expected.Id, Username: expected.Username));
+
+        // act
+        var result = (await controller.Get(TestContext.Current.CancellationToken)).Result as OkObjectResult;
+
+        // assert
+        result.Should().NotBeNull();
+        result.Value.Should().Be(expected);
+    }
 
     [Fact]
     public async Task Register_Success_Status201WithUserAndHeaders()
@@ -68,13 +86,13 @@ public class MeControllerTests
 
     private void Setup(Result<UserModel> result) => _mediator.Setup(x => x.Send(It.IsAny<RegisterUserRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result);
 
-    private MeController NewController(ExternalIdentity? identity)
+    private MeController NewController(ExternalIdentity? identity, CurrentUser? currentUser = null)
     {
         var reader = new Mock<IExternalIdentityReader>();
         reader.Setup(x => x.Read(It.IsAny<ClaimsPrincipal>())).Returns(identity);
         var urlHelper = new Mock<IUrlHelper>();
         urlHelper.Setup(x => x.Action(It.IsAny<UrlActionContext>())).Returns(Location);
-        return new MeController(mediator: _mediator.Object, externalIdentityReader: reader.Object)
+        return new MeController(mediator: _mediator.Object, externalIdentityReader: reader.Object, currentUserAccessor: new CurrentUserAccessor { User = currentUser })
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             Url = urlHelper.Object,
