@@ -3,7 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
 using Desic.Domain.Users;
-using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration;
 using Desic.Testing.Integration.Db;
 using DispatchR;

@@ -4,7 +4,7 @@ using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
-using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
 using Desic.Testing.Integration.Http;
 using Microsoft.AspNetCore.Mvc;

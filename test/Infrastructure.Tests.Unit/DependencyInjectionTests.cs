@@ -6,7 +6,7 @@ using Desic.Infrastructure.Data.Interceptors;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
-using Desic.Infrastructure.Data.Test.Users;
+using Desic.Infrastructure.Data.TestData.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -32,10 +32,12 @@ public class DependencyInjectionTests
         serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(TimeProvider)).Should().NotBeNull();
         // the seeders run by EF Core seeding
         serviceCollection.Should().Contain(d => d.ServiceType == typeof(CsvResourceReader) && d.Lifetime == ServiceLifetime.Singleton);
-        foreach (var type in new[] { typeof(ApplicationDatabaseSeeder), typeof(EntityTypesSeeder), typeof(Iso3166CountriesSeeder), typeof(LabelsSeeder), typeof(TestUsersSeeder) })
+        foreach (var type in new[] { typeof(ApplicationDatabaseSeeder), typeof(EntityTypesSeeder), typeof(Iso3166CountriesSeeder), typeof(LabelsSeeder) })
         {
             serviceCollection.Should().ContainSingle(d => d.ServiceType == type).Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
         }
+        // the test data seeders are not part of the infrastructure (see Infrastructure.Data.TestData)
+        serviceCollection.Should().NotContain(d => d.ServiceType == typeof(IApplicationDatabaseTestDataSeeder) || d.ServiceType == typeof(TestUsersSeeder));
         // at least one IOptions is registered
         var serviceProvider = serviceCollection.BuildServiceProvider(); // can't validate IOptions<T> until service provider is built
         serviceProvider.GetService<IOptions<SeedApplicationDatabaseOptions>>().Should().NotBeNull();

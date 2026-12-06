@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- test data (generators and their seeders) kept out of the production assemblies the api ships; referenced by the provider libraries
+       (so the db updater, the design-time factories and the test hosts can seed it, when enabled by configuration) and by the tests -->
+  <PropertyGroup>
+    <AssemblyName>Desic.Infrastructure.Data.TestData</AssemblyName>
+    <RootNamespace>Desic.Infrastructure.Data.TestData</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Desic.Infrastructure.Tests.Unit" />
+  </ItemGroup>
+
+</Project>

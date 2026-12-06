@@ -4,9 +4,9 @@ using Desic.Domain.Common.Extensions;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
 using Desic.Domain.Tags;
-using Desic.Domain.Users.Test;
 using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Interceptors;
+using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
 

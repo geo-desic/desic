@@ -1,10 +1,11 @@
 ﻿using Desic.Domain.Common;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
+using Desic.Domain.Users;
 using Desic.Shared.Extensions;
 using System.Runtime.CompilerServices;
 
-namespace Desic.Domain.Users.Test;
+namespace Desic.Infrastructure.Data.TestData.Users;
 
 public static class TestUsers
 {

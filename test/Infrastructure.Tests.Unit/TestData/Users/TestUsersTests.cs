@@ -1,7 +1,7 @@
 ﻿using AwesomeAssertions;
-using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data.TestData.Users;
 
-namespace Desic.Domain.Tests.Unit.Users.Test;
+namespace Desic.Infrastructure.Tests.Unit.TestData.Users;
 
 public class TestUsersTests
 {

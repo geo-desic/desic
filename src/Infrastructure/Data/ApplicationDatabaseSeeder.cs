@@ -7,7 +7,6 @@ using Desic.Domain.Processes;
 using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
-using Desic.Infrastructure.Data.Test.Users;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -16,7 +15,7 @@ using Microsoft.Extensions.Options;
 namespace Desic.Infrastructure.Data;
 
 // seeds the application database (reference data and, if enabled, test data); run by EF Core seeding (see DbContextOptionsBuilderExtensions.UseApplicationDbContextSeeding)
-public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TestUsersSeeder testUsersSeeder, TimeProvider timeProvider)
+public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider, IApplicationDatabaseTestDataSeeder? testDataSeeder = null)
 {
     private readonly ApplicationDbContext _context = context;
     private readonly EntityTypesSeeder _entityTypesSeeder = entityTypesSeeder;
@@ -24,7 +23,7 @@ public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, Enti
     private readonly LabelsSeeder _labelsSeeder = labelsSeeder;
     private readonly ILogger<ApplicationDatabaseSeeder> _logger = logger;
     private readonly SeedApplicationDatabaseOptions _options = seedingOptions.Value;
-    private readonly TestUsersSeeder _testUsersSeeder = testUsersSeeder;
+    private readonly IApplicationDatabaseTestDataSeeder? _testDataSeeder = testDataSeeder;
     private readonly TimeProvider _timeProvider = timeProvider;
 
     internal const SeedApplicationDatabaseMethod DefaultSeedingMethod = SeedApplicationDatabaseMethod.Fast;
@@ -158,19 +157,14 @@ public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, Enti
             return;
         }
 
+        // the test data seeder lives outside the production assemblies (Infrastructure.Data.TestData), so a host can enable test data without
+        // having it; fail rather than silently seed nothing
+        if (_testDataSeeder is null) throw new InvalidOperationException(ExceptionMessageTestDataSeederNotRegistered);
+
         _logger.LogDebug("Starting seeding of test data");
-        await SeedTestUsers(options: options?.Users, defaultMethod: options?.Method ?? defaultMethod, by: by, cancellationToken: cancellationToken);
+        await _testDataSeeder.SeedAsync(options: options, defaultMethod: options.Method ?? defaultMethod, by: by, cancellationToken: cancellationToken);
         _logger.LogDebug("Completed seeding of test data");
     }
 
-    private async Task SeedTestUsers(ApplicationDatabaseSeedingTestUsersOptions? options, SeedApplicationDatabaseMethod defaultMethod, IReadOnlyMinimalEntity by, CancellationToken cancellationToken)
-    {
-        if (!(options?.Enabled ?? true))
-        {
-            _logger.LogDebug("Seeding test {TableName} is not enabled", nameof(_context.Users));
-            return;
-        }
-
-        await _testUsersSeeder.SeedAsync(by: by, method: options?.Method ?? defaultMethod, count: options?.Count, cancellationToken: cancellationToken);
-    }
+    internal const string ExceptionMessageTestDataSeederNotRegistered = $"Seeding test data is enabled, but no {nameof(IApplicationDatabaseTestDataSeeder)} is registered (see Infrastructure.Data.TestData)";
 }

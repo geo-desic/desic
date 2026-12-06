@@ -19,6 +19,7 @@ COPY ["src/Application/Application.csproj", "src/Application/"]
 COPY ["src/Domain/Domain.csproj", "src/Domain/"]
 COPY ["src/Shared/Shared.csproj", "src/Shared/"]
 COPY ["src/Infrastructure.Data.SqlServer/Infrastructure.Data.SqlServer.csproj", "src/Infrastructure.Data.SqlServer/"]
+COPY ["src/Infrastructure.Data.TestData/Infrastructure.Data.TestData.csproj", "src/Infrastructure.Data.TestData/"]
 RUN dotnet restore "./src/Infrastructure.Tools.DbUpdater/Infrastructure.Tools.DbUpdater.csproj"
 COPY . .
 WORKDIR "/src/src/Infrastructure.Tools.DbUpdater"

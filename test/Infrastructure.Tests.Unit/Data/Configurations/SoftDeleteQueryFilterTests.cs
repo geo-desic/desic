@@ -2,7 +2,7 @@ using AwesomeAssertions;
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Entities;
 using Desic.Domain.EntityTypes;
-using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data.TestData.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Desic.Infrastructure.Tests.Unit.Data.Configurations;

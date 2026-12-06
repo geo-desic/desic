@@ -18,6 +18,7 @@
     <Project Path="src/Infrastructure.Data.Providers/Infrastructure.Data.Providers.csproj" Id="c9e2ec65-6fb3-4997-ac98-925ba8a53b88" />
     <Project Path="src/Infrastructure.Data.Sqlite/Infrastructure.Data.Sqlite.csproj" Id="5effface-08e4-426c-87f5-8a10475a3a64" />
     <Project Path="src/Infrastructure.Data.SqlServer/Infrastructure.Data.SqlServer.csproj" Id="6aa03bec-40b7-4f99-90dd-343d1f6575fa" />
+    <Project Path="src/Infrastructure.Data.TestData/Infrastructure.Data.TestData.csproj" />
     <Project Path="src/Infrastructure.Tools.DbUpdater/Infrastructure.Tools.DbUpdater.csproj" Id="52416796-62fe-488f-989e-b006ac0f01da" />
     <Project Path="src/Infrastructure/Infrastructure.csproj" Id="9a6707b2-40a0-486e-b091-901d654d46c8" />
     <Project Path="src/ServiceDefaults/ServiceDefaults.csproj" />

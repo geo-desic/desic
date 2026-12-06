@@ -2,13 +2,13 @@
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Labels;
-using Desic.Domain.Users.Test;
 using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
-using Desic.Infrastructure.Data.Test.Users;
+using Desic.Infrastructure.Data.TestData;
+using Desic.Infrastructure.Data.TestData.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -198,7 +198,38 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         process.Message.Should().Be(exception.Message);
     }
 
-    private ApplicationDatabaseSeeder NewSeeder(IOptions<SeedApplicationDatabaseOptions> options)
+    [Fact]
+    public async Task SeedAsync_TestDataEnabledWithoutTestDataSeeder_ExceptionThrownAndProcessFailed()
+    {
+        // arrange
+        var seeder = NewSeeder(NewOptions(), registerTestDataSeeder: false);
+        var act = async () => await seeder.SeedAsync(TestContext.Current.CancellationToken);
+
+        // act & assert
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage(ApplicationDatabaseSeeder.ExceptionMessageTestDataSeederNotRegistered);
+        DbContext.ChangeTracker.Clear();
+        var process = await DbContext.Processes.SingleAsync(TestContext.Current.CancellationToken);
+        process.CompletedOn.Should().BeNull();
+        process.FailedOn.Should().NotBeNull();
+        (await DbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SeedAsync_TestDataDisabledWithoutTestDataSeeder_ReferenceDataSeededAndProcessCompleted()
+    {
+        // arrange
+        var seeder = NewSeeder(NewOptions(testEnabled: false), registerTestDataSeeder: false);
+
+        // act
+        await seeder.SeedAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await DbContext.Iso3166Countries.CountAsync(TestContext.Current.CancellationToken)).Should().Be(Iso3166CountriesCsvRecordCount);
+        (await DbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
+        (await DbContext.Processes.SingleAsync(TestContext.Current.CancellationToken)).CompletedOn.Should().NotBeNull();
+    }
+
+    private ApplicationDatabaseSeeder NewSeeder(IOptions<SeedApplicationDatabaseOptions> options, bool registerTestDataSeeder = true)
     {
         var timeProvider = TimeProvider.System;
         return new ApplicationDatabaseSeeder(
@@ -208,8 +239,8 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
             labelsSeeder: new LabelsSeeder(DbContext, NullLogger<LabelsSeeder>.Instance, timeProvider),
             logger: NullLogger<ApplicationDatabaseSeeder>.Instance,
             seedingOptions: options,
-            testUsersSeeder: new TestUsersSeeder(DbContext, NullLogger<TestUsersSeeder>.Instance),
-            timeProvider: timeProvider);
+            timeProvider: timeProvider,
+            testDataSeeder: registerTestDataSeeder ? new ApplicationDatabaseTestDataSeeder(NullLogger<ApplicationDatabaseTestDataSeeder>.Instance, new TestUsersSeeder(DbContext, NullLogger<TestUsersSeeder>.Instance)) : null);
     }
 
     private static IOptions<SeedApplicationDatabaseOptions> NewOptions(bool enabled = true, bool testEnabled = true, bool tablesEnabled = true, SeedApplicationDatabaseMethod method = SeedApplicationDatabaseMethod.Fast)

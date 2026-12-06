@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Desic.Infrastructure.Data.TestData;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Desic.Infrastructure.Data.SqlServer;
@@ -10,6 +11,7 @@ public static class DependencyInjection
         services.AddOptions<InitializeApplicationDatabaseOptions>().BindConfiguration(ConfigKeys.SectionInitialization).ValidateDataAnnotations().ValidateOnStart();
         services
             .AddScoped<ApplicationDatabaseInitializer>()
+            .AddTestDataSeeding() // test data is only seeded when enabled by configuration (Seeding:Test:Enabled)
             .ConfigureApplicationDbContextForSqlServer(connectionString: connectionString ?? config.GetValue("connection", config.GetConnectionString(DbProviders.SqlServer)), setMigrationsAssembly: config.GetValue(ApplicationDatabaseConfigKeys.MigrationsEnabled, true), useSeeding: config.GetValue(ApplicationDatabaseConfigKeys.SeedingEnabled, false));
         return services;
     }

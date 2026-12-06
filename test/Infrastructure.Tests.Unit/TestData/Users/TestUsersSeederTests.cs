@@ -5,13 +5,12 @@ using Desic.Domain.Common.Extensions;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Labels;
 using Desic.Domain.Users;
-using Desic.Domain.Users.Test;
 using Desic.Infrastructure.Data;
-using Desic.Infrastructure.Data.Test.Users;
+using Desic.Infrastructure.Data.TestData.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace Desic.Infrastructure.Tests.Unit.Data.Test.Users;
+namespace Desic.Infrastructure.Tests.Unit.TestData.Users;
 
 public class TestUsersSeederTests : ApplicationDbContextImSqliteDependencyTests
 {

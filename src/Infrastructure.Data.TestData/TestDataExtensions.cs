@@ -1,8 +1,8 @@
 ﻿using Desic.Shared.Extensions;
 
-namespace Desic.Domain.Common;
+namespace Desic.Infrastructure.Data.TestData;
 
-public static class TestData
+public static class TestDataExtensions
 {
     internal const int GuidFlagCharacterIndex = 11;
     internal const char GuidFlagCharacterValue = 'f';

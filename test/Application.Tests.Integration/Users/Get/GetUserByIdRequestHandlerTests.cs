@@ -2,7 +2,7 @@ using AwesomeAssertions;
 using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Get;
-using Desic.Domain.Users.Test;
+using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
 using DispatchR;
 using Microsoft.Extensions.DependencyInjection;

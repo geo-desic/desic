@@ -2,12 +2,11 @@
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Users;
-using Desic.Domain.Users.Test;
 using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Desic.Infrastructure.Data.Test.Users;
+namespace Desic.Infrastructure.Data.TestData.Users;
 
 public sealed class TestUsersSeeder(ApplicationDbContext context, ILogger<TestUsersSeeder> logger)
 {
