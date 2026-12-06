@@ -1,6 +1,7 @@
 ﻿using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
+using Desic.Domain.Users;
 using DispatchR.Abstractions.Send;
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
             return UsernameConflict(request.Model.Username);
         }
 
-        var user = new Domain.Users.User
+        var user = new User
         {
             Id = _dbContext.CreateSequentialGuid(),
             IsActive = true,
@@ -59,7 +60,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
     // the violated constraint's properties are only identified by some providers (e.g. SqlServer, not Sqlite); when unidentified
     // the violation is assumed to be the username since it is the only unique constraint on users other than the (generated) id
     private static bool IsUsernameUniqueConstraintViolation(UniqueConstraintException ex)
-        => ex.ConstraintProperties is null || ex.ConstraintProperties.Contains(nameof(Domain.Users.User.Username));
+        => ex.ConstraintProperties is null || ex.ConstraintProperties.Contains(nameof(User.Username));
 
     private ConflictError UsernameConflict(string username)
     {

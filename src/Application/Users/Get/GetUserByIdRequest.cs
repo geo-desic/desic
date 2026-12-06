@@ -4,6 +4,6 @@ using DispatchR.Abstractions.Send;
 
 namespace Desic.Application.Users.Get;
 
-public sealed class GetUserByIdRequest : GetByIdRequest, IRequest<GetUserByIdRequest, Task<Result<User>>>
+public sealed class GetUserByIdRequest : GetByIdRequest, IRequest<GetUserByIdRequest, Task<Result<UserModel>>>
 {
 }

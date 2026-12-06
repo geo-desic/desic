@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Users;
+using Desic.Domain.Users;
 
 namespace Desic.Application.Tests.Unit.Users;
 
@@ -9,11 +10,11 @@ public class UserExtensionsTests
     public void ToModel_AllMappedPropertiesSpecified_AllPropertiesMapped()
     {
         // arrange
-        var expected = new User
+        var expected = new UserModel
         {
             Username = "username-expected",
         };
-        var source = new Domain.Users.User
+        var source = new User
         {
             Username = expected.Username,
         };

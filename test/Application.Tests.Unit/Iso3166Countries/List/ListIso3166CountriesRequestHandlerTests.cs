@@ -4,6 +4,7 @@ using Desic.Application.Common.Interfaces;
 using Desic.Application.Common.Models;
 using Desic.Application.Iso3166Countries;
 using Desic.Application.Iso3166Countries.List;
+using Desic.Domain.Iso3166Countries;
 using Desic.Shared.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -13,7 +14,7 @@ namespace Desic.Application.Tests.Unit.Iso3166Countries.List;
 public class ListIso3166CountriesRequestHandlerTests : InMemoryEfCoreDependencyTests<TestApplicationDbContext>
 {
     private readonly ILogger<ListIso3166CountriesRequestHandler> _logger = NullLogger<ListIso3166CountriesRequestHandler>.Instance;
-    private readonly Domain.Iso3166Countries.Iso3166Country[] _seededEntities;
+    private readonly Iso3166Country[] _seededEntities;
     private const int MaximumAllowedCount = ListIso3166CountriesRequestHandler.MaximumAllowedCount;
     private const int TotalCount = MaximumAllowedCount + 10;
 
@@ -149,7 +150,7 @@ public class ListIso3166CountriesRequestHandlerTests : InMemoryEfCoreDependencyT
         result.Value.Items.ElementAt(0).IsoId.Should().Be(expectedIsoId);
     }
 
-    private static IEnumerable<Domain.Iso3166Countries.Iso3166Country> GetEntities()
+    private static IEnumerable<Iso3166Country> GetEntities()
     {
         // purposely in no particular order and ordering by any property should result in different orderings
         for (var i = 0; i < TotalCount; ++i)
@@ -161,7 +162,7 @@ public class ListIso3166CountriesRequestHandlerTests : InMemoryEfCoreDependencyT
             char alpha3Character2 = (char)('z' - ((i / 26) % 26));
             char alpha3Character3 = (char)('z' - ((i / 26 / 26) % 26));
             char nameCharacter = (char)(((i + 1) % 26) + 'A');
-            yield return new Domain.Iso3166Countries.Iso3166Country
+            yield return new Iso3166Country
             {
                 Alpha2 = $"{alpha2Character1}{alpha2Character2}",
                 Alpha3 = $"{alpha3Character1}{alpha3Character2}{alpha3Character3}",

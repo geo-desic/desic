@@ -1,11 +1,12 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Iso3166Countries;
 using Desic.Domain.EntityTypes;
+using Desic.Domain.Iso3166Countries;
 using Desic.Shared.Extensions;
 
 namespace Desic.Application.Tests.Unit.Iso3166Countries;
 
-public class Iso3166CountryTests
+public class Iso3166CountryModelTests
 {
     [Fact]
     public void Constructor_WithDomainEntity_AllPropertiesMappedCorrectly()
@@ -14,7 +15,7 @@ public class Iso3166CountryTests
         var createdByType = SystemEntityTypes.Unspecified;
         var modifiedByType = SystemEntityTypes.Label;
         var deletedByType = SystemEntityTypes.User;
-        var entity = new Domain.Iso3166Countries.Iso3166Country
+        var entity = new Iso3166Country
         {
             Id = 1.ToGuid(),
             CreatedById = 2.ToGuid(),
@@ -34,7 +35,7 @@ public class Iso3166CountryTests
             Alpha3 = "bbb",
             Name = "ExpectedName",
         };
-        var expected = new Iso3166Country
+        var expected = new Iso3166CountryModel
         {
             Id = entity.Id,
             Created = new()
@@ -86,7 +87,7 @@ public class Iso3166CountryTests
         };
 
         // act
-        var result = new Iso3166Country(entity);
+        var result = new Iso3166CountryModel(entity);
 
         // assert
         result.Should().BeEquivalentTo(expected);

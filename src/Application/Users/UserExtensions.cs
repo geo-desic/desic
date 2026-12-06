@@ -1,10 +1,12 @@
-﻿namespace Desic.Application.Users;
+﻿using Desic.Domain.Users;
+
+namespace Desic.Application.Users;
 
 public static class UserExtensions
 {
-    public static User ToModel(this Domain.Users.User source)
+    public static UserModel ToModel(this User source)
     {
-        return new User(source)
+        return new UserModel(source)
         {
             Username = source.Username,
         };

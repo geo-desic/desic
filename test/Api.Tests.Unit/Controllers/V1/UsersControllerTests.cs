@@ -52,9 +52,9 @@ public class UsersControllerTests
         result.Value.Should().BeEquivalentTo(expectedItem);
     }
 
-    private void Setup(User? item)
+    private void Setup(UserModel? item)
     {
-        var result = item == null ? new Result<User>(new NotFoundError("not found")) : new Result<User>(item);
+        var result = item == null ? new Result<UserModel>(new NotFoundError("not found")) : new Result<UserModel>(item);
         _mediator.Setup(x => x.Send(It.IsAny<GetUserByIdRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result);
     }
 
@@ -63,10 +63,10 @@ public class UsersControllerTests
         return new UsersController(logger: _logger, mediator: _mediator.Object);
     }
 
-    private static User NewItem(Guid? id = null)
+    private static UserModel NewItem(Guid? id = null)
     {
         id ??= Guid.CreateVersion7();
-        return new User
+        return new UserModel
         {
             Id = id.Value,
             Username = "username",

@@ -15,13 +15,13 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     private readonly IMediator _mediator = mediator;
 
     [HttpGet("{id}")]
-    [ProducesResponseType(typeof(User), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<User>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<UserModel>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        using var loggerScope = _logger.BeginScope($"{nameof(Application.Users.User)}{nameof(Application.Users.User.Id)}:{{{nameof(Application.Users.User)}{nameof(Application.Users.User.Id)}}}", id);
+        using var loggerScope = _logger.BeginScope("UserId:{UserId}", id);
         _logger.LogInformation(LogEvents.GetUser, $"{nameof(UsersController)}.{nameof(Get)}({{{nameof(id)}}})", id);
 
         var request = new GetUserByIdRequest { Id = id };
@@ -31,13 +31,13 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(User), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<User>> Create([FromBody] CreateUser user, [FromHeader(Name = Headers.Keys.Prefer)] string? preferHeaderValue, CancellationToken cancellationToken)
+    public async Task<ActionResult<UserModel>> Create([FromBody] CreateUser user, [FromHeader(Name = Headers.Keys.Prefer)] string? preferHeaderValue, CancellationToken cancellationToken)
     {
         using var loggerScope = _logger.BeginScope($"{nameof(CreateUser)}{nameof(CreateUser.Username)}:{{{nameof(CreateUser)}{nameof(CreateUser.Username)}}}", user.Username);
         _logger.LogInformation(LogEvents.CreateUser, $"{nameof(UsersController)}.{nameof(Create)}({nameof(user)}, {{{nameof(preferHeaderValue)}}})", preferHeaderValue);

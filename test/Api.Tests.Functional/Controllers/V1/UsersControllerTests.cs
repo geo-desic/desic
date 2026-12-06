@@ -25,7 +25,7 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         var request = new FluentHttpRequest(HttpMethod.Get, $"{RequestUri}/{expected.Id}");
 
         // act
-        var response = await HttpClient.SendAsyncAndReadResponseAsJson<User>(request: request, output: Output);
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: request, output: Output);
 
         // assert
         response.StatusCode.Should().Be(expectedStatusCode);
@@ -185,7 +185,7 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(user).AddHeader(Headers.Keys.Prefer, Headers.Values.PreferRepresentation);
 
         // act
-        var response = await HttpClient.SendAsyncAndReadResponseAsJson<User>(request: request, output: Output);
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: request, output: Output);
 
         // assert
         response.StatusCode.Should().Be(expectedStatusCode);
@@ -198,12 +198,12 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
             .Using<DateTime?>(x => x.Subject.GetValueOrDefault().Should().BeCloseTo(x.Expectation.GetValueOrDefault(), _acceptablePrecision)).WhenTypeIs<DateTime?>());
     }
 
-    private static User NewUser(Guid? id = null, string? username = null, DateTime? on = null, IReadOnlyMinimalEntity? by = null)
+    private static UserModel NewUser(Guid? id = null, string? username = null, DateTime? on = null, IReadOnlyMinimalEntity? by = null)
     {
         on ??= DateTime.UtcNow;
         by ??= SystemLabels.System;
         var byNamed = by as IReadOnlyNameable;
-        return new User
+        return new UserModel
         {
             Id = id ?? Guid.Empty,
             Username = username ?? "username",

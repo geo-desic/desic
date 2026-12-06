@@ -3,6 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users;
 using Desic.Application.Users.Get;
+using Desic.Domain.Users;
 using Desic.Shared.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -59,14 +60,14 @@ public class GetUserByIdRequestHandlerTests
         result.Error.Should().BeOfType<NotFoundError>();
     }
 
-    private Domain.Users.User DomainUser()
+    private User DomainUser()
     {
         return new() { Id = IdThatExists, Username = "username" };
     }
 
     private void Setup(bool seedUser = true)
     {
-        var users = new List<Domain.Users.User>();
+        var users = new List<User>();
         if (seedUser) users.Add(DomainUser());
         _dbContext.Setup(x => x.Users).ReturnsDbSet(users);
     }

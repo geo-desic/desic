@@ -2,6 +2,7 @@
 using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
+using Desic.Domain.Users;
 using Desic.Shared.Extensions;
 using EntityFramework.Exceptions.Common;
 using Microsoft.Extensions.Logging;
@@ -36,7 +37,7 @@ public class CreateUserRequestHandlerTests
 
         // assert
         result.IsSuccess.Should().BeTrue();
-        _dbContext.Verify(x => x.Users.Add(It.IsAny<Domain.Users.User>()), Times.Once());
+        _dbContext.Verify(x => x.Users.Add(It.IsAny<User>()), Times.Once());
         _dbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once());
         result.Value.Should().NotBeNull();
         result.Value.Id.Should().Be(expectedId);
@@ -65,7 +66,7 @@ public class CreateUserRequestHandlerTests
         // assert
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().BeOfType<ConflictError>();
-        _dbContext.Verify(x => x.Users.Add(It.IsAny<Domain.Users.User>()), Times.Never());
+        _dbContext.Verify(x => x.Users.Add(It.IsAny<User>()), Times.Never());
         _dbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never());
     }
 
@@ -77,7 +78,7 @@ public class CreateUserRequestHandlerTests
         // arrange
         // simulates a concurrent request creating the same username after the existence check but before saving
         Setup();
-        var exception = NewUniqueConstraintException(constraintIdentified ? [nameof(Domain.Users.User.Username)] : null);
+        var exception = NewUniqueConstraintException(constraintIdentified ? [nameof(User.Username)] : null);
         _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
         var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
@@ -98,7 +99,7 @@ public class CreateUserRequestHandlerTests
     {
         // arrange
         Setup();
-        var exception = NewUniqueConstraintException([nameof(Domain.Users.User.Id)]);
+        var exception = NewUniqueConstraintException([nameof(User.Id)]);
         _dbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(exception);
         var handler = new CreateUserRequestHandler(logger: _logger, dbContext: _dbContext.Object);
         var request = new CreateUserRequest
@@ -124,8 +125,8 @@ public class CreateUserRequestHandlerTests
     private void Setup(string? usernameSeed = null, Guid? createSequentialGuidResult = null)
     {
         createSequentialGuidResult ??= Guid.CreateSequentialGuid(forSqlServer: false);
-        var users = new List<Domain.Users.User>();
-        if (usernameSeed != null) users.Add(new Domain.Users.User { Username = usernameSeed });
+        var users = new List<User>();
+        if (usernameSeed != null) users.Add(new User { Username = usernameSeed });
         _dbContext.Setup(x => x.Users).ReturnsDbSet(users);
         _dbContext.Setup(x => x.CreateSequentialGuid()).Returns(createSequentialGuidResult.Value);
     }

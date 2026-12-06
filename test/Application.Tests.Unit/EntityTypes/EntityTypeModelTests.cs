@@ -1,29 +1,30 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.EntityTypes;
+using Desic.Domain.EntityTypes;
 using Desic.Shared.Extensions;
 
 namespace Desic.Application.Tests.Unit.EntityTypes;
 
-public class EntityTypeTests
+public class EntityTypeModelTests
 {
     [Fact]
     public void Constructor_WithDomainEntity_AllPropertiesMappedCorrectly()
     {
         // arrange
-        var source = new Domain.EntityTypes.EntityType
+        var source = new EntityType
         {
             Id = 1.ToGuid(),
             Key = "key1",
             Name = "ExpectedName",
         };
-        var expected = new EntityType
+        var expected = new EntityTypeModel
         {
             Key = source.Key,
             Name = source.Name,
         };
 
         // act
-        var result = new EntityType(source: source);
+        var result = new EntityTypeModel(source: source);
 
         // assert
         result.Should().BeEquivalentTo(expected);

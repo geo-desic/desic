@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using Desic.Domain.Users;
+using FluentValidation;
 
 namespace Desic.Application.Users.Create;
 
@@ -8,7 +9,7 @@ public class CreateUserValidator : AbstractValidator<CreateUser>
     {
         RuleFor(u => u.Username)
             .NotEmpty()
-            .Length(Domain.Users.User.MinLengthUsername, Domain.Users.User.MaxLengthUsername)
-            .Matches(Domain.Users.User.RegexUsername);
+            .Length(User.MinLengthUsername, User.MaxLengthUsername)
+            .Matches(User.RegexUsername);
     }
 }

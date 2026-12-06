@@ -49,7 +49,7 @@ public class EntityTypesControllerTests(SeededAppDatabase testDatabase, ITestOut
     public async Task List_ValidRequestWithFilterByKey_Status200OkAndExpectedItem()
     {
         // arrange
-        var expectedItem = new EntityType(Domain.EntityTypes.SystemEntityTypes.Label.ToEntity()); // should exist by db seeding
+        var expectedItem = new EntityTypeModel(Domain.EntityTypes.SystemEntityTypes.Label.ToEntity()); // should exist by db seeding
         var key = expectedItem.Key;
         var expectedStatusCode = System.Net.HttpStatusCode.OK;
         var expected = new ListEntityTypesResult
@@ -76,7 +76,7 @@ public class EntityTypesControllerTests(SeededAppDatabase testDatabase, ITestOut
         var allItems = Domain.EntityTypes.SystemEntityTypes.AllAsEntities().ToList();
         var query = allItems.AsQueryable().OrderBy(orderingMethod: orderingMethod).Skip(startIndex);
         if (count.HasValue) query = query.Take(count.Value);
-        List<EntityType> items = [.. query.SelectToModel()];
+        List<EntityTypeModel> items = [.. query.SelectToModel()];
         return new()
         {
             StartIndex = startIndex,

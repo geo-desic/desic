@@ -4,6 +4,7 @@ using Desic.Application.Common.Interfaces;
 using Desic.Application.Common.Models;
 using Desic.Application.EntityTypes;
 using Desic.Application.EntityTypes.List;
+using Desic.Domain.EntityTypes;
 using Desic.Shared.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -13,7 +14,7 @@ namespace Desic.Application.Tests.Unit.EntityTypes.List;
 public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<TestApplicationDbContext>
 {
     private readonly ILogger<ListEntityTypesRequestHandler> _logger = NullLogger<ListEntityTypesRequestHandler>.Instance;
-    private readonly Domain.EntityTypes.EntityType[] _seededEntities;
+    private readonly EntityType[] _seededEntities;
     private const int MaximumAllowedCount = ListEntityTypesRequestHandler.MaximumAllowedCount;
     private const int TotalCount = MaximumAllowedCount + 10;
 
@@ -142,7 +143,7 @@ public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<
         result.Value.Items.ElementAt(0).Key.Should().Be(expectedKey);
     }
 
-    private static IEnumerable<Domain.EntityTypes.EntityType> GetEntities()
+    private static IEnumerable<EntityType> GetEntities()
     {
         // purposely in no particular order and ordering by any property should result in different orderings
         for (var i = 0; i < TotalCount; ++i)
@@ -150,7 +151,7 @@ public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<
             var iString = $"{i}".PadLeft(3, '0');
             char keyCharacter = (char)((i % 26) + 'a');
             char nameCharacter = (char)('Z' - (i % 26));
-            yield return new Domain.EntityTypes.EntityType
+            yield return new EntityType
             {
                 Id = i == 0 ? (TotalCount + 1).ToGuid() : i.ToGuid(),
                 Key = $"{keyCharacter}{iString}",
@@ -159,7 +160,7 @@ public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<
         }
     }
 
-    private IEnumerable<EntityType> ExpectedItems(int minIndex, int count, OrderingMethod<EntityTypesOrderingProperty>? orderingMethod = null)
+    private IEnumerable<EntityTypeModel> ExpectedItems(int minIndex, int count, OrderingMethod<EntityTypesOrderingProperty>? orderingMethod = null)
     {
         orderingMethod ??= OrderingMethod<EntityTypesOrderingProperty>.Default;
         // note that the OrderBy and SelectToModel extension methods used here are already covered by tests of their own

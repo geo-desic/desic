@@ -23,6 +23,6 @@ public static class QueryableExtensions
         return new EntityTypesOrderer<T>().ApplyOrderingMethod(source, orderingMethod);
     }
 
-    public static IQueryable<EntityType> SelectToModel<T>(this IQueryable<T> source) where T : Domain.EntityTypes.IReadOnlyEntityType
-        => source.Select(x => new EntityType { Name = x.Name, Key = x.Key });
+    public static IQueryable<EntityTypeModel> SelectToModel<T>(this IQueryable<T> source) where T : Domain.EntityTypes.IReadOnlyEntityType
+        => source.Select(x => new EntityTypeModel { Name = x.Name, Key = x.Key });
 }

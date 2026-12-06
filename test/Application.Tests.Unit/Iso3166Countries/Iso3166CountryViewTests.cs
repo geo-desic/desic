@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Iso3166Countries;
+using Desic.Domain.Iso3166Countries;
 using Desic.Shared.Extensions;
 
 namespace Desic.Application.Tests.Unit.Iso3166Countries;
@@ -10,7 +11,7 @@ public class Iso3166CountryViewTests
     public void Contructor_WithIso3166CountryEntity_AllPropertiesMappedCorrectly()
     {
         // arrange
-        var entity = new Domain.Iso3166Countries.Iso3166Country
+        var entity = new Iso3166Country
         {
             Id = 1.ToGuid(),
             IsoId = 1,

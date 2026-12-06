@@ -21,8 +21,8 @@ public static class QueryableExtensions
         return new Iso3166CountriesOrderer<T>().ApplyOrderingMethod(source, orderingMethod);
     }
 
-    public static IQueryable<Iso3166Country> SelectToModel<T>(this IQueryable<T> source) where T : Domain.Iso3166Countries.IReadOnlyIso3166CountryEntity
-        => source.Select(x => new Iso3166Country(x));
+    public static IQueryable<Iso3166CountryModel> SelectToModel<T>(this IQueryable<T> source) where T : Domain.Iso3166Countries.IReadOnlyIso3166CountryEntity
+        => source.Select(x => new Iso3166CountryModel(x));
 
     public static IQueryable<Iso3166CountryView> SelectToView<T>(this IQueryable<T> source) where T : Domain.Iso3166Countries.IReadOnlyGuidIdIso3166Country
         => source.Select(x => new Iso3166CountryView(x));

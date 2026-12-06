@@ -4,12 +4,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Desic.Application.Iso3166Countries;
 
-public class Iso3166Country : SoftDeletableModel, IIso3166Country
+public class Iso3166CountryModel : SoftDeletableModel, IIso3166Country
 {
-    public Iso3166Country() : base() { }
+    public Iso3166CountryModel() : base() { }
 
     [SetsRequiredMembers]
-    public Iso3166Country(IReadOnlyIso3166CountryEntity source) : base(source)
+    public Iso3166CountryModel(IReadOnlyIso3166CountryEntity source) : base(source)
     {
         this.UpdateFrom(source);
     }

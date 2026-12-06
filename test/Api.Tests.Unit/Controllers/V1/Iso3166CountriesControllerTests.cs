@@ -6,6 +6,7 @@ using Desic.Application.Common.Interfaces;
 using Desic.Application.Common.Models;
 using Desic.Application.Iso3166Countries;
 using Desic.Application.Iso3166Countries.List;
+using Desic.Domain.Iso3166Countries;
 using Desic.Shared.Extensions;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
@@ -141,8 +142,8 @@ public class Iso3166CountriesControllerTests
         {
             yield return new Iso3166CountryView
             {
-                Alpha2 = new string((char)('a' + i), Domain.Iso3166Countries.Iso3166Country.LengthAlpha2),
-                Alpha3 = new string((char)('a' + i), Domain.Iso3166Countries.Iso3166Country.LengthAlpha3),
+                Alpha2 = new string((char)('a' + i), Iso3166Country.LengthAlpha2),
+                Alpha3 = new string((char)('a' + i), Iso3166Country.LengthAlpha3),
                 Id = i.ToGuid(),
                 IsoId = i,
                 Name = $"Name{i}",

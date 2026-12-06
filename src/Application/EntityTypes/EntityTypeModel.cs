@@ -3,12 +3,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Desic.Application.EntityTypes;
 
-public class EntityType : IReadOnlyEntityType
+public class EntityTypeModel : IReadOnlyEntityType
 {
-    public EntityType() { }
+    public EntityTypeModel() { }
 
     [SetsRequiredMembers]
-    public EntityType(IReadOnlyEntityType source) : this()
+    public EntityTypeModel(IReadOnlyEntityType source) : this()
     {
         Key = source.Key;
         Name = source.Name;

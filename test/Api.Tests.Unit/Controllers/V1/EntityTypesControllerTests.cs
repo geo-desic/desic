@@ -6,6 +6,7 @@ using Desic.Application.Common.Interfaces;
 using Desic.Application.Common.Models;
 using Desic.Application.EntityTypes;
 using Desic.Application.EntityTypes.List;
+using Desic.Domain.EntityTypes;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -114,7 +115,7 @@ public class EntityTypesControllerTests
         _mediator.Setup(x => x.Send(It.IsAny<ListEntityTypesRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result.Value);
     }
 
-    private static Result<ListEntityTypesResult> GetSendResult(IEnumerable<EntityType>? items = null, IPagination? pagination = null)
+    private static Result<ListEntityTypesResult> GetSendResult(IEnumerable<EntityTypeModel>? items = null, IPagination? pagination = null)
     {
         return new Result<ListEntityTypesResult>(new ListEntityTypesResult
         {
@@ -129,14 +130,14 @@ public class EntityTypesControllerTests
         return new EntityTypesController(logger: _logger, mediator: _mediator.Object);
     }
 
-    private static IEnumerable<EntityType> GetItems(int count)
+    private static IEnumerable<EntityTypeModel> GetItems(int count)
     {
         for (var i = 0; i < count; ++i) // count must be <= 26 for key values to be unique using generation method below
         {
-            yield return new EntityType
+            yield return new EntityTypeModel
             {
                 Key = new string((char)('a' + i),
-                Domain.EntityTypes.EntityType.LengthKey),
+                EntityType.LengthKey),
                 Name = $"Name{i}",
             };
         }

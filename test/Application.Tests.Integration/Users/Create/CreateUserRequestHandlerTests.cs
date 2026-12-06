@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Create;
+using Desic.Domain.Users;
 using Desic.Domain.Users.Test;
 using Desic.Testing.Integration;
 using Desic.Testing.Integration.Db;
@@ -75,7 +76,7 @@ public class CreateUserRequestHandlerTests(SeededAppDatabase testDatabase) : Tes
         // CreateUserRequestHandler relies on the provider specific exception processor identifying the violated username index
         await using var scope = ServiceProvider.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        var user = new Domain.Users.User { Id = dbContext.CreateSequentialGuid(), Username = TestUsers.User01Active.Username }; // exists in seeded data
+        var user = new User { Id = dbContext.CreateSequentialGuid(), Username = TestUsers.User01Active.Username }; // exists in seeded data
         // the audit values are filled in by the AuditingInterceptor when saving
         dbContext.Users.Add(user);
 
@@ -87,11 +88,11 @@ public class CreateUserRequestHandlerTests(SeededAppDatabase testDatabase) : Tes
         if (DbProvider == DbProvider.Sqlite)
         {
             // sqlite error messages do not identify the violated index, so the constraint properties may not be populated
-            (exception.Which.ConstraintProperties is null || exception.Which.ConstraintProperties.Contains(nameof(Domain.Users.User.Username))).Should().BeTrue();
+            (exception.Which.ConstraintProperties is null || exception.Which.ConstraintProperties.Contains(nameof(User.Username))).Should().BeTrue();
         }
         else
         {
-            exception.Which.ConstraintProperties.Should().Contain(nameof(Domain.Users.User.Username));
+            exception.Which.ConstraintProperties.Should().Contain(nameof(User.Username));
         }
     }
 }

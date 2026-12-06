@@ -2,6 +2,7 @@
 using Desic.Application.Common.Models;
 using Desic.Application.Iso3166Countries;
 using Desic.Domain.EntityTypes;
+using Desic.Domain.Iso3166Countries;
 using Desic.Domain.Labels;
 using Desic.Shared.Extensions;
 
@@ -242,7 +243,7 @@ public class QueryableExtensionsTests
     public void ApplyFilter_FilterByAllThatDoesNotMatchAnItem_NoItemsReturned()
     {
         // arrange
-        var expected = new List<Domain.Iso3166Countries.Iso3166Country>();
+        var expected = new List<Iso3166Country>();
         var items = GetItems();
         var filter = new Iso3166CountriesFilter
         {
@@ -334,7 +335,7 @@ public class QueryableExtensionsTests
             Alpha3 = "zzz",
             Name = "ExpectedName",
         };
-        var expected = new List<Iso3166Country>
+        var expected = new List<Iso3166CountryModel>
         {
             new()
             {

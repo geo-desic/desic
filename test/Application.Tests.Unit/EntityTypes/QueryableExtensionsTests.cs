@@ -1,6 +1,7 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Common.Models;
 using Desic.Application.EntityTypes;
+using Desic.Domain.EntityTypes;
 
 namespace Desic.Application.Tests.Unit.EntityTypes;
 
@@ -103,7 +104,7 @@ public class QueryableExtensionsTests
     public void ApplyFilter_FilterByKeyAndNameThatDoesNotMatchAnyItems_NoItemsReturned()
     {
         // arrange
-        var expected = new List<Domain.EntityTypes.EntityType>();
+        var expected = new List<EntityType>();
         var items = GetItems();
         var filter = new EntityTypesFilter { Key = ItemKey2NameB.Key, Name = ItemKey3NameC.Name }; // each individually matches an item, but none when combined
 
@@ -150,7 +151,7 @@ public class QueryableExtensionsTests
     {
         // arrange
         var expectedItem = ItemKey3NameC;
-        var expected = new List<EntityType> { new() { Key = expectedItem.Key, Name = expectedItem.Name } };
+        var expected = new List<EntityTypeModel> { new() { Key = expectedItem.Key, Name = expectedItem.Name } };
         var source = GetItems().AsQueryable().Where(x => x.Key == expectedItem.Key);
 
         // act
