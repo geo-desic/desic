@@ -4,6 +4,7 @@ using Desic.Domain.Iso3166Countries;
 using Desic.Domain.Labels;
 using Desic.Domain.Processes;
 using Desic.Domain.Tags;
+using Desic.Domain.UserIdentities;
 using Desic.Domain.Users;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -27,5 +28,6 @@ public class TestApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Label> Labels { get; set; }
     public DbSet<Process> Processes { get; set; }
     public DbSet<Tag> Tags { get; set; }
+    public DbSet<UserIdentity> UserIdentities { get; set; }
     public DbSet<User> Users { get; set; }
 }

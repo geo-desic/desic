@@ -24,6 +24,7 @@ public static class SystemEntityTypes
     public static readonly SystemEntityType User                          = new(Id: new("00000005-0000-0000-0000-000000000000"), Key: "user", Name: nameof(User));
     public static readonly SystemEntityType Iso3166Country                = new(Id: new("00000006-0000-0000-0000-000000000000"), Key: "ctry", Name: nameof(Iso3166Country));
     public static readonly SystemEntityType Process                       = new(Id: new("00000007-0000-0000-0000-000000000000"), Key: "proc", Name: nameof(Process));
+    public static readonly SystemEntityType UserIdentity                  = new(Id: new("00000008-0000-0000-0000-000000000000"), Key: "usid", Name: nameof(UserIdentity));
 #pragma warning restore format
 
     // this should be ordered by Id (i.e. same order as list above)
@@ -36,6 +37,7 @@ public static class SystemEntityTypes
         yield return User;
         yield return Iso3166Country;
         yield return Process;
+        yield return UserIdentity;
     }
 
     private static readonly Dictionary<Guid, SystemEntityType> _dictionaryById = All().ToDictionary(x => x.Id);

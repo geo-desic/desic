@@ -4,6 +4,18 @@ namespace Desic.Infrastructure.Data;
 
 internal static class DatabaseFacadeExtensions
 {
+    // for columns that must be compared exactly; null: the provider's default is used (already case-sensitive for e.g. sqlite and postgresql)
+    internal static string? CaseSensitiveCollation(this DatabaseFacade source)
+    {
+        return source.ProviderName switch
+        {
+            ProviderNames.MySql => "utf8mb4_bin",
+            ProviderNames.MySqlPomelo => "utf8mb4_bin",
+            ProviderNames.SqlServer => "Latin1_General_100_BIN2",
+            _ => null,
+        };
+    }
+
     internal static string DateTimeUtc(this DatabaseFacade source)
     {
         return source.ProviderName switch
