@@ -43,6 +43,16 @@ The following is an example (not to be used as is) of what your `secrets.json` f
 - Once the application is running can perform api requests easily using [Api.http](src/Api/Api.http)
   - make sure to set the correct environment in the top right (can use `dev-https` when running using aspire)
   - see the [.http files documentation](https://learn.microsoft.com/en-us/aspnet/core/test/http-files) for more information
+  - most endpoints require an access token, see below
+
+### Access Tokens
+All endpoints except the health checks (and the OpenAPI document and Swagger UI, which only exist in development) require an access token. No identity provider is needed locally, the .NET SDK can create tokens that only your machine accepts:
+
+```powershell
+dotnet user-jwts create --project src/Api --name dev --audience desic-api --output token
+```
+
+Send it in the `Authorization` request header as `Bearer <token>`. The signing key is stored in your user secrets, so restart the api after creating the first token. The `--audience` option is required because it has to match [appsettings.Development.json](src/Api/appsettings.Development.json). See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
 
 ## Adding A New Entity
 See the dedicated guide [here](new-entity.md).

@@ -10,7 +10,7 @@ public class TestWebAppDependencyTests
     protected readonly HttpClient HttpClient;
     protected readonly ITestOutputHelper? Output;
 
-    public TestWebAppDependencyTests(SeededAppDatabase testDatabase, ITestOutputHelper? output = null)
+    public TestWebAppDependencyTests(SeededAppDatabase testDatabase, ITestOutputHelper? output = null, bool authenticated = true)
     {
         _factory = new TestWebApplicationFactory<Program>(testDatabase.GetConnectionString(), testDatabase.DbProvider);
         HttpClient = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -19,6 +19,7 @@ public class TestWebAppDependencyTests
             BaseAddress = new Uri("https://localhost"), // to avoid https redirection warnings when using https redirection middleware
             // see: https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0&pivots=xunit#client-options
         });
+        if (!authenticated) HttpClient.DefaultRequestHeaders.Authorization = null;
         Output = output;
     }
 }

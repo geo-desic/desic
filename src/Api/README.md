@@ -16,3 +16,14 @@ All of the above can have direct and/or indirect references to:
 | Shared                    |
 
 This API is designed not to have any dependencies on a specific entity framework provider project (e.g. Infrastructure.Data.SqlServer). Those are currently only used by the database updater and integration test projects to apply migrations to a database and/or create it. The `DbProvider` configuration element can be used to control the desired provider.
+
+## Authentication
+
+Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okta, Auth0, Keycloak) and only validated by this API. Every endpoint requires a valid token unless it explicitly allows anonymous access (e.g. the health checks). The provider is configured under `Authentication:Schemes:Bearer`, and outside of development the API will not start without it:
+
+| Setting         | Value                                                                                                    |
+|-----------------|----------------------------------------------------------------------------------------------------------|
+| `Authority`     | base URL of the identity provider, used to retrieve its issuer name and signing keys                     |
+| `ValidAudience` | identifier of this API at the identity provider, so tokens issued for other applications are not accepted |
+
+For example as environment variables: `Authentication__Schemes__Bearer__Authority` and `Authentication__Schemes__Bearer__ValidAudience`. See [development.md](../../development.md#access-tokens) for creating tokens during development.

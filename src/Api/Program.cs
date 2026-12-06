@@ -30,8 +30,7 @@ builder.Services
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-//builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-//    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+builder.Services.AddApiAuthentication();
 
 builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
 {
@@ -89,6 +88,8 @@ app.Logger.LogInformation("Startup settings: database provider {DbProvider}, htt
 
 app.UseExceptionHandler();
 
+app.UseStatusCodePages(); // problem details body for otherwise empty error responses (e.g. 401 and 403 from the authentication/authorization middleware)
+
 app.MapDefaultEndpoints();
 
 if (httpLoggingEnabled)
@@ -98,7 +99,7 @@ if (httpLoggingEnabled)
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
@@ -107,7 +108,7 @@ if (httpsRedirectionEnabled) // disable when tls is terminated before the app (e
     app.UseHttpsRedirection();
 }
 
-//app.UseAuthentication();
+app.UseAuthentication();
 
 app.UseAuthorization();
 
@@ -115,7 +116,7 @@ app.UseAuthorization();
 app.MapHealthChecks($"{ServiceDefaults.HealthEndpointsBasePath}/report", new HealthCheckOptions
 {
     ResponseWriter = ResponseWriter.Write
-});
+}).AllowAnonymous();
 
 app.MapControllers();
 

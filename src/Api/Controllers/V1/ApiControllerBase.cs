@@ -7,8 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Desic.Api.Controllers.V1;
 
 [ApiController]
-//[RequiredScope(RequiredScopesConfigurationKey = "AzureAd:Scopes")]
-// responses any action can return once authentication is enabled; inherited by every action (and so listed in the OpenAPI document)
+// responses any action can return (authentication is required by default, see AuthenticationExtensions); inherited by every action (and so listed in the OpenAPI document)
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class ApiControllerBase : ControllerBase

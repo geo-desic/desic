@@ -106,20 +106,20 @@ public static class Extensions
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // these endpoints are mapped in all environments (e.g. for orchestrator probes) and only return the overall status
+        // these endpoints are mapped in all environments, allow anonymous access (e.g. for orchestrator probes) and only return the overall status
         // see https://aka.ms/dotnet/aspire/healthchecks for the security implications of exposing more detailed health information
 
         // Only health checks tagged with the "live" tag must pass for app to be considered alive
         app.MapHealthChecks($"{HealthEndpointsBasePath}/live", new HealthCheckOptions
         {
             Predicate = r => r.Tags.Contains(HealthCheckTagLive)
-        });
+        }).AllowAnonymous();
 
         // Only health checks tagged with the "ready" tag must pass for app to be considered ready to accept traffic
         app.MapHealthChecks($"{HealthEndpointsBasePath}/ready", new HealthCheckOptions
         {
             Predicate = r => r.Tags.Contains(HealthCheckTagReady)
-        });
+        }).AllowAnonymous();
 
         return app;
     }
