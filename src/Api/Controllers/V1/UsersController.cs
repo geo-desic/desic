@@ -16,8 +16,6 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserModel>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
     {
@@ -27,14 +25,12 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
         var request = new GetUserByIdRequest { Id = id };
         var result = await _mediator.Send(request, cancellationToken);
 
-        return result.Match(onSuccess: r => Ok(r), onFailure: e => Problem(e));
+        return ToActionResult(result);
     }
 
     [HttpPost]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)] // body only with "Prefer: return=representation"
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserModel>> Create([FromBody] CreateUser user, [FromHeader(Name = Headers.Keys.Prefer)] string? preferHeaderValue, CancellationToken cancellationToken)
     {

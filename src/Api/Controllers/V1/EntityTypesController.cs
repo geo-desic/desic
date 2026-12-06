@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Desic.Api.Controllers.V1;
 
-[ApiController]
 [Route("v1/[controller]")]
 public class EntityTypesController(ILogger<EntityTypesController> logger, IMediator mediator) : ApiControllerBase
 {
@@ -18,8 +17,6 @@ public class EntityTypesController(ILogger<EntityTypesController> logger, IMedia
     [HttpGet]
     [ProducesResponseType(typeof(ListEntityTypesResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ListEntityTypesResult>> List([FromQuery] Pagination pagination, [FromQuery] EntityTypesFilter filter, [FromQuery] OrderingMethodFromQuery<EntityTypesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)
     {
         var orderingMethod = ConvertOrderingMethod(orderingMethodFromQuery, out var problemResult, _logger, LogEvents.ListEntityTypes);
@@ -33,6 +30,6 @@ public class EntityTypesController(ILogger<EntityTypesController> logger, IMedia
         };
         var result = await _mediator.Send(request, cancellationToken);
 
-        return result.Match(onSuccess: r => Ok(r), onFailure: e => Problem(e));
+        return ToActionResult(result);
     }
 }

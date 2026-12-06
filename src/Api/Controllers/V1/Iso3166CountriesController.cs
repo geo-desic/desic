@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Desic.Api.Controllers.V1;
 
-[ApiController]
 [Route("v1/[controller]")]
 public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logger, IMediator mediator) : ApiControllerBase
 {
@@ -18,8 +17,6 @@ public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logg
     [HttpGet]
     [ProducesResponseType(typeof(ListIso3166CountriesResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ListIso3166CountriesResult>> List([FromQuery] Pagination pagination, [FromQuery] Iso3166CountriesFilter filter, [FromQuery] OrderingMethodFromQuery<Iso3166CountriesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)
     {
         var orderingMethod = ConvertOrderingMethod(orderingMethodFromQuery, out var problemResult, _logger, LogEvents.ListIso3166Countries);
@@ -33,6 +30,6 @@ public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logg
         };
         var result = await _mediator.Send(request, cancellationToken);
 
-        return result.Match(onSuccess: r => Ok(r), onFailure: e => Problem(e));
+        return ToActionResult(result);
     }
 }

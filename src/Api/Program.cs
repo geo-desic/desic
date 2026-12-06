@@ -83,7 +83,11 @@ builder.Services.AddHealthChecks()
     .AddCheck<StartupHealthCheck>("Startup", tags: [ServiceDefaults.HealthCheckTagReady]);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = OpenApiSchemaReferenceIds.Create);
+builder.Services.AddOpenApi(options =>
+{
+    options.CreateSchemaReferenceId = OpenApiSchemaReferenceIds.Create;
+    options.AddOperationTransformer<OpenApiResponseOrdering>();
+});
 
 if (httpLoggingEnabled)
 {

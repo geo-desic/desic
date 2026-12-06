@@ -8,8 +8,15 @@ namespace Desic.Api.Controllers.V1;
 
 [ApiController]
 //[RequiredScope(RequiredScopesConfigurationKey = "AzureAd:Scopes")]
+// responses any action can return once authentication is enabled; inherited by every action (and so listed in the OpenAPI document)
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class ApiControllerBase : ControllerBase
 {
+    // success: 200 OK with the value; failure: the matching problem response (see Problem(Error))
+    protected ActionResult<T> ToActionResult<T>(Result<T> result) =>
+        result.Match<ActionResult<T>>(onSuccess: r => Ok(r), onFailure: e => Problem(e));
+
     protected ActionResult Problem(Error error)
     {
         if (error is ValidationError v)
