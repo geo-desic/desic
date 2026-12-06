@@ -4,6 +4,8 @@ using Desic.Testing.Integration.Hosting;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace Desic.Infrastructure.Data.SqlServer.Tests.Integration;
 
@@ -74,6 +76,80 @@ public class InitializationTests
         }
     }
 
+    [Fact]
+    public async Task InitializeAsync_DatabaseExistsAndSkipIfDbExists_DoesNotChangeDatabase()
+    {
+        // arrange
+        await using var database = new EmptyDatabaseSqlServerBasedOnConfig();
+        await database.InitializeAsync();
+        var options = new InitializeApplicationDatabaseOptions();
+        ConfigureOptions(options, databaseName: database.DatabaseName);
+        options.SkipIfDbExists = true;
+
+        // act
+        await NewInitializer(options).InitializeAsync(connectionString: database.GetConnectionString(), cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        (await ExecuteScalar(database.GetConnectionString(), $"SELECT COUNT(*) FROM sys.schemas WHERE [name] = '{Schema}'")).Should().Be(0);
+        (await ExecuteScalar(database.GetConnectionString(), "SELECT COUNT(*) FROM sys.database_principals WHERE [name] LIKE 'rl[_]%' OR [name] LIKE 'User%Only' OR [name] = 'UserAllDml'")).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task InitializeAsync_InvalidLogin_Throws()
+    {
+        // arrange
+        await using var database = new EmptyDatabaseSqlServerBasedOnConfig();
+        await database.InitializeAsync();
+        var connectionString = new SqlConnectionStringBuilder(database.GetConnectionString()) { UserID = "does_not_exist", Password = UserAllDmlPassword, IntegratedSecurity = false }.ConnectionString;
+        var initializer = NewInitializer(new InitializeApplicationDatabaseOptions { Name = database.DatabaseName });
+
+        // act
+        var act = () => initializer.InitializeAsync(connectionString: connectionString, cancellationToken: TestContext.Current.CancellationToken);
+
+        // assert
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("Cannot connect to the database server*");
+    }
+
+    [Fact]
+    public async Task InitializeAsync_NotContainedAndRepeated_CreatesLoginWithDefaultDatabaseAndPermissions()
+    {
+        // arrange
+        await using var database = new EmptyDatabaseSqlServerBasedOnConfig(contained: false);
+        await database.InitializeAsync();
+        var userName = $"login_{Guid.NewGuid():N}"; // logins belong to the server, which is shared when it is local
+        var options = new InitializeApplicationDatabaseOptions
+        {
+            Contained = false,
+            Name = database.DatabaseName,
+            Roles = [new InitializeApplicationDatabaseRoleOptions { Name = "rl_select", Grants = [new InitializeApplicationDatabaseRoleGrantOptions { Schema = Schema, Permissions = ["SELECT"] }] }],
+            Schemas = [new InitializeApplicationDatabaseSchemaOptions { Name = Schema }],
+            Users = new InitializeApplicationDatabaseUsersOptions
+            {
+                { userName, new InitializeApplicationDatabaseUserOptions { Name = userName, LoginName = userName, Password = UserSelectOnlyPassword, Roles = ["rl_select"] } },
+            },
+        };
+        var initializer = NewInitializer(options);
+
+        try
+        {
+            // act
+            await initializer.InitializeAsync(connectionString: database.GetConnectionString(), cancellationToken: TestContext.Current.CancellationToken);
+            await initializer.InitializeAsync(connectionString: database.GetConnectionString(), cancellationToken: TestContext.Current.CancellationToken); // everything already exists
+
+            // assert
+            // no initial catalog: only a server login can connect this way (a contained database user can't) and it ends up in its default database
+            var builder = new SqlConnectionStringBuilder(database.GetConnectionString()) { UserID = userName, Password = UserSelectOnlyPassword, IntegratedSecurity = false, Pooling = false };
+            builder.Remove("Initial Catalog");
+            (await ExecuteScalar(builder.ConnectionString, "SELECT DB_NAME()")).Should().Be(database.DatabaseName);
+            (await ExecuteScalar(builder.ConnectionString, $"SELECT HAS_PERMS_BY_NAME('{Schema}', 'SCHEMA', 'SELECT')")).Should().Be(1);
+            (await ExecuteScalar(builder.ConnectionString, $"SELECT HAS_PERMS_BY_NAME('{Schema}', 'SCHEMA', 'INSERT')")).Should().Be(0);
+        }
+        finally
+        {
+            await ExecuteScalar(database.GetConnectionString(), $"IF SUSER_ID('{userName}') IS NOT NULL DROP LOGIN [{userName}]");
+        }
+    }
+
     private const string Schema = "app";
     private const string TableName = $"[{Schema}].[Test]";
     private const string UserAllDml = nameof(UserAllDml);
@@ -104,6 +180,18 @@ public class InitializationTests
         yield return new TestDatabaseUser { Name = UserInsertOnly, Password = UserInsertOnlyPassword, CanSelect = false, CanInsert = true, CanUpdate = false, CanDelete = false };
         yield return new TestDatabaseUser { Name = UserUpdateOnly, Password = UserUpdateOnlyPassword, CanSelect = false, CanInsert = false, CanUpdate = true, CanDelete = false };
         yield return new TestDatabaseUser { Name = UserDeleteOnly, Password = UserDeleteOnlyPassword, CanSelect = false, CanInsert = false, CanUpdate = false, CanDelete = true };
+    }
+
+    private static ApplicationDatabaseInitializer NewInitializer(InitializeApplicationDatabaseOptions options)
+        => new(new ConfigurationBuilder().Build(), Options.Create(options), NullLogger<ApplicationDatabaseInitializer>.Instance);
+
+    private static async Task<object?> ExecuteScalar(string connectionString, string commandText)
+    {
+        using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync();
+        using var command = connection.CreateCommand();
+        command.CommandText = commandText;
+        return await command.ExecuteScalarAsync();
     }
 
     private static async Task CreateTestTable(string connectionString)
