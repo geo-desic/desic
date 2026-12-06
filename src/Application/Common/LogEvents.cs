@@ -50,6 +50,23 @@ public static class LogEvents
     internal const int StartUserIdentities                 = StartProcesses + OffsetEntity;
     #endregion
 
+    #region Roles
+    internal const int StartRoles                          = StartUserIdentities + OffsetEntity;
+    public const int SeedRoles                             = StartRoles + OffsetSeed;
+    #endregion
+
+    #region RolePermissions
+    internal const int StartRolePermissions                = StartRoles + OffsetEntity;
+    #endregion
+
+    #region UserRoles
+    internal const int StartUserRoles                      = StartRolePermissions + OffsetEntity;
+    #endregion
+
+    #region UserPermissions
+    internal const int StartUserPermissions                = StartUserRoles + OffsetEntity;
+    #endregion
+
     #region Offsets
     internal const int OffsetNonEntities                   = 1000000;
     internal const int OffsetEntity                        = 1000;

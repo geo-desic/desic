@@ -9,6 +9,9 @@ namespace Desic.Infrastructure.Data.Configurations.Extensions;
 
 internal static class EntityTypeBuilderExtensions
 {
+    // for unique indexes that should ignore soft deleted rows (this syntax works for both sqlite and sql server)
+    internal const string NotDeletedIndexFilter = $"[{nameof(SoftDeletableEntity.DeletedOn)}] IS NULL";
+
     internal static int ConfigureBaseEntity<T>(this EntityTypeBuilder<T> builder) where T : BaseEntity
     {
         var columnOrder = -1;

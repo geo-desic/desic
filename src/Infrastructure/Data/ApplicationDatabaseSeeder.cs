@@ -7,6 +7,7 @@ using Desic.Domain.Processes;
 using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
+using Desic.Infrastructure.Data.Roles;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,7 @@ using Microsoft.Extensions.Options;
 namespace Desic.Infrastructure.Data;
 
 // seeds the application database (reference data and, if enabled, test data); run by EF Core seeding (see DbContextOptionsBuilderExtensions.UseApplicationDbContextSeeding)
-public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider, IApplicationDatabaseTestDataSeeder? testDataSeeder = null)
+public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, RolesSeeder rolesSeeder, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider, IApplicationDatabaseTestDataSeeder? testDataSeeder = null)
 {
     private readonly ApplicationDbContext _context = context;
     private readonly EntityTypesSeeder _entityTypesSeeder = entityTypesSeeder;
@@ -23,6 +24,7 @@ public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, Enti
     private readonly LabelsSeeder _labelsSeeder = labelsSeeder;
     private readonly ILogger<ApplicationDatabaseSeeder> _logger = logger;
     private readonly SeedApplicationDatabaseOptions _options = seedingOptions.Value;
+    private readonly RolesSeeder _rolesSeeder = rolesSeeder;
     private readonly IApplicationDatabaseTestDataSeeder? _testDataSeeder = testDataSeeder;
     private readonly TimeProvider _timeProvider = timeProvider;
 
@@ -51,6 +53,7 @@ public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, Enti
             await PersistProcess(process: process, cancellationToken: cancellationToken);
             processPersisted = true;
 
+            await _rolesSeeder.SeedAsync(by: process, cancellationToken: cancellationToken);
             await SeedIso3166Countries(options: options.Iso3166Countries, defaultMethod: defaultMethod, by: process, cancellationToken: cancellationToken);
 
             // test data

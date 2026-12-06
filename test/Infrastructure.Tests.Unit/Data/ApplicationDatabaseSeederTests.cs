@@ -2,11 +2,13 @@
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.EntityTypes;
 using Desic.Domain.Labels;
+using Desic.Domain.Roles;
 using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
+using Desic.Infrastructure.Data.Roles;
 using Desic.Infrastructure.Data.TestData;
 using Desic.Infrastructure.Data.TestData.Users;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +38,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         (await DbContext.EntityTypes.AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
         (await DbContext.Labels.IgnoreSoftDeleteFilter().AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
         (await DbContext.Iso3166Countries.IgnoreSoftDeleteFilter().AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
+        (await DbContext.Roles.AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
         (await DbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
     }
 
@@ -54,6 +57,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         (await DbContext.EntityTypes.CountAsync(TestContext.Current.CancellationToken)).Should().Be(SystemEntityTypes.AllAsEntities().Count());
         (await DbContext.Labels.IgnoreSoftDeleteFilter().CountAsync(TestContext.Current.CancellationToken)).Should().Be(SystemLabels.AllAsEntities().Count());
         (await DbContext.Iso3166Countries.CountAsync(TestContext.Current.CancellationToken)).Should().Be(Iso3166CountriesCsvRecordCount);
+        (await DbContext.Roles.CountAsync(TestContext.Current.CancellationToken)).Should().Be(SystemRoles.All().Count());
         (await DbContext.Users.IgnoreSoftDeleteFilter().CountAsync(TestContext.Current.CancellationToken)).Should().Be(TestUsersCount);
         var process = await DbContext.Processes.SingleAsync(TestContext.Current.CancellationToken);
         process.CompletedOn.Should().NotBeNull();
@@ -238,6 +242,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
             iso3166CountriesSeeder: new Iso3166CountriesSeeder(DbContext, new CsvResourceReader(NullLogger<CsvResourceReader>.Instance), NullLogger<Iso3166CountriesSeeder>.Instance, timeProvider),
             labelsSeeder: new LabelsSeeder(DbContext, NullLogger<LabelsSeeder>.Instance, timeProvider),
             logger: NullLogger<ApplicationDatabaseSeeder>.Instance,
+            rolesSeeder: new RolesSeeder(DbContext, NullLogger<RolesSeeder>.Instance, timeProvider),
             seedingOptions: options,
             timeProvider: timeProvider,
             testDataSeeder: registerTestDataSeeder ? new ApplicationDatabaseTestDataSeeder(NullLogger<ApplicationDatabaseTestDataSeeder>.Instance, new TestUsersSeeder(DbContext, NullLogger<TestUsersSeeder>.Instance)) : null);

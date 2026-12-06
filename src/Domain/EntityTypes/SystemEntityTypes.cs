@@ -25,6 +25,10 @@ public static class SystemEntityTypes
     public static readonly SystemEntityType Iso3166Country                = new(Id: new("00000006-0000-0000-0000-000000000000"), Key: "ctry", Name: nameof(Iso3166Country));
     public static readonly SystemEntityType Process                       = new(Id: new("00000007-0000-0000-0000-000000000000"), Key: "proc", Name: nameof(Process));
     public static readonly SystemEntityType UserIdentity                  = new(Id: new("00000008-0000-0000-0000-000000000000"), Key: "usid", Name: nameof(UserIdentity));
+    public static readonly SystemEntityType Role                          = new(Id: new("00000009-0000-0000-0000-000000000000"), Key: "role", Name: nameof(Role));
+    public static readonly SystemEntityType RolePermission                = new(Id: new("00000010-0000-0000-0000-000000000000"), Key: "rlpm", Name: nameof(RolePermission));
+    public static readonly SystemEntityType UserRole                      = new(Id: new("00000011-0000-0000-0000-000000000000"), Key: "usrl", Name: nameof(UserRole));
+    public static readonly SystemEntityType UserPermission                = new(Id: new("00000012-0000-0000-0000-000000000000"), Key: "uspm", Name: nameof(UserPermission));
 #pragma warning restore format
 
     // this should be ordered by Id (i.e. same order as list above)
@@ -38,6 +42,10 @@ public static class SystemEntityTypes
         yield return Iso3166Country;
         yield return Process;
         yield return UserIdentity;
+        yield return Role;
+        yield return RolePermission;
+        yield return UserRole;
+        yield return UserPermission;
     }
 
     private static readonly Dictionary<Guid, SystemEntityType> _dictionaryById = All().ToDictionary(x => x.Id);

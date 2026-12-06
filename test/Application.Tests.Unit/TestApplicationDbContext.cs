@@ -3,8 +3,12 @@ using Desic.Domain.EntityTypes;
 using Desic.Domain.Iso3166Countries;
 using Desic.Domain.Labels;
 using Desic.Domain.Processes;
+using Desic.Domain.RolePermissions;
+using Desic.Domain.Roles;
 using Desic.Domain.Tags;
 using Desic.Domain.UserIdentities;
+using Desic.Domain.UserPermissions;
+using Desic.Domain.UserRoles;
 using Desic.Domain.Users;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +31,11 @@ public class TestApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Iso3166Country> Iso3166Countries { get; set; }
     public DbSet<Label> Labels { get; set; }
     public DbSet<Process> Processes { get; set; }
+    public DbSet<RolePermission> RolePermissions { get; set; }
+    public DbSet<Role> Roles { get; set; }
     public DbSet<Tag> Tags { get; set; }
     public DbSet<UserIdentity> UserIdentities { get; set; }
+    public DbSet<UserPermission> UserPermissions { get; set; }
+    public DbSet<UserRole> UserRoles { get; set; }
     public DbSet<User> Users { get; set; }
 }

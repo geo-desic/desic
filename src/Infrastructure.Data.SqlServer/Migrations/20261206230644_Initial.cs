@@ -169,6 +169,49 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Roles",
+                schema: "app",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    ModifiedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    DeletedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Roles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Tags",
                 schema: "app",
                 columns: table => new
@@ -257,6 +300,56 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "RolePermissions",
+                schema: "app",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    ModifiedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    DeletedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Permission = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, collation: "Latin1_General_100_BIN2")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RolePermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_Roles_RoleId",
+                        column: x => x.RoleId,
+                        principalSchema: "app",
+                        principalTable: "Roles",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "UserIdentities",
                 schema: "app",
                 columns: table => new
@@ -281,6 +374,112 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_UserIdentities_Users_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "app",
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserPermissions",
+                schema: "app",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    ModifiedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    DeletedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Permission = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, collation: "Latin1_General_100_BIN2")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserPermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_Users_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "app",
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserRoles",
+                schema: "app",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    ModifiedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    DeletedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedByName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserRoles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalSchema: "ref",
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_Roles_RoleId",
+                        column: x => x.RoleId,
+                        principalSchema: "app",
+                        principalTable: "Roles",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_Users_UserId",
                         column: x => x.UserId,
                         principalSchema: "app",
                         principalTable: "Users",
@@ -525,6 +724,130 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                 column: "StartedOn");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedById",
+                schema: "app",
+                table: "RolePermissions",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedByTypeId",
+                schema: "app",
+                table: "RolePermissions",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedOn",
+                schema: "app",
+                table: "RolePermissions",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedById",
+                schema: "app",
+                table: "RolePermissions",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedByTypeId",
+                schema: "app",
+                table: "RolePermissions",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedOn",
+                schema: "app",
+                table: "RolePermissions",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedById",
+                schema: "app",
+                table: "RolePermissions",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedByTypeId",
+                schema: "app",
+                table: "RolePermissions",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedOn",
+                schema: "app",
+                table: "RolePermissions",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_RoleId_Permission",
+                schema: "app",
+                table: "RolePermissions",
+                columns: new[] { "RoleId", "Permission" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedById",
+                schema: "app",
+                table: "Roles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedByTypeId",
+                schema: "app",
+                table: "Roles",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedOn",
+                schema: "app",
+                table: "Roles",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedById",
+                schema: "app",
+                table: "Roles",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedByTypeId",
+                schema: "app",
+                table: "Roles",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedOn",
+                schema: "app",
+                table: "Roles",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedById",
+                schema: "app",
+                table: "Roles",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedByTypeId",
+                schema: "app",
+                table: "Roles",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedOn",
+                schema: "app",
+                table: "Roles",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_Name",
+                schema: "app",
+                table: "Roles",
+                column: "Name",
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Tags_CreatedById",
                 schema: "app",
                 table: "Tags",
@@ -622,6 +945,136 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedById",
+                schema: "app",
+                table: "UserPermissions",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedByTypeId",
+                schema: "app",
+                table: "UserPermissions",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedOn",
+                schema: "app",
+                table: "UserPermissions",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedById",
+                schema: "app",
+                table: "UserPermissions",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedByTypeId",
+                schema: "app",
+                table: "UserPermissions",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedOn",
+                schema: "app",
+                table: "UserPermissions",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedById",
+                schema: "app",
+                table: "UserPermissions",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedByTypeId",
+                schema: "app",
+                table: "UserPermissions",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedOn",
+                schema: "app",
+                table: "UserPermissions",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_UserId_Permission",
+                schema: "app",
+                table: "UserPermissions",
+                columns: new[] { "UserId", "Permission" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedById",
+                schema: "app",
+                table: "UserRoles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedByTypeId",
+                schema: "app",
+                table: "UserRoles",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedOn",
+                schema: "app",
+                table: "UserRoles",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedById",
+                schema: "app",
+                table: "UserRoles",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedByTypeId",
+                schema: "app",
+                table: "UserRoles",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedOn",
+                schema: "app",
+                table: "UserRoles",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedById",
+                schema: "app",
+                table: "UserRoles",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedByTypeId",
+                schema: "app",
+                table: "UserRoles",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedOn",
+                schema: "app",
+                table: "UserRoles",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_RoleId",
+                schema: "app",
+                table: "UserRoles",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_UserId_RoleId",
+                schema: "app",
+                table: "UserRoles",
+                columns: new[] { "UserId", "RoleId" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_CreatedById",
                 schema: "app",
                 table: "Users",
@@ -699,11 +1152,27 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                 schema: "app");
 
             migrationBuilder.DropTable(
+                name: "RolePermissions",
+                schema: "app");
+
+            migrationBuilder.DropTable(
                 name: "Tags",
                 schema: "app");
 
             migrationBuilder.DropTable(
                 name: "UserIdentities",
+                schema: "app");
+
+            migrationBuilder.DropTable(
+                name: "UserPermissions",
+                schema: "app");
+
+            migrationBuilder.DropTable(
+                name: "UserRoles",
+                schema: "app");
+
+            migrationBuilder.DropTable(
+                name: "Roles",
                 schema: "app");
 
             migrationBuilder.DropTable(

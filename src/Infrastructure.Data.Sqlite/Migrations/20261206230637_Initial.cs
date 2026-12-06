@@ -150,6 +150,45 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Roles",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    ModifiedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    DeletedById = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Roles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Roles_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Tags",
                 columns: table => new
                 {
@@ -230,6 +269,51 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "RolePermissions",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    ModifiedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    DeletedById = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    RoleId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Permission = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RolePermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_Roles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "Roles",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "UserIdentities",
                 columns: table => new
                 {
@@ -252,6 +336,101 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_UserIdentities_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserPermissions",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    ModifiedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    DeletedById = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    UserId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Permission = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserPermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserPermissions_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserRoles",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    CreatedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    ModifiedById = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    ModifiedByTypeId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ModifiedOn = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "DATETIME('now')"),
+                    DeletedById = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedByName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    DeletedByTypeId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    UserId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    RoleId = table.Column<Guid>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserRoles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_CreatedByTypeId",
+                        column: x => x.CreatedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_DeletedByTypeId",
+                        column: x => x.DeletedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_EntityTypes_ModifiedByTypeId",
+                        column: x => x.ModifiedByTypeId,
+                        principalTable: "EntityTypes",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_Roles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "Roles",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_UserRoles_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id");
@@ -456,6 +635,110 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                 column: "StartedOn");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedById",
+                table: "RolePermissions",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedByTypeId",
+                table: "RolePermissions",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_CreatedOn",
+                table: "RolePermissions",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedById",
+                table: "RolePermissions",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedByTypeId",
+                table: "RolePermissions",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_DeletedOn",
+                table: "RolePermissions",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedById",
+                table: "RolePermissions",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedByTypeId",
+                table: "RolePermissions",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_ModifiedOn",
+                table: "RolePermissions",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_RoleId_Permission",
+                table: "RolePermissions",
+                columns: new[] { "RoleId", "Permission" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedById",
+                table: "Roles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedByTypeId",
+                table: "Roles",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedOn",
+                table: "Roles",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedById",
+                table: "Roles",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedByTypeId",
+                table: "Roles",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_DeletedOn",
+                table: "Roles",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedById",
+                table: "Roles",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedByTypeId",
+                table: "Roles",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedOn",
+                table: "Roles",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_Name",
+                table: "Roles",
+                column: "Name",
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Tags_CreatedById",
                 table: "Tags",
                 column: "CreatedById");
@@ -537,6 +820,115 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedById",
+                table: "UserPermissions",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedByTypeId",
+                table: "UserPermissions",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_CreatedOn",
+                table: "UserPermissions",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedById",
+                table: "UserPermissions",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedByTypeId",
+                table: "UserPermissions",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_DeletedOn",
+                table: "UserPermissions",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedById",
+                table: "UserPermissions",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedByTypeId",
+                table: "UserPermissions",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_ModifiedOn",
+                table: "UserPermissions",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserPermissions_UserId_Permission",
+                table: "UserPermissions",
+                columns: new[] { "UserId", "Permission" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedById",
+                table: "UserRoles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedByTypeId",
+                table: "UserRoles",
+                column: "CreatedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_CreatedOn",
+                table: "UserRoles",
+                column: "CreatedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedById",
+                table: "UserRoles",
+                column: "DeletedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedByTypeId",
+                table: "UserRoles",
+                column: "DeletedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_DeletedOn",
+                table: "UserRoles",
+                column: "DeletedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedById",
+                table: "UserRoles",
+                column: "ModifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedByTypeId",
+                table: "UserRoles",
+                column: "ModifiedByTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_ModifiedOn",
+                table: "UserRoles",
+                column: "ModifiedOn");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_RoleId",
+                table: "UserRoles",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRoles_UserId_RoleId",
+                table: "UserRoles",
+                columns: new[] { "UserId", "RoleId" },
+                unique: true,
+                filter: "[DeletedOn] IS NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_CreatedById",
                 table: "Users",
                 column: "CreatedById");
@@ -601,10 +993,22 @@ namespace Desic.Infrastructure.Data.Sqlite.Migrations
                 name: "Processes");
 
             migrationBuilder.DropTable(
+                name: "RolePermissions");
+
+            migrationBuilder.DropTable(
                 name: "Tags");
 
             migrationBuilder.DropTable(
                 name: "UserIdentities");
+
+            migrationBuilder.DropTable(
+                name: "UserPermissions");
+
+            migrationBuilder.DropTable(
+                name: "UserRoles");
+
+            migrationBuilder.DropTable(
+                name: "Roles");
 
             migrationBuilder.DropTable(
                 name: "Users");

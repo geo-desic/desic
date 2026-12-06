@@ -6,6 +6,7 @@ using Desic.Infrastructure.Data.Interceptors;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
+using Desic.Infrastructure.Data.Roles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -30,7 +31,8 @@ public static class DependencyInjection
             .AddScoped<ApplicationDatabaseSeeder>()
             .AddScoped<EntityTypesSeeder>()
             .AddScoped<Iso3166CountriesSeeder>()
-            .AddScoped<LabelsSeeder>();
+            .AddScoped<LabelsSeeder>()
+            .AddScoped<RolesSeeder>();
 
     // the services the ApplicationDbContext interceptors depend on (see DbContextOptionsBuilderExtensions.UseApplicationDbContextInterceptors);
     // TryAdd so hosts can register their own implementations (e.g. an authenticated-user aware ICurrentActor, or a fake TimeProvider) beforehand
