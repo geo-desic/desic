@@ -1,0 +1,118 @@
+using AwesomeAssertions;
+using Desic.Infrastructure.Data;
+using Desic.Testing.Integration.Db;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+namespace Desic.Infrastructure.Tools.DbUpdater.Tests.Integration;
+
+public class DbUpdaterTests
+{
+    private const string MigrationsEnabledKey = "--Databases:Application:Migrations:Enabled";
+
+    [Fact]
+    public async Task Run_SqliteAndRepeated_MigratesAndSeedsDatabase()
+    {
+        // arrange
+        await using var database = new EmptyDatabaseSqlite();
+        await database.InitializeAsync();
+        string[] args = ["-p", "Sqlite", "-c", database.GetConnectionString()];
+
+        // act
+        var first = await DbUpdaterProcess.Run(args);
+        var second = await DbUpdaterProcess.Run(args); // already up to date
+
+        // assert
+        first.ExitCode.Should().Be(0, because: first.Output);
+        second.ExitCode.Should().Be(0, because: second.Output);
+        using var factory = new Data.Sqlite.ApplicationDbContextFactory();
+        await AssertMigratedAndSeeded(factory.CreateDbContext(["--connection", database.GetConnectionString()]));
+    }
+
+    [Fact]
+    public async Task Run_SqlServerAndRepeated_InitializesMigratesAndSeedsDatabase()
+    {
+        // arrange
+        const string apiPassword = "IntegrationTesting!1";
+        await using var database = new EmptyDatabaseSqlServerBasedOnConfig();
+        await database.InitializeAsync();
+        var connectionStringMaster = new SqlConnectionStringBuilder(database.GetConnectionString()) { InitialCatalog = "master" }.ConnectionString;
+        await DropDatabase(connectionStringMaster, database.DatabaseName); // the tool should create it
+        // the migrations and api users are created by the tool and then used to connect
+        var connectionString = new SqlConnectionStringBuilder(database.GetConnectionString()) { IntegratedSecurity = false, UserID = string.Empty, Password = string.Empty }.ConnectionString;
+        string[] args =
+        [
+            "-p", "SqlServer",
+            "-ci", connectionStringMaster,
+            "--ConnectionStrings:SqlServer", connectionString,
+            "--Databases:Application:SqlServer:Initialization:Name", database.DatabaseName,
+            "--Databases:Application:SqlServer:Api:ConnectionBehavior:Password", apiPassword,
+            "--Databases:Application:SqlServer:Migrations:ConnectionBehavior:Password", "IntegrationTesting!2",
+        ];
+
+        // act
+        var first = await DbUpdaterProcess.Run(args);
+        var second = await DbUpdaterProcess.Run(args); // already up to date
+
+        // assert
+        first.ExitCode.Should().Be(0, because: first.Output);
+        second.ExitCode.Should().Be(0, because: second.Output);
+        var connectionStringApi = new SqlConnectionStringBuilder(connectionString) { UserID = "api", Password = apiPassword }.ConnectionString;
+        using var factory = new Data.SqlServer.ApplicationDbContextFactory();
+        await AssertMigratedAndSeeded(factory.CreateDbContext(["--connection", connectionStringApi]));
+    }
+
+    [Fact]
+    public async Task Run_UnsupportedProvider_Fails()
+    {
+        // act
+        var (exitCode, output) = await DbUpdaterProcess.Run("-p", "Unsupported", "-c", "unused");
+
+        // assert
+        exitCode.Should().NotBe(0);
+        output.Should().Contain("Unsupported database provider: Unsupported");
+    }
+
+    [Fact]
+    public async Task Run_NothingEnabled_Fails()
+    {
+        // act
+        var (exitCode, output) = await DbUpdaterProcess.Run("-p", "Sqlite", "-c", "Data Source=:memory:", MigrationsEnabledKey, "false");
+
+        // assert
+        exitCode.Should().Be(1);
+        output.Should().Contain("No initialization or migrations occurred because they are not enabled");
+    }
+
+    [Fact]
+    public async Task Run_MigrationFails_Fails()
+    {
+        // arrange
+        var databaseFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}", "desic.db"); // the directory does not exist
+
+        // act
+        var (exitCode, output) = await DbUpdaterProcess.Run("-p", "Sqlite", "-c", $"Data Source={databaseFilePath}");
+
+        // assert
+        exitCode.Should().NotBe(0);
+        output.Should().Contain("unable to open database file");
+    }
+
+    private static async Task AssertMigratedAndSeeded(ApplicationDbContext context)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        (await context.EntityTypes.AnyAsync(cancellationToken)).Should().BeTrue();
+        (await context.Iso3166Countries.AnyAsync(cancellationToken)).Should().BeTrue();
+        (await context.Labels.AnyAsync(cancellationToken)).Should().BeTrue();
+        (await context.Users.IgnoreQueryFilters().AnyAsync(cancellationToken)).Should().BeFalse(because: "test data should not be seeded by default");
+    }
+
+    private static async Task DropDatabase(string connectionStringMaster, string databaseName)
+    {
+        using var connection = new SqlConnection(connectionStringMaster);
+        await connection.OpenAsync();
+        using var command = connection.CreateCommand();
+        command.CommandText = $"ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{databaseName}];";
+        await command.ExecuteNonQueryAsync();
+    }
+}

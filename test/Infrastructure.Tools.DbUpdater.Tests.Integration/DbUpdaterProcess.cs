@@ -1,0 +1,39 @@
+using System.Diagnostics;
+using System.Reflection;
+
+namespace Desic.Infrastructure.Tools.DbUpdater.Tests.Integration;
+
+// runs the tool the way it is deployed: as a separate process, so its real configuration, startup and exit code are tested
+internal static class DbUpdaterProcess
+{
+    private static readonly string _path = Path.GetFullPath(typeof(DbUpdaterProcess).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(x => x.Key == "DbUpdaterPath").Value!);
+    private static readonly TimeSpan _timeout = TimeSpan.FromMinutes(2);
+
+    public static async Task<(int ExitCode, string Output)> Run(params string[] args)
+    {
+        var startInfo = new ProcessStartInfo("dotnet", [_path, .. args])
+        {
+            RedirectStandardError = true,
+            RedirectStandardOutput = true,
+            WorkingDirectory = Path.GetDirectoryName(_path), // appsettings.json is read from the current directory
+        };
+        startInfo.Environment["DOTNET_ENVIRONMENT"] = "Production"; // no development settings or user secrets
+
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cancellation.CancelAfter(_timeout);
+        using var process = Process.Start(startInfo)!;
+        try
+        {
+            var output = process.StandardOutput.ReadToEndAsync(cancellation.Token);
+            var error = process.StandardError.ReadToEndAsync(cancellation.Token);
+            await process.WaitForExitAsync(cancellation.Token);
+            var result = $"{await output}{await error}";
+            TestContext.Current.TestOutputHelper?.WriteLine(result);
+            return (process.ExitCode, result);
+        }
+        finally
+        {
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+        }
+    }
+}

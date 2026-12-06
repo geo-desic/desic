@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Desic.Infrastructure.Tools.DbUpdater.Tests.Integration</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Desic.Infrastructure.Tools.DbUpdater.Tests.Integration</RootNamespace>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UserSecretsId>c121f405-33f5-48cb-b6f5-f4287fc75de8</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- only built, not referenced: the tests run it as a separate process from its own output directory (its appsettings.json would otherwise clash with the Api's) -->
+    <ProjectReference Include="..\..\src\Infrastructure.Tools.DbUpdater\Infrastructure.Tools.DbUpdater.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\Testing.Integration\Testing.Integration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="DbUpdaterPath" Value="$(MSBuildThisFileDirectory)../../src/Infrastructure.Tools.DbUpdater/bin/$(Configuration)/$(TargetFramework)/Desic.Infrastructure.Tools.DbUpdater.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.Test.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

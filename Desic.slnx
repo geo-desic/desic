@@ -40,6 +40,7 @@
     <Project Path="test/Infrastructure.Data.SqlServer.Tests.Integration/Infrastructure.Data.SqlServer.Tests.Integration.csproj" />
     <Project Path="test/Infrastructure.Data.SqlServer.Tests.Unit/Infrastructure.Data.SqlServer.Tests.Unit.csproj" />
     <Project Path="test/Infrastructure.Tests.Unit/Infrastructure.Tests.Unit.csproj" />
+    <Project Path="test/Infrastructure.Tools.DbUpdater.Tests.Integration/Infrastructure.Tools.DbUpdater.Tests.Integration.csproj" />
     <Project Path="test/Shared.Tests.Unit/Shared.Tests.Unit.csproj" />
     <Project Path="test/Testing.Integration/Testing.Integration.csproj" Id="defdd080-770f-45a6-b39b-fc2a941b1710" />
   </Folder>

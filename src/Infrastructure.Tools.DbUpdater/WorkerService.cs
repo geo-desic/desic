@@ -84,12 +84,6 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
             if (connectionString == MigrationsConnectionStringSentinel)
             {
                 connectionString = _config.GetConnectionStringMigrations();
-                if (connectionString == null)
-                {
-                    _logger.LogError("Connection string for initialization is '{MigrationsConnectionStringSentinel}' but no connection string for migrations could be determined", MigrationsConnectionStringSentinel);
-                    StopApplication(exitCode: 1);
-                    return false;
-                }
                 _logger.LogDebug("Using migrations connection string for initialization");
             }
 
