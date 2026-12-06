@@ -1,8 +1,8 @@
 # To Do List
 
 - [ ] Add some entity types requiring joins / navigation properties to determine if there are any significant gaps with the existing infrastructure
-- [ ] Authentication design
-  - [ ] Authentication implementation
+- [x] Authentication design
+  - [x] Authentication implementation
 - [ ] Authorization design
   - [ ] Authorization implementation
 - [ ] Decide if validation behavior should be added

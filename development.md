@@ -49,10 +49,15 @@ The following is an example (not to be used as is) of what your `secrets.json` f
 All endpoints except the health checks (and the OpenAPI document and Swagger UI, which only exist in development) require an access token. No identity provider is needed locally, the .NET SDK can create tokens that only your machine accepts:
 
 ```powershell
-dotnet user-jwts create --project src/Api --name dev --audience desic-api --output token
+./tools/create-dev-token.ps1
 ```
 
-Send it in the `Authorization` request header as `Bearer <token>`. Register once per database before using the other endpoints: `POST /v1/me` with the body `{ "username": "developer" }`. The signing key is stored in your user secrets, so restart the api after creating the first token. The `--audience` option is required because it has to match [appsettings.Development.json](src/Api/appsettings.Development.json). See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
+1. Run the script above. It outputs a token (valid for 3 months) and stores it in your user secrets. Restart the api after creating the first token, since the signing key is stored there as well.
+2. Register once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI.
+
+[Api.http](src/Api/Api.http) reads the token from your user secrets (Visual Studio). In Swagger UI click `Authorize` and paste it. Other clients send it in the `Authorization` request header as `Bearer <token>`. To test with another user, create a token with a different name (e.g. `-Name dev2`) and register it with a different username.
+
+See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
 
 ## Adding A New Entity
 See the dedicated guide [here](new-entity.md).

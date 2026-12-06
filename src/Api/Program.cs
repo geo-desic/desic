@@ -69,6 +69,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddOpenApi(options =>
 {
     options.CreateSchemaReferenceId = OpenApiSchemaReferenceIds.Create;
+    options.AddDocumentTransformer<OpenApiBearerSecurity>();
     options.AddOperationTransformer<OpenApiResponseOrdering>();
 });
 
@@ -100,7 +101,11 @@ if (httpLoggingEnabled)
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "v1");
+        options.EnablePersistAuthorization(); // keep the access token when the page is reloaded
+    });
 }
 
 if (httpsRedirectionEnabled) // disable when tls is terminated before the app (e.g. reverse proxy / ingress), see the Dockerfile

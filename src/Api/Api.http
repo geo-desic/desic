@@ -1,4 +1,5 @@
 // use top right drop down to set desired environment
+// run tools/create-dev-token.ps1 once to create the access token, and Register below once per database
 
 GET {{HostAddressApi}}/v1/healthz/live
 Accept: text/plain
@@ -13,54 +14,82 @@ Accept: text/plain
 GET {{HostAddressApi}}/v1/healthz/report
 Accept: application/json
 
+### Me
+
+// Register
+POST {{HostAddressApi}}/v1/me
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "developer"
+}
+
+###
+
+GET {{HostAddressApi}}/v1/me
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
 ### Entity Types
 
 GET {{HostAddressApi}}/v1/entitytypes
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/entitytypes?orderBy=Name&asc=false&orderBy=Key&asc=false
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/entitytypes?includeTotalCount=true&startIndex=1&count=2&orderBy=Key&asc=false
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/entitytypes?name=Label
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ### Iso 3166 Countries
 
 GET {{HostAddressApi}}/v1/iso3166countries
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/iso3166countries?orderBy=Alpha3&asc=true&orderBy=IsoId&asc=true
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/iso3166countries?includeTotalCount=true&startIndex=1&count=2&orderBy=Alpha2&asc=false
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 GET {{HostAddressApi}}/v1/iso3166countries?namecontains=states
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ### Users
 
 GET {{HostAddressApi}}/v1/users/00000005-000F-0000-0000-000000000001
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
 POST {{HostAddressApi}}/v1/users/
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 Content-Type: application/json
 Prefer: return=representation
@@ -72,6 +101,7 @@ Prefer: return=representation
 ###
 
 POST {{HostAddressApi}}/v1/users/
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 Content-Type: application/json
 
@@ -82,6 +112,7 @@ Content-Type: application/json
 ###
 
 POST {{HostAddressApi}}/v1/users/
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 Content-Type: application/json
 
