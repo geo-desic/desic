@@ -8,7 +8,7 @@ Desic is a .NET solution **template** — a reference starting point for new API
 
 ## Common commands
 
-All commands run from the top-level solution directory (PowerShell), except where a script is marked to run from `tools/` (it uses relative paths).
+All commands run from the top-level solution directory (PowerShell); the `tools/*.ps1` scripts work from any directory.
 
 ```powershell
 # Build
@@ -21,11 +21,11 @@ dotnet test --ignore-exit-code 8 -- --filter-trait "Type=Integration"    # Integ
 dotnet test --ignore-exit-code 8 -- --filter-trait "Type=Functional"     # Functional only
 # --ignore-exit-code 8 prevents failures when a project has 0 matching tests for the filter
 
-# Tests with coverage report (writes coverage-report/index.html); run from tools/
-./dotnet-test-with-coverage-report.ps1
+# Tests with coverage report (writes coverage-report/index.html)
+./tools/dotnet-test-with-coverage-report.ps1
 
 # Code format verification (CI runs this; it fails the build on non-compliant code)
-dotnet format Desic.slnx --verify-no-changes   # same as dotnet-format-verification.ps1 (run from tools/)
+./tools/dotnet-format-verification.ps1   # = dotnet format Desic.slnx --verify-no-changes
 
 # Frontend (src/web)
 npm run dev      # vite dev server
@@ -118,7 +118,7 @@ dotnet ef migrations add <Name> --no-build --context ApplicationDbContext --proj
 dotnet ef migrations has-pending-model-changes --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.Sqlite
 ```
 
-Before migrations are in real use, `migrations-squash-all.ps1` (run from `tools/`) deletes and recreates the `Initial` migration; existing local databases must then be deleted. See `migrations.md` for script/apply/revert commands.
+Before migrations are in real use, `./tools/migrations-squash-all.ps1` deletes and recreates the `Initial` migration; existing local databases must then be deleted. See `migrations.md` for script/apply/revert commands.
 
 ## Adding a new entity
 

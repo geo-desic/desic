@@ -22,7 +22,7 @@ This is a template for a new .net api following recommended/best practices. The 
   - currently implemented by the functional testing framework so any potential issues with new code should be identified quickly
   - note that this is not supported by the Sqlite infrastructure as it does not support database users, schemas, etc.
 - Solution-wide [.editorconfig](.editorconfig) nearly identical to [Microsoft's example](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options#example-editorconfig-file) to assist with coding consistency
-  - [dotnet-format-verification.ps1](tools/dotnet-format-verification.ps1) can be manually executed (from the `tools` directory) to quickly identify non-compliant code
+  - [dotnet-format-verification.ps1](tools/dotnet-format-verification.ps1) can be manually executed to quickly identify non-compliant code
   - dotnet format verification is automatically executed as part of the CI process and will fail if any non-compliant code is identified
 - Includes github workflow [build-test-publish.yml](./.github/workflows/build-test-publish.yml) which runs on pull requests to main (and can be run manually)
   - build with release configuration
