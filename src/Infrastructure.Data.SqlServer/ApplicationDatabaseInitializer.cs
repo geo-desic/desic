@@ -262,9 +262,10 @@ public sealed class ApplicationDatabaseInitializer(IConfiguration config, IOptio
             throw new InvalidOperationException($"Neither {nameof(userOptions.Password)} nor {nameof(userOptions.PasswordConfigKey)} is specified");
         }
 
+        var loginName = userOptions.LoginName ?? userOptions.Name; // only used when not contained
         if (!_contained)
         {
-            CreateLogin(server: server, name: userOptions.Name, password: password, defaultDatabase: _databaseName);
+            CreateLogin(server: server, name: loginName, password: password, defaultDatabase: _databaseName);
         }
         var user = database.Users[userOptions.Name];
         if (user != null)
@@ -281,7 +282,7 @@ public sealed class ApplicationDatabaseInitializer(IConfiguration config, IOptio
         }
         else
         {
-            user.Login = user.Name;
+            user.Login = loginName;
             user.Create();
         }
         _logger.LogInformation("User created: '{UserName}'", userOptions.Name);

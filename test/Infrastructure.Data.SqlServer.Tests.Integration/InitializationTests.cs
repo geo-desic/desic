@@ -116,7 +116,8 @@ public class InitializationTests
         // arrange
         await using var database = new EmptyDatabaseSqlServerBasedOnConfig(contained: false);
         await database.InitializeAsync();
-        var userName = $"login_{Guid.NewGuid():N}"; // logins belong to the server, which is shared when it is local
+        const string userName = "user_select";
+        var loginName = $"login_{Guid.NewGuid():N}"; // logins belong to the server, which is shared when it is local
         var options = new InitializeApplicationDatabaseOptions
         {
             Contained = false,
@@ -125,7 +126,7 @@ public class InitializationTests
             Schemas = [new InitializeApplicationDatabaseSchemaOptions { Name = Schema }],
             Users = new InitializeApplicationDatabaseUsersOptions
             {
-                { userName, new InitializeApplicationDatabaseUserOptions { Name = userName, LoginName = userName, Password = UserSelectOnlyPassword, Roles = ["rl_select"] } },
+                { userName, new InitializeApplicationDatabaseUserOptions { Name = userName, LoginName = loginName, Password = UserSelectOnlyPassword, Roles = ["rl_select"] } },
             },
         };
         var initializer = NewInitializer(options);
@@ -138,15 +139,16 @@ public class InitializationTests
 
             // assert
             // no initial catalog: only a server login can connect this way (a contained database user can't) and it ends up in its default database
-            var builder = new SqlConnectionStringBuilder(database.GetConnectionString()) { UserID = userName, Password = UserSelectOnlyPassword, IntegratedSecurity = false, Pooling = false };
+            var builder = new SqlConnectionStringBuilder(database.GetConnectionString()) { UserID = loginName, Password = UserSelectOnlyPassword, IntegratedSecurity = false, Pooling = false };
             builder.Remove("Initial Catalog");
             (await ExecuteScalar(builder.ConnectionString, "SELECT DB_NAME()")).Should().Be(database.DatabaseName);
+            (await ExecuteScalar(builder.ConnectionString, "SELECT USER_NAME()")).Should().Be(userName);
             (await ExecuteScalar(builder.ConnectionString, $"SELECT HAS_PERMS_BY_NAME('{Schema}', 'SCHEMA', 'SELECT')")).Should().Be(1);
             (await ExecuteScalar(builder.ConnectionString, $"SELECT HAS_PERMS_BY_NAME('{Schema}', 'SCHEMA', 'INSERT')")).Should().Be(0);
         }
         finally
         {
-            await ExecuteScalar(database.GetConnectionString(), $"IF SUSER_ID('{userName}') IS NOT NULL DROP LOGIN [{userName}]");
+            await ExecuteScalar(database.GetConnectionString(), $"IF SUSER_ID('{loginName}') IS NOT NULL DROP LOGIN [{loginName}]");
         }
     }
 

@@ -49,7 +49,7 @@
           "SkipIfDbExists": true,
           "Users": {
             // for security reasons the Password element should be specified using other configuration providers (command line, environment variables, user secrets, etc.)
-            // LoginName is ignored when Contained is true
+            // LoginName is ignored when Contained is true (otherwise it defaults to Name)
             "Api": {
               "DefaultSchema": "app",
               "LoginName": "api",
