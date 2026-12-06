@@ -36,19 +36,4 @@ internal static class DatabaseFacadeExtensions
     internal static bool IsSqlServer(this DatabaseFacade source) => source.ProviderName == ProviderNames.SqlServer;
 
     internal static bool SupportsSchemas(this DatabaseFacade source) => !source.IsSqlite();
-
-    internal static string ToDelimitedIdentifier(this DatabaseFacade source, string identifier)
-    {
-        return source.ProviderName switch
-        {
-            ProviderNames.Cosmos => $"[{identifier}]",
-            ProviderNames.MySql => $"`{identifier}`",
-            ProviderNames.MySqlPomelo => $"`{identifier}`",
-            ProviderNames.Oracle => $"\"{identifier}\"",
-            ProviderNames.PostgreSQL => $"\"{identifier}\"",
-            ProviderNames.Sqlite => $"\"{identifier}\"",
-            ProviderNames.SqlServer => $"[{identifier}]",
-            _ => $"[{identifier}]",
-        };
-    }
 }
