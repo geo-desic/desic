@@ -10,6 +10,25 @@ This is the process of applying changes to an existing database. Migrations are 
 ## Seeding
 This is the process of inserting/updating/deleting specific data in the database that likely needs to be present for the application to function correctly (or in some cases facilitate testing).
 
+### First administrator
+Permissions are given by administrators, so the first one has to come from configuration: the issuer and subject of their login (as in its access token), and a username.
+
+```json
+"Databases": {
+  "Application": {
+    "Seeding": {
+      "Administrator": {
+        "Issuer": "https://login.example.com/",
+        "Subject": "the-login's-subject",
+        "Username": "first-admin"
+      }
+    }
+  }
+}
+```
+
+This is only applied while there is no administrator who can sign in, so it never restores one that was removed on purpose, but can be used to recover if all of them are lost. If the login is already registered, its user becomes the administrator and keeps its username. The update fails if the login belongs to a disabled or deleted user, or if the username belongs to a user with a different login. The subject is the value of the claim the api reads (`Authentication:SubjectClaimType`, e.g. `oid` for Entra).
+
 ## Command line arguments
 | Option | Short | Description |
 | ------ | ----- | ----------- |

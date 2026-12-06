@@ -11,6 +11,7 @@ using Desic.Infrastructure.Data.Resources;
 using Desic.Infrastructure.Data.Roles;
 using Desic.Infrastructure.Data.TestData;
 using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Infrastructure.Data.UserRoles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -237,6 +238,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
     {
         var timeProvider = TimeProvider.System;
         return new ApplicationDatabaseSeeder(
+            administratorSeeder: new AdministratorSeeder(DbContext, NullLogger<AdministratorSeeder>.Instance, timeProvider),
             context: DbContext,
             entityTypesSeeder: new EntityTypesSeeder(DbContext, NullLogger<EntityTypesSeeder>.Instance),
             iso3166CountriesSeeder: new Iso3166CountriesSeeder(DbContext, new CsvResourceReader(NullLogger<CsvResourceReader>.Instance), NullLogger<Iso3166CountriesSeeder>.Instance, timeProvider),

@@ -8,6 +8,7 @@ using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
 using Desic.Infrastructure.Data.Roles;
 using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Infrastructure.Data.UserRoles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -33,7 +34,7 @@ public class DependencyInjectionTests
         serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(TimeProvider)).Should().NotBeNull();
         // the seeders run by EF Core seeding
         serviceCollection.Should().Contain(d => d.ServiceType == typeof(CsvResourceReader) && d.Lifetime == ServiceLifetime.Singleton);
-        foreach (var type in new[] { typeof(ApplicationDatabaseSeeder), typeof(EntityTypesSeeder), typeof(Iso3166CountriesSeeder), typeof(LabelsSeeder), typeof(RolesSeeder) })
+        foreach (var type in new[] { typeof(AdministratorSeeder), typeof(ApplicationDatabaseSeeder), typeof(EntityTypesSeeder), typeof(Iso3166CountriesSeeder), typeof(LabelsSeeder), typeof(RolesSeeder) })
         {
             serviceCollection.Should().ContainSingle(d => d.ServiceType == type).Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
         }

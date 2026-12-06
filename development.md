@@ -53,9 +53,9 @@ All endpoints except the health checks (and the OpenAPI document and Swagger UI,
 ```
 
 1. Run the script above. It outputs a token (valid for 3 months) and stores it in your user secrets. Restart the api after creating the first token, since the signing key is stored there as well.
-2. Register once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI. When using Aspire with `SqlServer` the database is recreated every time the AppHost starts, so this is needed each time.
+2. That's all for the default name (`dev`): in development the DbUpdater registers it as an administrator with the username `developer` (see its [readme](src/Infrastructure.Tools.DbUpdater/README.md#first-administrator)).
 
-[Api.http](src/Api/Api.http) reads the token from your user secrets (Visual Studio). In Swagger UI click `Authorize` and paste it. Other clients send it in the `Authorization` request header as `Bearer <token>`. To test with another user, create a token with a different name (e.g. `-Name dev2`) and register it with a different username.
+[Api.http](src/Api/Api.http) reads the token from your user secrets (Visual Studio). In Swagger UI click `Authorize` and paste it. Other clients send it in the `Authorization` request header as `Bearer <token>`. To test with another user, create a token with a different name (e.g. `-Name dev2`) and register it once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI. When using Aspire with `SqlServer` the database is recreated every time the AppHost starts, so this is needed each time.
 
 See the [Api readme](src/Api/README.md#authentication) to use an actual identity provider.
 

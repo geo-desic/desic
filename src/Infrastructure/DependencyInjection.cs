@@ -7,6 +7,7 @@ using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Resources;
 using Desic.Infrastructure.Data.Roles;
+using Desic.Infrastructure.Data.UserRoles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -28,6 +29,7 @@ public static class DependencyInjection
     private static IServiceCollection AddApplicationDatabaseSeeding(this IServiceCollection services)
         => services
             .AddSingleton<CsvResourceReader>()
+            .AddScoped<AdministratorSeeder>()
             .AddScoped<ApplicationDatabaseSeeder>()
             .AddScoped<EntityTypesSeeder>()
             .AddScoped<Iso3166CountriesSeeder>()

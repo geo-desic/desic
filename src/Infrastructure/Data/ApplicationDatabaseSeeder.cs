@@ -8,6 +8,7 @@ using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Iso3166Countries;
 using Desic.Infrastructure.Data.Labels;
 using Desic.Infrastructure.Data.Roles;
+using Desic.Infrastructure.Data.UserRoles;
 using Desic.Shared.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -16,8 +17,9 @@ using Microsoft.Extensions.Options;
 namespace Desic.Infrastructure.Data;
 
 // seeds the application database (reference data and, if enabled, test data); run by EF Core seeding (see DbContextOptionsBuilderExtensions.UseApplicationDbContextSeeding)
-public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, RolesSeeder rolesSeeder, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider, IApplicationDatabaseTestDataSeeder? testDataSeeder = null)
+public sealed class ApplicationDatabaseSeeder(AdministratorSeeder administratorSeeder, ApplicationDbContext context, EntityTypesSeeder entityTypesSeeder, Iso3166CountriesSeeder iso3166CountriesSeeder, LabelsSeeder labelsSeeder, ILogger<ApplicationDatabaseSeeder> logger, RolesSeeder rolesSeeder, IOptions<SeedApplicationDatabaseOptions> seedingOptions, TimeProvider timeProvider, IApplicationDatabaseTestDataSeeder? testDataSeeder = null)
 {
+    private readonly AdministratorSeeder _administratorSeeder = administratorSeeder;
     private readonly ApplicationDbContext _context = context;
     private readonly EntityTypesSeeder _entityTypesSeeder = entityTypesSeeder;
     private readonly Iso3166CountriesSeeder _iso3166CountriesSeeder = iso3166CountriesSeeder;
@@ -54,6 +56,7 @@ public sealed class ApplicationDatabaseSeeder(ApplicationDbContext context, Enti
             processPersisted = true;
 
             await _rolesSeeder.SeedAsync(by: process, cancellationToken: cancellationToken);
+            await _administratorSeeder.SeedAsync(options: options.Administrator, by: process, cancellationToken: cancellationToken);
             await SeedIso3166Countries(options: options.Iso3166Countries, defaultMethod: defaultMethod, by: process, cancellationToken: cancellationToken);
 
             // test data

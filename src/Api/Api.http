@@ -1,5 +1,5 @@
 // use top right drop down to set desired environment
-// run tools/create-dev-token.ps1 once to create the access token, and Register below once per database
+// run tools/create-dev-token.ps1 once to create the access token (its default user is already registered by the DbUpdater, use Register below for others)
 
 GET {{HostAddressApi}}/v1/healthz/live
 Accept: text/plain
@@ -23,7 +23,7 @@ Accept: application/json
 Content-Type: application/json
 
 {
-  "username": "developer"
+  "username": "developer2"
 }
 
 ###

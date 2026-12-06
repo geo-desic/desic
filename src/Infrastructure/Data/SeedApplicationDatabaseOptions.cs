@@ -2,12 +2,21 @@
 
 public sealed class SeedApplicationDatabaseOptions
 {
+    public SeedApplicationDatabaseAdministratorOptions? Administrator { get; set; }
     public bool? Enabled { get; set; }
     public SeedApplicationDatabaseEntityTypesOptions? EntityTypes { get; set; }
     public SeedApplicationDatabaseIso3166CountriesOptions? Iso3166Countries { get; set; }
     public SeedApplicationDatabaseMethod? Method { get; set; }
     public SeedApplicationDatabaseLabelsOptions? Labels { get; set; }
     public SeedApplicationDatabaseTestOptions? Test { get; set; }
+}
+
+// the login (as in its access token) that becomes an administrator if there is none, see AdministratorSeeder
+public sealed class SeedApplicationDatabaseAdministratorOptions
+{
+    public string? Issuer { get; set; }
+    public string? Subject { get; set; } // the value of the claim set by Authentication:SubjectClaimType
+    public string? Username { get; set; } // for the new user if the login is not registered yet
 }
 
 public sealed class SeedApplicationDatabaseEntityTypesOptions

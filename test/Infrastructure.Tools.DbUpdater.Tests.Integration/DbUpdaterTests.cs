@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Desic.Domain.Roles;
 using Desic.Infrastructure.Data;
 using Desic.Testing.Integration.Db;
 using Microsoft.Data.SqlClient;
@@ -27,6 +28,30 @@ public class DbUpdaterTests
         second.ExitCode.Should().Be(0, because: second.Output);
         using var factory = new Data.Sqlite.ApplicationDbContextFactory();
         await AssertMigratedAndSeeded(factory.CreateDbContext(["--connection", database.GetConnectionString()]));
+    }
+
+    [Fact]
+    public async Task Run_AdministratorConfigured_AdministratorAddedOnce()
+    {
+        // arrange
+        const string configKey = "--Databases:Application:Seeding:Administrator";
+        await using var database = new EmptyDatabaseSqlite();
+        await database.InitializeAsync();
+        string[] args = ["-p", "Sqlite", "-c", database.GetConnectionString(), $"{configKey}:Issuer", "https://issuer.test/", $"{configKey}:Subject", "subject", $"{configKey}:Username", "first-admin"];
+
+        // act
+        var first = await DbUpdaterProcess.Run(args);
+        var second = await DbUpdaterProcess.Run(args);
+
+        // assert
+        first.ExitCode.Should().Be(0, because: first.Output);
+        second.ExitCode.Should().Be(0, because: second.Output);
+        using var factory = new Data.Sqlite.ApplicationDbContextFactory();
+        var context = factory.CreateDbContext(["--connection", database.GetConnectionString()]);
+        var user = await context.Users.SingleAsync(TestContext.Current.CancellationToken);
+        user.Username.Should().Be("first-admin");
+        var userRole = await context.UserRoles.SingleAsync(TestContext.Current.CancellationToken);
+        (userRole.UserId, userRole.RoleId).Should().Be((user.Id, SystemRoles.Administrator.Id));
     }
 
     [Fact]
