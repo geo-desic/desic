@@ -27,3 +27,9 @@ Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okt
 | `ValidAudience` | identifier of this API at the identity provider, so tokens issued for other applications are not accepted |
 
 For example as environment variables: `Authentication__Schemes__Bearer__Authority` and `Authentication__Schemes__Bearer__ValidAudience`. See [development.md](../../development.md#access-tokens) for creating tokens during development.
+
+### Users
+
+A login at the identity provider is linked to a user by the token's issuer and subject (the `UserIdentity` entity). Anyone with a valid token can register once using `POST /v1/me` with a username, which creates the user and the link. The login of a disabled or deleted user stays linked, so it can't be used to register again.
+
+The subject is read from the `sub` claim, which can be changed with `Authentication:SubjectClaimType`. Use `oid` for Entra because its `sub` differs per app registration. Don't change this once users are registered, otherwise their logins no longer match.

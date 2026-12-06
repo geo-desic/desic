@@ -25,6 +25,9 @@ internal static class AuthenticationExtensions
             .Validate(HasAudienceAndIssuer, ConfigurationInvalidMessage)
             .ValidateOnStart();
 
+        services.AddOptions<ExternalIdentityOptions>().BindConfiguration(ExternalIdentityOptions.SectionName);
+        services.AddSingleton<IExternalIdentityReader, ExternalIdentityReader>();
+
         // everything requires a valid token unless it explicitly allows anonymous access
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());

@@ -1,0 +1,86 @@
+using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
+using Desic.Application.Common.Interfaces;
+using Desic.Domain.Common.Extensions;
+using Desic.Domain.UserIdentities;
+using Desic.Domain.Users;
+using DispatchR.Abstractions.Send;
+using EntityFramework.Exceptions.Common;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Desic.Application.Users.Register;
+
+public sealed class RegisterUserRequestHandler(ILogger<RegisterUserRequestHandler> logger, IApplicationDbContext dbContext, TimeProvider timeProvider) : IRequestHandler<RegisterUserRequest, Task<Result<UserModel>>>
+{
+    private readonly ILogger<RegisterUserRequestHandler> _logger = logger;
+    private readonly IApplicationDbContext _dbContext = dbContext;
+    private readonly TimeProvider _timeProvider = timeProvider;
+
+    private const int LogEventId = LogEvents.RegisterUser;
+
+    public async Task<Result<UserModel>> Handle(RegisterUserRequest request, CancellationToken cancellationToken)
+    {
+        // the request has already been validated by RegisterUserRequestValidator (run by the ValidationBehavior mediator pipeline)
+
+        var conflict = await FindConflict(request, cancellationToken);
+        if (conflict != null) return conflict;
+
+        var user = new User
+        {
+            Id = _dbContext.CreateSequentialGuid(),
+            IsActive = true,
+            Username = request.Model.Username,
+        };
+        var identity = new UserIdentity
+        {
+            Id = _dbContext.CreateSequentialGuid(),
+            Issuer = request.Identity.Issuer,
+            Subject = request.Identity.Subject,
+            UserId = user.Id,
+        };
+        // set explicitly (instead of by the AuditingInterceptor) because the new user is the one registering
+        var on = _timeProvider.GetUtcNow().UtcDateTime;
+        user.SetCreatedAndModifiedBy(by: user, on: on);
+        identity.SetCreatedBy(by: user, on: on);
+
+        _dbContext.Users.Add(user);
+        _dbContext.UserIdentities.Add(identity);
+
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintException)
+        {
+            // a concurrent request took the username or registered the same login after the check above;
+            // checked again because not every provider identifies the violated constraint (e.g. Sqlite)
+            conflict = await FindConflict(request, cancellationToken);
+            if (conflict == null) throw;
+            return conflict;
+        }
+
+        _logger.LogInformation(LogEventId, "User {UserId} registered", user.Id);
+
+        return user.ToModel();
+    }
+
+    private async Task<ConflictError?> FindConflict(RegisterUserRequest request, CancellationToken cancellationToken)
+    {
+        // regardless of the state of the linked user, so a disabled or deleted user can't regain access by registering again
+        if (await _dbContext.UserIdentities.AnyAsync(x => x.Issuer == request.Identity.Issuer && x.Subject == request.Identity.Subject, cancellationToken))
+        {
+            _logger.LogDebug(LogEventId, "The login is already registered");
+            return new ConflictError("This login is already registered");
+        }
+
+        // soft deleted users are included because usernames remain reserved after deletion (and are covered by the unique index)
+        if (await _dbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
+        {
+            _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", request.Model.Username);
+            return new ConflictError($"A user with username '{request.Model.Username}' already exists");
+        }
+
+        return null;
+    }
+}

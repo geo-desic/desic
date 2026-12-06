@@ -1,0 +1,81 @@
+using AwesomeAssertions;
+using Desic.Application.Users;
+using Desic.Application.Users.Register;
+using Desic.Domain.Users;
+using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Testing.Integration.Db;
+using Desic.Testing.Integration.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace Desic.Api.Tests.Functional.Controllers.V1;
+
+public class MeControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output, authenticated: false), IClassFixture<SeededAppDatabase>
+{
+    private const string RequestUri = "/v1/me";
+
+    [Fact]
+    public async Task Register_ValidRequest_Status201WithUserCreatedByItselfAndRelativeLocation()
+    {
+        // arrange
+        const string username = "register-valid";
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: NewRequest("valid-subject", username), output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        response.Content.Should().NotBeNull();
+        response.Content.Username.Should().Be(username);
+        response.Content.Created.By.Id.Should().Be(response.Content.Id);
+        response.Content.Created.By.Name.Should().Be(username);
+        response.Content.Created.By.Type.Key.Should().Be(User.ClassEntityType.Key);
+        response.Message.Headers.Location!.OriginalString.Should().Be($"/v1/Users/{response.Content.Id}");
+    }
+
+    [Fact]
+    public async Task Register_SameLoginTwice_Status409()
+    {
+        // arrange
+        const string subject = "twice-subject";
+        (await HttpClient.SendAsyncAndReadResponseAsString(request: NewRequest(subject, "register-first"), output: Output)).StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: NewRequest(subject, "register-second"), output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Register_UsernameExists_Status409()
+        => (await HttpClient.SendAsyncAndReadResponseAsString(request: NewRequest("username-exists-subject", TestUsers.User01Active.Username), output: Output)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+    [Fact]
+    public async Task Register_InvalidUsername_Status400()
+    {
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ValidationProblemDetails>(request: NewRequest("invalid-username-subject", "invalid username"), output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Content.Should().NotBeNull();
+        response.Content.Errors.Should().ContainKey(nameof(RegisterUser.Username)); // keyed as in the request body
+    }
+
+    [Fact]
+    public async Task Register_NoToken_Status401()
+    {
+        // arrange
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new RegisterUser { Username = "register-no-token" });
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsString(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private static FluentHttpRequest NewRequest(string subject, string username)
+        => new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new RegisterUser { Username = username }).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+}
