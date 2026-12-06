@@ -1,0 +1,145 @@
+using AwesomeAssertions;
+using Desic.Api.Common;
+using Desic.Application.Authorization;
+using Desic.Application.Roles;
+using Desic.Application.Roles.Create;
+using Desic.Application.Roles.List;
+using Desic.Application.Users;
+using Desic.Application.Users.Register;
+using Desic.Domain.Authorization;
+using Desic.Domain.Roles;
+using Desic.Domain.UserPermissions;
+using Desic.Domain.UserRoles;
+using Desic.Infrastructure.Data;
+using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Testing.Integration.Db;
+using Desic.Testing.Integration.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+
+namespace Desic.Api.Tests.Functional.Controllers.V1;
+
+public class RolesControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output), IClassFixture<SeededAppDatabase>
+{
+    private const string RequestUri = "/v1/roles";
+
+    [Fact]
+    public async Task ListPermissions_Status200WithAllPermissions()
+    {
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ListPermissionsResult>(request: new FluentHttpRequest(HttpMethod.Get, "/v1/permissions"), output: Output);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content!.Items.Should().Equal(Permissions.All.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task List_FilteredByName_Status200WithRole()
+    {
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ListRolesResult>(request: new FluentHttpRequest(HttpMethod.Get, $"{RequestUri}?name={SystemRoles.Administrator.Name}&orderBy=Name&asc=false"), output: Output);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content!.Items.Should().ContainSingle().Which.Id.Should().Be(SystemRoles.Administrator.Id);
+    }
+
+    [Fact]
+    public async Task List_InvalidOrdering_Status400() => (await Send(HttpMethod.Get, $"{RequestUri}?orderBy=Name&asc=true&asc=false")).Should().Be(HttpStatusCode.BadRequest);
+
+    [Fact]
+    public async Task Create_AddAndRemovePermissionThenDelete_RoleChangedByCallingUser()
+    {
+        // create
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateRole { Name = "lifecycle" }).AddHeader("Prefer", "return=representation");
+        var created = await HttpClient.SendAsyncAndReadResponseAsJson<RoleModel>(request: request, output: Output);
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        created.Content!.Created.By.Id.Should().Be(TestUsers.User01Active.Id);
+        var roleUri = created.Message.Headers.Location!.OriginalString;
+        roleUri.Should().Be($"/v1/Roles/{created.Content.Id}");
+
+        // add and remove permission
+        var permissionUri = $"{roleUri}/permissions/{Permissions.Countries.Read}";
+        (await Send(HttpMethod.Put, permissionUri)).Should().Be(HttpStatusCode.NoContent);
+        (await GetRole(roleUri)).Permissions.Should().Equal(Permissions.Countries.Read);
+        (await Send(HttpMethod.Delete, permissionUri)).Should().Be(HttpStatusCode.NoContent);
+        (await GetRole(roleUri)).Permissions.Should().BeEmpty();
+
+        // delete
+        (await Send(HttpMethod.Delete, roleUri)).Should().Be(HttpStatusCode.NoContent);
+        (await Send(HttpMethod.Get, roleUri)).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Create_InvalidName_Status400KeyedByName()
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateRole { Name = " invalid" });
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ValidationProblemDetails>(request: request, output: Output);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Content!.Errors.Should().ContainKey(nameof(CreateRole.Name));
+    }
+
+    [Fact]
+    public async Task Create_ExistingName_Status409()
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateRole { Name = SystemRoles.Administrator.Name });
+        (await HttpClient.SendAsyncAndReadResponseAsString(request: request, output: Output)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Delete_UserHasRole_Status409()
+    {
+        // arrange
+        var roleUri = await AddRole("has-user");
+        await Save(dbContext => dbContext.UserRoles.Add(new UserRole { Id = dbContext.CreateSequentialGuid(), RoleId = GetId(roleUri), UserId = TestUsers.User04Active.Id }));
+
+        // act and assert
+        (await Send(HttpMethod.Delete, roleUri)).Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task AddPermission_UnknownPermission_Status404() => (await Send(HttpMethod.Put, $"{await AddRole("unknown-permission")}/permissions/unknown")).Should().Be(HttpStatusCode.NotFound);
+
+    // a user who can manage roles must not be able to give themselves everything through a role they have
+    [Fact]
+    public async Task AddPermission_CallerDoesNotHavePermission_Status403WithProblemTypeAndNothingGained()
+    {
+        // arrange
+        const string subject = "role-manager";
+        var token = TestTokens.Create(subject: subject);
+        var register = new FluentHttpRequest(HttpMethod.Post, "/v1/me").SetJsonContent(new RegisterUser { Username = subject }).SetAuthorizationHeader("Bearer", token);
+        var user = (await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: register, output: Output)).Content!;
+        var roleUri = await AddRole("own-role");
+        await Save(dbContext =>
+        {
+            dbContext.UserPermissions.Add(new UserPermission { Id = dbContext.CreateSequentialGuid(), Permission = Permissions.Roles.Manage, UserId = user.Id });
+            dbContext.UserRoles.Add(new UserRole { Id = dbContext.CreateSequentialGuid(), RoleId = GetId(roleUri), UserId = user.Id });
+        });
+
+        // act
+        var request = new FluentHttpRequest(HttpMethod.Put, $"{roleUri}/permissions/{Permissions.Users.ManageAccess}").SetAuthorizationHeader("Bearer", token);
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        response.Content!.Type.Should().Be(ProblemTypes.PermissionRequired);
+        response.Content.Detail.Should().Contain(Permissions.Users.ManageAccess);
+        (await GetRole(roleUri)).Permissions.Should().BeEmpty();
+    }
+
+    private async Task<string> AddRole(string name)
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateRole { Name = name });
+        return (await HttpClient.SendAsyncAndReadResponseAsString(request: request, output: Output)).Message.Headers.Location!.OriginalString;
+    }
+
+    private static Guid GetId(string roleUri) => Guid.Parse(roleUri.Split('/')[^1]);
+
+    private async Task<RoleModel> GetRole(string roleUri) => (await HttpClient.SendAsyncAndReadResponseAsJson<RoleModel>(request: new FluentHttpRequest(HttpMethod.Get, roleUri), output: Output)).Content!;
+
+    private async Task Save(Action<ApplicationDbContext> change)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        change(dbContext);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<HttpStatusCode> Send(HttpMethod method, string requestUri) => (await HttpClient.SendAsyncAndReadResponseAsString(request: new FluentHttpRequest(method, requestUri), output: Output)).StatusCode;
+}

@@ -80,6 +80,55 @@ GET {{HostAddressApi}}/v1/iso3166countries?namecontains=states
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
+### Roles
+
+GET {{HostAddressApi}}/v1/permissions
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
+###
+
+GET {{HostAddressApi}}/v1/roles
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
+###
+
+// the administrator role
+GET {{HostAddressApi}}/v1/roles/00000009-0000-0000-0000-000000000001
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
+###
+
+POST {{HostAddressApi}}/v1/roles
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "name": "Test role {{$datetime "yyyyMMddhhmmss"}}"
+}
+
+###
+
+// replace the id with the one of a role created above
+@RoleId = 00000000-0000-0000-0000-000000000000
+
+PUT {{HostAddressApi}}/v1/roles/{{RoleId}}/permissions/countries.read
+Authorization: Bearer {{AccessToken}}
+
+###
+
+DELETE {{HostAddressApi}}/v1/roles/{{RoleId}}/permissions/countries.read
+Authorization: Bearer {{AccessToken}}
+
+###
+
+DELETE {{HostAddressApi}}/v1/roles/{{RoleId}}
+Authorization: Bearer {{AccessToken}}
+
 ### Users
 
 GET {{HostAddressApi}}/v1/users/00000005-000F-0000-0000-000000000001

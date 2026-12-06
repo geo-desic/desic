@@ -1,5 +1,7 @@
-﻿using Desic.Api.Common.Extensions;
+﻿using Desic.Api.Common;
+using Desic.Api.Common.Extensions;
 using Desic.Api.Dtos;
+using Desic.Application.Authorization;
 using Desic.Application.Common;
 using Desic.Application.Common.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +18,10 @@ public class ApiControllerBase : ControllerBase
     protected ActionResult<T> ToActionResult<T>(Result<T> result) =>
         result.Match<ActionResult<T>>(onSuccess: r => Ok(r), onFailure: e => Problem(e));
 
+    // success: 204 No Content; failure: the matching problem response (see Problem(Error))
+    protected ActionResult ToNoContentResult(Result<Success> result) =>
+        result.Match<ActionResult>(onSuccess: _ => NoContent(), onFailure: Problem);
+
     protected ActionResult Problem(Error error)
     {
         if (error is ValidationError v)
@@ -27,9 +33,11 @@ public class ApiControllerBase : ControllerBase
         {
             ConflictError => StatusCodes.Status409Conflict,
             NotFoundError => StatusCodes.Status404NotFound,
+            PermissionRequiredError => StatusCodes.Status403Forbidden,
             _ => StatusCodes.Status400BadRequest,
         };
-        return Problem(statusCode: statusCode, detail: error.Message);
+        var type = error is PermissionRequiredError ? ProblemTypes.PermissionRequired : null; // null: the default for the status code
+        return Problem(statusCode: statusCode, detail: error.Message, type: type);
     }
 
     protected OrderingMethod<T>? ConvertOrderingMethod<T>(OrderingMethodFromQuery<T> orderingMethodFromQuery, out ObjectResult? problemResult, ILogger? logger = null, EventId logEventId = default) where T : struct, Enum

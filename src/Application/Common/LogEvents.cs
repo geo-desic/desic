@@ -52,11 +52,17 @@ public static class LogEvents
 
     #region Roles
     internal const int StartRoles                          = StartUserIdentities + OffsetEntity;
+    public const int CreateRole                            = StartRoles + OffsetCreate;
+    public const int DeleteRole                            = StartRoles + OffsetDelete;
+    public const int GetRole                               = StartRoles + OffsetGet;
+    public const int ListRoles                             = StartRoles + OffsetList;
     public const int SeedRoles                             = StartRoles + OffsetSeed;
     #endregion
 
     #region RolePermissions
     internal const int StartRolePermissions                = StartRoles + OffsetEntity;
+    public const int AddRolePermission                     = StartRolePermissions + OffsetCreate;
+    public const int RemoveRolePermission                  = StartRolePermissions + OffsetDelete;
     #endregion
 
     #region UserRoles

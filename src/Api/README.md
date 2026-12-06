@@ -45,6 +45,12 @@ Requests with a valid token but without access get a 403 response with one of th
 
 A newly registered user can only use `/v1/me`. Everything else needs a [permission](../Domain/Authorization/Permissions.cs), which users get from their roles or directly. The `Administrator` role has all of them, see the DbUpdater [readme](../Infrastructure.Tools.DbUpdater/README.md#first-administrator) for creating the first administrator. Permissions are looked up for every request, so changes apply immediately.
 
+Roles and their permissions are managed with `/v1/roles`, and `/v1/permissions` lists what can be given:
+
+- Nobody can give out a permission they don't have themselves.
+- A role can only be deleted while no user has it.
+- The `Administrator` role can't be changed or deleted.
+
 Every endpoint must state who can call it, normally with `[RequirePermission(...)]` (see [AccessAttributes.cs](Common/AccessAttributes.cs)). A test fails for endpoints that don't.
 
 ### Subject Claim

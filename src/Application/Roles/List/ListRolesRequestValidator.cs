@@ -1,0 +1,14 @@
+using Desic.Application.Common.Validators;
+using FluentValidation;
+
+namespace Desic.Application.Roles.List;
+
+// runs in the mediator pipeline (ValidationBehavior) before the handler
+public class ListRolesRequestValidator : AbstractValidator<ListRolesRequest>
+{
+    public ListRolesRequestValidator()
+    {
+        // the property name is cleared so failures are keyed as before (e.g. "OrderBy", not "OrderingMethod.OrderBy")
+        RuleFor(x => x.OrderingMethod).SetValidator(new OrderingMethodValidator()).OverridePropertyName(string.Empty);
+    }
+}

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Desic.Api.Common;
+using Desic.Application.Roles.Create;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
@@ -23,6 +24,7 @@ namespace Desic.Api.Tests.Functional;
 
 public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output, authenticated: false), IClassFixture<SeededAppDatabase>
 {
+    private const string AdministratorRoleUri = "/v1/roles/00000009-0000-0000-0000-000000000001";
     private const string CountriesUri = "/v1/iso3166countries";
 
     [Theory]
@@ -30,10 +32,17 @@ public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper o
     [InlineData("GET", "/v1/entitytypes", Permissions.EntityTypes.Read, HttpStatusCode.OK)]
     [InlineData("GET", "/v1/users/00000005-000f-0000-0000-000000000001", Permissions.Users.Read, HttpStatusCode.OK)]
     [InlineData("POST", "/v1/users", Permissions.Users.Create, HttpStatusCode.Created)]
+    [InlineData("GET", "/v1/permissions", Permissions.Roles.Read, HttpStatusCode.OK)]
+    [InlineData("GET", "/v1/roles", Permissions.Roles.Read, HttpStatusCode.OK)]
+    [InlineData("GET", AdministratorRoleUri, Permissions.Roles.Read, HttpStatusCode.OK)]
+    [InlineData("POST", "/v1/roles", Permissions.Roles.Manage, HttpStatusCode.Created)]
+    [InlineData("DELETE", AdministratorRoleUri, Permissions.Roles.Manage, HttpStatusCode.Conflict)] // conflict: allowed, but this role can't be changed
+    [InlineData("PUT", $"{AdministratorRoleUri}/permissions/{Permissions.Users.Read}", Permissions.Roles.Manage, HttpStatusCode.Conflict)]
+    [InlineData("DELETE", $"{AdministratorRoleUri}/permissions/{Permissions.Users.Read}", Permissions.Roles.Manage, HttpStatusCode.Conflict)]
     public async Task Request_PermissionRequired_Status403UntilGiven(string method, string requestUri, string permission, HttpStatusCode expectedStatusCode)
     {
         // arrange
-        var subject = $"required-{permission}";
+        var subject = $"required-{Guid.CreateVersion7()}";
         var user = await Register(subject);
         await Save(dbContext => dbContext.UserPermissions.AddRange(Permissions.All.Except([permission]).Select(x => NewUserPermission(dbContext, user.Id, x)))); // every other permission
 
@@ -52,7 +61,12 @@ public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper o
         FluentHttpRequest NewRequest()
         {
             var request = new FluentHttpRequest(new HttpMethod(method), requestUri).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
-            return method == "POST" ? request.SetJsonContent(new CreateUser { Username = "created-with-permission" }) : request;
+            return (method, requestUri) switch
+            {
+                ("POST", "/v1/roles") => request.SetJsonContent(new CreateRole { Name = "created-with-permission" }),
+                ("POST", "/v1/users") => request.SetJsonContent(new CreateUser { Username = "created-with-permission" }),
+                _ => request,
+            };
         }
     }
 
