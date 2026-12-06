@@ -1,6 +1,8 @@
 using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
 using Desic.Application.Common.Interfaces;
+using Desic.Domain.Authorization;
+using Desic.Domain.Roles;
 using DispatchR.Abstractions.Send;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -16,7 +18,7 @@ public sealed class GetCurrentUserRequestHandler(ILogger<GetCurrentUserRequestHa
 
     public async Task<Result<CurrentUser>> Handle(GetCurrentUserRequest request, CancellationToken cancellationToken)
     {
-        // runs for every authenticated request; not cached so that disabling or deleting a user takes effect immediately
+        // runs for every authenticated request; not cached so that disabling or deleting a user, or changing their permissions, takes effect immediately
         // soft deleted users are included to tell them apart from logins that aren't registered
         var user = await (
             from identity in _dbContext.UserIdentities
@@ -38,6 +40,27 @@ public sealed class GetCurrentUserRequestHandler(ILogger<GetCurrentUserRequestHa
             return new UserNotActiveError();
         }
 
-        return new CurrentUser(Id: user.Id, Username: user.Username);
+        return new CurrentUser(Id: user.Id, Username: user.Username, Permissions: await GetPermissions(user.Id, cancellationToken));
+    }
+
+    // never use IgnoreSoftDeleteFilter here (so this can't be combined with the query above): soft deleted records must not grant anything
+    private async Task<IReadOnlySet<string>> GetPermissions(Guid userId, CancellationToken cancellationToken)
+    {
+        // Roles is joined to exclude soft deleted roles
+        var fromRoles =
+            from userRole in _dbContext.UserRoles
+            join role in _dbContext.Roles on userRole.RoleId equals role.Id
+            join rolePermission in _dbContext.RolePermissions on role.Id equals rolePermission.RoleId into rolePermissions
+            from rolePermission in rolePermissions.DefaultIfEmpty() // the administrator role has no permission records
+            where userRole.UserId == userId
+            select new { RoleId = (Guid?)role.Id, Permission = rolePermission == null ? null : rolePermission.Permission };
+        var direct =
+            from userPermission in _dbContext.UserPermissions
+            where userPermission.UserId == userId
+            select new { RoleId = (Guid?)null, Permission = (string?)userPermission.Permission };
+        var granted = await fromRoles.Concat(direct).ToListAsync(cancellationToken);
+
+        if (granted.Any(x => x.RoleId == SystemRoles.Administrator.Id)) return Permissions.All;
+        return granted.Select(x => x.Permission).OfType<string>().Where(Permissions.All.Contains).ToHashSet(StringComparer.Ordinal); // ignores permissions that no longer exist
     }
 }

@@ -11,7 +11,7 @@ public static class TestTokens
     public const string Issuer = "https://issuer.test/";
 
     // logins linked to seeded test users (see TestWebApplicationFactory)
-    public const string SubjectActiveUser = "active-user"; // TestUsers.User01Active
+    public const string SubjectActiveUser = "active-user"; // TestUsers.User01Active, an administrator
     public const string SubjectDeletedUser = "deleted-user"; // TestUsers.User03DeletedInactive
     public const string SubjectInactiveUser = "inactive-user"; // TestUsers.User02Inactive
 

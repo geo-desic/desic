@@ -9,6 +9,7 @@ public class TestWebAppDependencyTests
     private readonly TestWebApplicationFactory<Program> _factory;
     protected readonly HttpClient HttpClient;
     protected readonly ITestOutputHelper? Output;
+    protected IServiceProvider Services => _factory.Services;
 
     public TestWebAppDependencyTests(SeededAppDatabase testDatabase, ITestOutputHelper? output = null, bool authenticated = true)
     {

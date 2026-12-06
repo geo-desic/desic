@@ -1,4 +1,6 @@
-﻿using Desic.Domain.UserIdentities;
+﻿using Desic.Domain.Roles;
+using Desic.Domain.UserIdentities;
+using Desic.Domain.UserRoles;
 using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Providers;
 using Desic.Infrastructure.Data.TestData.Users;
@@ -24,7 +26,7 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
         return host;
     }
 
-    // clients are authenticated (as TestUsers.User01Active) by default
+    // clients are authenticated (as TestUsers.User01Active, an administrator) by default
     protected override void ConfigureClient(HttpClient client)
     {
         base.ConfigureClient(client);
@@ -62,6 +64,7 @@ public class TestWebApplicationFactory<TProgram>(string connectionString, DbProv
             NewUserIdentity(TestTokens.SubjectActiveUser, TestUsers.User01Active.Id),
             NewUserIdentity(TestTokens.SubjectInactiveUser, TestUsers.User02Inactive.Id),
             NewUserIdentity(TestTokens.SubjectDeletedUser, TestUsers.User03DeletedInactive.Id));
+        dbContext.UserRoles.Add(new UserRole { Id = dbContext.CreateSequentialGuid(), RoleId = SystemRoles.Administrator.Id, UserId = TestUsers.User01Active.Id });
         dbContext.SaveChanges();
 
         UserIdentity NewUserIdentity(string subject, Guid userId) => new() { Id = dbContext.CreateSequentialGuid(), Issuer = TestTokens.Issuer, Subject = subject, UserId = userId };

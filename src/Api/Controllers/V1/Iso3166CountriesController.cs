@@ -1,8 +1,10 @@
-﻿using Desic.Api.Dtos;
+﻿using Desic.Api.Common;
+using Desic.Api.Dtos;
 using Desic.Application.Common;
 using Desic.Application.Common.Models;
 using Desic.Application.Iso3166Countries;
 using Desic.Application.Iso3166Countries.List;
+using Desic.Domain.Authorization;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +17,7 @@ public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logg
     private readonly IMediator _mediator = mediator;
 
     [HttpGet]
+    [RequirePermission(Permissions.Countries.Read)]
     [ProducesResponseType(typeof(ListIso3166CountriesResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ListIso3166CountriesResult>> List([FromQuery] Pagination pagination, [FromQuery] Iso3166CountriesFilter filter, [FromQuery] OrderingMethodFromQuery<Iso3166CountriesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)

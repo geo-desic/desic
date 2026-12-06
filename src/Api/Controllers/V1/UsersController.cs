@@ -3,6 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Get;
+using Desic.Domain.Authorization;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,7 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     private readonly IMediator _mediator = mediator;
 
     [HttpGet("{id}")]
+    [RequirePermission(Permissions.Users.Read)]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserModel>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
@@ -29,6 +31,7 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     }
 
     [HttpPost]
+    [RequirePermission(Permissions.Users.Create)]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)] // body only with "Prefer: return=representation"
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

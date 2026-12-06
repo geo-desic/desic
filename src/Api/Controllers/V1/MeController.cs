@@ -1,5 +1,6 @@
 using Desic.Api.Common;
 using Desic.Application.Users;
+using Desic.Application.Users.Current;
 using Desic.Application.Users.Get;
 using Desic.Application.Users.Register;
 using DispatchR;
@@ -17,12 +18,14 @@ public class MeController(IMediator mediator, IExternalIdentityReader externalId
     private readonly CurrentUserAccessor _currentUserAccessor = currentUserAccessor;
 
     [HttpGet]
-    [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
-    public async Task<ActionResult<UserModel>> Get(CancellationToken cancellationToken)
+    [AnyRegisteredUser]
+    [ProducesResponseType(typeof(CurrentUserModel), StatusCodes.Status200OK)]
+    public async Task<ActionResult<CurrentUserModel>> Get(CancellationToken cancellationToken)
     {
-        var id = _currentUserAccessor.User!.Id; // set because this action requires a registered user
-        var result = await _mediator.Send(new GetUserByIdRequest { Id = id }, cancellationToken);
-        return ToActionResult(result);
+        var user = _currentUserAccessor.User!; // set because this action requires a registered user
+        var result = await _mediator.Send(new GetUserByIdRequest { Id = user.Id }, cancellationToken);
+        if (result.IsFailure) return Problem(result.Error);
+        return Ok(new CurrentUserModel(result.Value, user.Permissions));
     }
 
     // creates a user for the login identified by the access token
@@ -41,8 +44,8 @@ public class MeController(IMediator mediator, IExternalIdentityReader externalId
 
         var value = result.Value;
         HttpContext.AddResponseHeaderEntityId(value.Id);
-        // path-only (relative) Location, see UsersController.Create
-        var location = Url.Action(action: nameof(UsersController.Get), controller: "Users", values: new { id = value.Id });
+        // path-only (relative) Location, see UsersController.Create; not /v1/users/{id} because new users have no permission to read it
+        var location = Url.Action(nameof(Get));
         return Created(location, value);
     }
 }

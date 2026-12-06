@@ -22,19 +22,35 @@ public class MeControllerTests
     private readonly Mock<IMediator> _mediator = new();
 
     [Fact]
-    public async Task Get_CurrentUser_Status200WithUser()
+    public async Task Get_CurrentUser_Status200WithUserAndPermissions()
     {
         // arrange
         var expected = new UserModel { Id = Guid.CreateVersion7(), Username = "username" };
         _mediator.Setup(x => x.Send(It.Is<GetUserByIdRequest>(r => r.Id == expected.Id), It.IsAny<CancellationToken>())).ReturnsAsync(new Result<UserModel>(expected));
-        var controller = NewController(_identity, new CurrentUser(Id: expected.Id, Username: expected.Username));
+        var controller = NewController(_identity, new CurrentUser(Id: expected.Id, Username: expected.Username, Permissions: new HashSet<string> { "b", "a" }));
 
         // act
         var result = (await controller.Get(TestContext.Current.CancellationToken)).Result as OkObjectResult;
 
         // assert
         result.Should().NotBeNull();
-        result.Value.Should().Be(expected);
+        result.Value.Should().BeOfType<CurrentUserModel>().Which.Permissions.Should().Equal("a", "b");
+        result.Value.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Get_UserNotFound_Status404() // deleted since the request was authorized
+    {
+        // arrange
+        _mediator.Setup(x => x.Send(It.IsAny<GetUserByIdRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Result<UserModel>(new NotFoundError("not found")));
+        var controller = NewController(_identity, new CurrentUser(Id: Guid.CreateVersion7(), Username: "username", Permissions: new HashSet<string>()));
+
+        // act
+        var result = (await controller.Get(TestContext.Current.CancellationToken)).Result as ObjectResult;
+
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(404);
     }
 
     [Fact]

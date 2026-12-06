@@ -1,0 +1,19 @@
+using System.Diagnostics.CodeAnalysis;
+
+namespace Desic.Application.Users.Current;
+
+public class CurrentUserModel : UserModel
+{
+    public CurrentUserModel() : base() { }
+    [SetsRequiredMembers]
+    public CurrentUserModel(UserModel user, IEnumerable<string> permissions)
+    {
+        Id = user.Id;
+        Created = user.Created;
+        Modified = user.Modified;
+        Deleted = user.Deleted;
+        Username = user.Username;
+        Permissions = [.. permissions.Order(StringComparer.Ordinal)];
+    }
+    public required IReadOnlyList<string> Permissions { get; set; } // e.g. for clients to hide what the user can't do
+}

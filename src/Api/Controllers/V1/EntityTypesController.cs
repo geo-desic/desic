@@ -1,8 +1,10 @@
-﻿using Desic.Api.Dtos;
+﻿using Desic.Api.Common;
+using Desic.Api.Dtos;
 using Desic.Application.Common;
 using Desic.Application.Common.Models;
 using Desic.Application.EntityTypes;
 using Desic.Application.EntityTypes.List;
+using Desic.Domain.Authorization;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +17,7 @@ public class EntityTypesController(ILogger<EntityTypesController> logger, IMedia
     private readonly IMediator _mediator = mediator;
 
     [HttpGet]
+    [RequirePermission(Permissions.EntityTypes.Read)]
     [ProducesResponseType(typeof(ListEntityTypesResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ListEntityTypesResult>> List([FromQuery] Pagination pagination, [FromQuery] EntityTypesFilter filter, [FromQuery] OrderingMethodFromQuery<EntityTypesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)

@@ -31,7 +31,7 @@ For example as environment variables: `Authentication__Schemes__Bearer__Authorit
 
 ### Users
 
-A login at the identity provider is linked to a user by the token's issuer and subject (the `UserIdentity` entity). Anyone with a valid token can register once using `POST /v1/me` with a username, which creates the user and the link. The login of a disabled or deleted user stays linked, so it can't be used to register again. `GET /v1/me` returns the calling user.
+A login at the identity provider is linked to a user by the token's issuer and subject (the `UserIdentity` entity). Anyone with a valid token can register once using `POST /v1/me` with a username, which creates the user and the link. The login of a disabled or deleted user stays linked, so it can't be used to register again. `GET /v1/me` returns the calling user and their permissions.
 
 Requests with a valid token but without access get a 403 response with one of these problem `type` values:
 
@@ -39,5 +39,14 @@ Requests with a valid token but without access get a 403 response with one of th
 |----------------------------------------|-----------------------------------------------------------------|
 | `urn:problem-type:user-not-registered` | no user is linked to the login, the client can offer to register |
 | `urn:problem-type:user-not-active`     | the linked user is disabled or deleted                          |
+| `urn:problem-type:permission-required` | the user does not have the permission named in `detail`          |
+
+### Permissions
+
+A newly registered user can only use `/v1/me`. Everything else needs a [permission](../Domain/Authorization/Permissions.cs), which users get from their roles or directly. The `Administrator` role has all of them, see the DbUpdater [readme](../Infrastructure.Tools.DbUpdater/README.md#first-administrator) for creating the first administrator. Permissions are looked up for every request, so changes apply immediately.
+
+Every endpoint must state who can call it, normally with `[RequirePermission(...)]` (see [AccessAttributes.cs](Common/AccessAttributes.cs)). A test fails for endpoints that don't.
+
+### Subject Claim
 
 The subject is read from the `sub` claim, which can be changed with `Authentication:SubjectClaimType`. Use `oid` for Entra because its `sub` differs per app registration. Don't change this once users are registered, otherwise their logins no longer match.

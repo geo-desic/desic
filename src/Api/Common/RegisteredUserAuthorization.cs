@@ -11,14 +11,21 @@ internal sealed class RegisteredUserRequirement : IAuthorizationRequirement
 {
 }
 
-internal sealed class RegisteredUserAuthorizationHandler(IMediator mediator, IExternalIdentityReader externalIdentityReader, CurrentUserAccessor currentUserAccessor) : AuthorizationHandler<RegisteredUserRequirement>
+// the calling user must have the permission (which implies RegisteredUserRequirement)
+internal sealed record PermissionRequirement(string Permission) : IAuthorizationRequirement;
+
+// handles both requirements because permissions can only be checked once the user is known (the order of separate handlers would matter)
+internal sealed class RegisteredUserAuthorizationHandler(IMediator mediator, IExternalIdentityReader externalIdentityReader, CurrentUserAccessor currentUserAccessor) : IAuthorizationHandler
 {
     private readonly IMediator _mediator = mediator;
     private readonly IExternalIdentityReader _externalIdentityReader = externalIdentityReader;
     private readonly CurrentUserAccessor _currentUserAccessor = currentUserAccessor;
 
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, RegisteredUserRequirement requirement)
+    public async Task HandleAsync(AuthorizationHandlerContext context)
     {
+        var requirements = context.PendingRequirements.Where(x => x is RegisteredUserRequirement or PermissionRequirement).ToList();
+        if (requirements.Count == 0) return;
+
         if (context.User.Identity?.IsAuthenticated != true) return; // results in a 401
 
         var identity = _externalIdentityReader.Read(context.User);
@@ -42,14 +49,26 @@ internal sealed class RegisteredUserAuthorizationHandler(IMediator mediator, IEx
             return;
         }
 
-        _currentUserAccessor.User = result.Value;
-        context.Succeed(requirement);
+        var user = result.Value;
+        _currentUserAccessor.User = user;
+        foreach (var requirement in requirements)
+        {
+            if (requirement is PermissionRequirement { Permission: var permission } && !user.HasPermission(permission))
+            {
+                context.Fail(new ProblemAuthorizationFailureReason(this, $"This requires the permission '{permission}'", ProblemTypes.PermissionRequired));
+            }
+            else
+            {
+                context.Succeed(requirement);
+            }
+        }
     }
 }
 
 // problem type values clients can rely on to tell 403 responses apart
 internal static class ProblemTypes
 {
+    internal const string PermissionRequired = "urn:problem-type:permission-required";
     internal const string UserNotActive = "urn:problem-type:user-not-active";
     internal const string UserNotRegistered = "urn:problem-type:user-not-registered"; // the client can register using POST /v1/me
 }

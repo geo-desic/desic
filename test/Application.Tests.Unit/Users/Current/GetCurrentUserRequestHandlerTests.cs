@@ -3,7 +3,12 @@ using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users;
 using Desic.Application.Users.Current;
+using Desic.Domain.Authorization;
+using Desic.Domain.RolePermissions;
+using Desic.Domain.Roles;
 using Desic.Domain.UserIdentities;
+using Desic.Domain.UserPermissions;
+using Desic.Domain.UserRoles;
 using Desic.Domain.Users;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -26,7 +31,51 @@ public class GetCurrentUserRequestHandlerTests
 
         // assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(new CurrentUser(Id: user.Id, Username: user.Username));
+        result.Value.Id.Should().Be(user.Id);
+        result.Value.Username.Should().Be(user.Username);
+        result.Value.Permissions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_RolesAndDirectPermissions_PermissionsOfBothWithoutUnknownOnes()
+    {
+        // arrange
+        var user = new User { Id = Guid.CreateVersion7(), Username = "username" };
+        var role1 = new Role { Id = Guid.CreateVersion7(), Name = "role1" };
+        var role2 = new Role { Id = Guid.CreateVersion7(), Name = "role2" };
+        var otherRole = new Role { Id = Guid.CreateVersion7(), Name = "other" };
+
+        // act
+        var result = await Handle(user,
+            roles: [role1, role2, otherRole],
+            userRoles: [new UserRole { RoleId = role1.Id, UserId = user.Id }, new UserRole { RoleId = role2.Id, UserId = user.Id }, new UserRole { RoleId = otherRole.Id, UserId = Guid.CreateVersion7() }],
+            rolePermissions:
+            [
+                new RolePermission { RoleId = role1.Id, Permission = Permissions.Countries.Read },
+                new RolePermission { RoleId = role2.Id, Permission = Permissions.Countries.Read },
+                new RolePermission { RoleId = role2.Id, Permission = Permissions.EntityTypes.Read },
+                new RolePermission { RoleId = role2.Id, Permission = "no-longer.exists" },
+                new RolePermission { RoleId = otherRole.Id, Permission = Permissions.Roles.Manage },
+            ],
+            userPermissions: [new UserPermission { UserId = user.Id, Permission = Permissions.Users.Read }, new UserPermission { UserId = Guid.CreateVersion7(), Permission = Permissions.Users.Create }]);
+
+        // assert
+        result.Value.Permissions.Should().BeEquivalentTo([Permissions.Countries.Read, Permissions.EntityTypes.Read, Permissions.Users.Read]);
+        result.Value.HasPermission(Permissions.Users.Read).Should().BeTrue();
+        result.Value.HasPermission(Permissions.Users.Create).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_Administrator_AllPermissions()
+    {
+        // arrange
+        var user = new User { Id = Guid.CreateVersion7(), Username = "username" };
+
+        // act
+        var result = await Handle(user, roles: [SystemRoles.Administrator.ToEntity()], userRoles: [new UserRole { RoleId = SystemRoles.Administrator.Id, UserId = user.Id }]);
+
+        // assert
+        result.Value.Permissions.Should().BeEquivalentTo(Permissions.All);
     }
 
     [Theory]
@@ -47,11 +96,15 @@ public class GetCurrentUserRequestHandlerTests
     [Fact]
     public async Task Handle_LoginNotLinked_UserNotRegisteredError() => (await Handle(user: null)).Error.Should().BeOfType<UserNotRegisteredError>();
 
-    private static Task<Result<CurrentUser>> Handle(User? user)
+    private static Task<Result<CurrentUser>> Handle(User? user, Role[]? roles = null, UserRole[]? userRoles = null, RolePermission[]? rolePermissions = null, UserPermission[]? userPermissions = null)
     {
         var dbContext = new Mock<IApplicationDbContext>();
         dbContext.Setup(x => x.Users).ReturnsDbSet(user == null ? [] : [user]);
         dbContext.Setup(x => x.UserIdentities).ReturnsDbSet(user == null ? [] : [new UserIdentity { Issuer = _identity.Issuer, Subject = _identity.Subject, UserId = user.Id }]);
+        dbContext.Setup(x => x.Roles).ReturnsDbSet(roles ?? []);
+        dbContext.Setup(x => x.UserRoles).ReturnsDbSet(userRoles ?? []);
+        dbContext.Setup(x => x.RolePermissions).ReturnsDbSet(rolePermissions ?? []);
+        dbContext.Setup(x => x.UserPermissions).ReturnsDbSet(userPermissions ?? []);
         var handler = new GetCurrentUserRequestHandler(NullLogger<GetCurrentUserRequestHandler>.Instance, dbContext.Object);
         return handler.Handle(new GetCurrentUserRequest { Identity = _identity }, TestContext.Current.CancellationToken);
     }

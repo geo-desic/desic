@@ -3,7 +3,15 @@ using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users;
 using Desic.Application.Users.Current;
+using Desic.Domain.Authorization;
+using Desic.Domain.Common.Entities;
+using Desic.Domain.Common.Extensions;
+using Desic.Domain.Labels;
+using Desic.Domain.RolePermissions;
+using Desic.Domain.Roles;
 using Desic.Domain.UserIdentities;
+using Desic.Domain.UserPermissions;
+using Desic.Domain.UserRoles;
 using Desic.Domain.Users;
 using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
@@ -28,7 +36,63 @@ public class GetCurrentUserRequestHandlerTests(SeededAppDatabase testDatabase) :
 
         // assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(new CurrentUser(Id: user.Id, Username: user.Username));
+        result.Value.Id.Should().Be(user.Id);
+        result.Value.Username.Should().Be(user.Username);
+        result.Value.Permissions.Should().BeEmpty();
+    }
+
+    // soft deleted records must never grant anything
+    [Theory]
+    [InlineData(nameof(UserPermission), Permissions.Countries.Read)]
+    [InlineData(nameof(RolePermission), Permissions.Users.Read)]
+    [InlineData(nameof(UserRole), Permissions.Users.Read)]
+    [InlineData(nameof(Role), Permissions.Users.Read)] // the records linking it to the user and its permissions remain
+    public async Task GetCurrentUserRequestSend_GrantSoftDeleted_OnlyOtherPermissionLeft(string deleted, string expected)
+    {
+        // arrange
+        var subject = $"deleted-{deleted}";
+        await using var scope = ServiceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var user = await AddUser(dbContext, subject);
+        var role = new Role { Id = dbContext.CreateSequentialGuid(), Name = subject };
+        var rolePermission = new RolePermission { Id = dbContext.CreateSequentialGuid(), RoleId = role.Id, Permission = Permissions.Countries.Read };
+        var userRole = new UserRole { Id = dbContext.CreateSequentialGuid(), RoleId = role.Id, UserId = user.Id };
+        var userPermission = new UserPermission { Id = dbContext.CreateSequentialGuid(), UserId = user.Id, Permission = Permissions.Users.Read };
+        dbContext.Roles.Add(role);
+        dbContext.RolePermissions.Add(rolePermission);
+        dbContext.UserRoles.Add(userRole);
+        dbContext.UserPermissions.Add(userPermission);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        (await Send(subject)).Value.Permissions.Should().BeEquivalentTo([Permissions.Countries.Read, Permissions.Users.Read]);
+
+        // act
+        var entity = new SoftDeletableEntity[] { role, rolePermission, userRole, userPermission }.Single(x => x.GetType().Name == deleted);
+        entity.SetDeletedAndModifiedBy(SystemLabels.System, on: DateTime.UtcNow);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await Send(subject)).Value.Permissions.Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task GetCurrentUserRequestSend_AdministratorRoleGivenAndTakenAway_AllThenNoPermissions()
+    {
+        // arrange
+        const string subject = "administrator";
+        await using var scope = ServiceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var user = await AddUser(dbContext, subject);
+        var userRole = new UserRole { Id = dbContext.CreateSequentialGuid(), RoleId = SystemRoles.Administrator.Id, UserId = user.Id };
+        dbContext.UserRoles.Add(userRole);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        (await Send(subject)).Value.Permissions.Should().BeEquivalentTo(Permissions.All);
+
+        // act
+        userRole.SetDeletedAndModifiedBy(SystemLabels.System, on: DateTime.UtcNow);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await Send(subject)).Value.Permissions.Should().BeEmpty();
     }
 
     [Fact]
@@ -50,6 +114,15 @@ public class GetCurrentUserRequestHandlerTests(SeededAppDatabase testDatabase) :
     {
         await Link("another-issuer", TestUsers.User01Active);
         (await Send("another-issuer", issuer: "https://another-issuer.test/")).Error.Should().BeOfType<UserNotRegisteredError>();
+    }
+
+    private static async Task<User> AddUser(IApplicationDbContext dbContext, string subject)
+    {
+        var user = new User { Id = dbContext.CreateSequentialGuid(), Username = $"user-{subject}" };
+        dbContext.Users.Add(user);
+        dbContext.UserIdentities.Add(new UserIdentity { Id = dbContext.CreateSequentialGuid(), Issuer = Issuer, Subject = subject, UserId = user.Id });
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return user;
     }
 
     private async Task Link(string subject, User user)
