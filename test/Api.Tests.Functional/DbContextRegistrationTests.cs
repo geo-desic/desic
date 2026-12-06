@@ -1,0 +1,95 @@
+using AwesomeAssertions;
+using Desic.Infrastructure.Data;
+using Desic.Testing.Integration.Http;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Desic.Api.Tests.Functional;
+
+// the api's own registration, which the other functional tests replace with one for their test database (no connection is opened here)
+public sealed class DbContextRegistrationTests : IDisposable
+{
+    private const string ConnectionStringSqlite = "Data Source=registration-test.db";
+    private const string ConnectionStringSqlServer = "Server=registration-test;Database=Desic;User ID=replaced;Password=replaced";
+
+    private readonly WebApplicationFactory<Program> _factory = new();
+
+    [Fact]
+    public void ApplicationDbContext_Sqlite_UsesSqliteConnectionString()
+    {
+        // arrange
+        using var scope = CreateScope(("DbProvider", "Sqlite"));
+
+        // act
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // assert
+        context.Database.IsSqlite().Should().BeTrue();
+        context.Database.GetConnectionString().Should().Be(ConnectionStringSqlite);
+    }
+
+    [Fact]
+    public void ApplicationDbContext_SqlServer_ConnectsAsApiUser()
+    {
+        // arrange
+        const string password = "api-password";
+        using var scope = CreateScope(("DbProvider", "SqlServer"), ("Databases:Application:SqlServer:Api:ConnectionBehavior:Password", password));
+
+        // act
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // assert
+        context.Database.IsSqlServer().Should().BeTrue();
+        var connection = new SqlConnectionStringBuilder(context.Database.GetConnectionString());
+        connection.DataSource.Should().Be("registration-test");
+        connection.InitialCatalog.Should().Be("Desic");
+        connection.UserID.Should().Be("api"); // the restricted database user (appsettings.json)
+        connection.Password.Should().Be(password);
+    }
+
+    [Fact]
+    public void ApplicationDbContext_UnsupportedDbProvider_Throws()
+    {
+        // arrange
+        using var scope = CreateScope(("DbProvider", "Unsupported"));
+
+        // act
+        var act = () => scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // assert
+        act.Should().Throw<NotSupportedException>().WithMessage("*Unsupported");
+    }
+
+    [Theory]
+    [InlineData(null, false)] // sensitive data must not be logged by default
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    public void ApplicationDbContext_EnableSensitiveDataLogging_OnlyWhenConfigured(string? configured, bool expected)
+    {
+        // arrange
+        (string, string)[] settings = configured == null ? [] : [("Databases:Application:EnableSensitiveDataLogging", configured)];
+        using var scope = CreateScope([("DbProvider", "Sqlite"), .. settings]);
+
+        // act
+        var options = scope.ServiceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>();
+
+        // assert
+        options.GetExtension<CoreOptionsExtension>().IsSensitiveDataLoggingEnabled.Should().Be(expected);
+    }
+
+    public void Dispose() => _factory.Dispose();
+
+    private IServiceScope CreateScope(params (string Key, string Value)[] settings)
+        => _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production"); // only appsettings.json and the settings below (no development settings or user secrets)
+            foreach (var (key, value) in TestTokens.Configuration) builder.UseSetting(key, value); // startup requires authentication settings
+            builder.UseSetting("ConnectionStrings:Sqlite", ConnectionStringSqlite);
+            builder.UseSetting("ConnectionStrings:SqlServer", ConnectionStringSqlServer);
+            foreach (var (key, value) in settings) builder.UseSetting(key, value);
+        }).Services.CreateScope();
+}
