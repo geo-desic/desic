@@ -63,6 +63,25 @@ public class AuthenticationTests(SeededAppDatabase testDatabase, ITestOutputHelp
         response.Content.Type.Should().Be(expectedProblemType);
     }
 
+    [Theory]
+    [InlineData(null)] // no subject claim
+    [InlineData(" ")]
+    public async Task Request_ValidTokenWithoutSubject_Status403WithProblemDetails(string? subject)
+    {
+        // arrange
+        var request = new FluentHttpRequest(HttpMethod.Get, RequestUri).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+
+        // act
+        var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+
+        // assert
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        response.Content.Should().NotBeNull();
+        response.Content.Status.Should().Be((int)HttpStatusCode.Forbidden);
+        response.Content.Detail.Should().Be("The access token does not identify a user");
+        response.Content.Type.Should().NotBe(ProblemTypes.UserNotRegistered); // registering would not help
+    }
+
     private async Task<HttpStatusCode> SendWithToken(string token)
     {
         var request = new FluentHttpRequest(HttpMethod.Get, RequestUri).SetAuthorizationHeader("Bearer", token);

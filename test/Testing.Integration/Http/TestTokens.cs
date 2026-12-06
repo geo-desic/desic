@@ -26,13 +26,14 @@ public static class TestTokens
         ["Authentication:Schemes:Bearer:SigningKeys:0:Value"] = Convert.ToBase64String(_key),
     };
 
-    public static string Create(string subject = SubjectActiveUser, string audience = Audience, string issuer = Issuer, DateTime? expires = null, byte[]? key = null)
+    // subject null: the token has no subject claim
+    public static string Create(string? subject = SubjectActiveUser, string audience = Audience, string issuer = Issuer, DateTime? expires = null, byte[]? key = null)
     {
         var expiresOn = expires ?? DateTime.UtcNow.AddHours(1);
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Audience = audience,
-            Claims = new Dictionary<string, object> { [JwtRegisteredClaimNames.Sub] = subject },
+            Claims = subject == null ? null : new Dictionary<string, object> { [JwtRegisteredClaimNames.Sub] = subject },
             Expires = expiresOn,
             IssuedAt = expiresOn.AddHours(-2),
             Issuer = issuer,
