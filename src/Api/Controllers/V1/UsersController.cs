@@ -31,8 +31,7 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)] // body only with "Prefer: return=representation"
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -48,10 +47,10 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
         var value = resultCreate.Value;
         _logger.LogDebug(LogEvents.CreateUser, $"Adding '{Headers.Keys.EntityId}' response header with value {{{nameof(Headers.Keys.EntityId)}}}", value.Id);
         HttpContext.AddResponseHeaderEntityId(value.Id);
-        if (value.Model != null)
-        {
-            return CreatedAtAction(nameof(Get), new { id = value.Id }, value.Model);
-        }
-        return NoContent();
+        // 201 with a path-only (relative) Location (e.g. /v1/Users/{id}), resolved by the client against the request uri, so the api
+        // never needs to know its public scheme/host (which differ behind tls terminating proxies, ingresses and gateways);
+        // the body is only included when requested ("Prefer: return=representation"), otherwise it is empty
+        var location = Url.Action(nameof(Get), new { id = value.Id });
+        return Created(location, value.Model);
     }
 }
