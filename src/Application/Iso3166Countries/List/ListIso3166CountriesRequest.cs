@@ -4,6 +4,9 @@ using DispatchR.Abstractions.Send;
 
 namespace Desic.Application.Iso3166Countries.List;
 
-public sealed class ListIso3166CountriesRequest : FilterableOrderableListRequest<Iso3166CountriesFilter, Iso3166CountriesOrderingProperty>, IRequest<ListIso3166CountriesRequest, Task<Result<ListIso3166CountriesResult>>>
+public sealed record ListIso3166CountriesRequest : IRequest<ListIso3166CountriesRequest, Task<Result<ListIso3166CountriesResult>>>
 {
+    public Iso3166CountriesFilter Filter { get; init; } = new();
+    public OrderingMethod<Iso3166CountriesOrderingProperty> OrderingMethod { get; init; } = OrderingMethod<Iso3166CountriesOrderingProperty>.Default;
+    public Pagination Pagination { get; init; } = new();
 }

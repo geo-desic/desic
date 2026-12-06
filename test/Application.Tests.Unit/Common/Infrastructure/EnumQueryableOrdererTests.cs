@@ -72,8 +72,8 @@ public class EnumQueryableOrdererTests
         {
             OrderBy = [new() { Property = TestSourceOrderingProperty.Unique, Ascending = ascending }],
         };
-        if (additionalProperty1 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty1.Value });
-        if (additionalProperty2 != null) orderingMethod.OrderBy.Add(new() { Property = additionalProperty2.Value });
+        if (additionalProperty1 != null) orderingMethod = orderingMethod with { OrderBy = [.. orderingMethod.OrderBy, new() { Property = additionalProperty1.Value }] };
+        if (additionalProperty2 != null) orderingMethod = orderingMethod with { OrderBy = [.. orderingMethod.OrderBy, new() { Property = additionalProperty2.Value }] };
         var expected = GetItemsOrderedByUnique(ascending).ToList();
 
         // act

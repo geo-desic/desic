@@ -4,11 +4,11 @@ using System.ComponentModel;
 
 namespace Desic.Application.EntityTypes;
 
-public class EntityTypesFilter : Filter
+public sealed record EntityTypesFilter : Filter
 {
     [Description(Filters.DescriptionNonNullExact)]
-    public string? Key { get; set; }
+    public string? Key { get; init; }
 
     [Description(Filters.DescriptionNonNullExact)]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 }

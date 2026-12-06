@@ -17,10 +17,10 @@ public sealed class ListIso3166CountriesRequestHandler(ILogger<ListIso3166Countr
 
     public async Task<Result<ListIso3166CountriesResult>> Handle(ListIso3166CountriesRequest request, CancellationToken cancellationToken)
     {
-        request.Pagination.Sanitize(settings: GetRequestSanitizationSettings());
+        var pagination = request.Pagination.Sanitize(settings: GetRequestSanitizationSettings());
 
         var query = _dbContext.Iso3166Countries.ApplyFilter(filter: request.Filter).OrderBy(orderingMethod: request.OrderingMethod).SelectToView();
-        return await query.ToListResultAsync<Iso3166CountryView, ListIso3166CountriesResult>(pagination: request.Pagination, cancellationToken: cancellationToken);
+        return await query.ToListResultAsync<Iso3166CountryView, ListIso3166CountriesResult>(pagination: pagination, cancellationToken: cancellationToken);
     }
 
     private PaginationSanitizationSettings GetRequestSanitizationSettings() =>

@@ -93,7 +93,7 @@ public class ListIso3166CountriesRequestHandlerTests : InMemoryEfCoreDependencyT
             };
             if (property2 != null && ascending2.HasValue)
             {
-                orderingMethod.OrderBy.Add(new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value });
+                orderingMethod = orderingMethod with { OrderBy = [.. orderingMethod.OrderBy, new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value }] };
             }
         }
         var expected = new Result<ListIso3166CountriesResult>(new ListIso3166CountriesResult
@@ -113,7 +113,7 @@ public class ListIso3166CountriesRequestHandlerTests : InMemoryEfCoreDependencyT
                 StartIndex = 0,
             },
         };
-        if (orderingMethod != null) request.OrderingMethod = orderingMethod;
+        if (orderingMethod != null) request = request with { OrderingMethod = orderingMethod };
 
         // act
         var result = await handler.Handle(request, cancellationToken: TestContext.Current.CancellationToken);

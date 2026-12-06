@@ -4,23 +4,23 @@ using System.ComponentModel;
 
 namespace Desic.Application.Iso3166Countries;
 
-public class Iso3166CountriesFilter : Filter
+public sealed record Iso3166CountriesFilter : Filter
 {
     [Description(Filters.DescriptionNonNullExact)]
-    public string? Alpha2 { get; set; }
+    public string? Alpha2 { get; init; }
 
     [Description(Filters.DescriptionNonNullExact)]
-    public string? Alpha3 { get; set; }
+    public string? Alpha3 { get; init; }
 
     [Description(Filters.DescriptionNonNullExact)]
-    public Guid? Id { get; set; }
+    public Guid? Id { get; init; }
 
     [Description(Filters.DescriptionNonNullExact)]
-    public int? IsoId { get; set; }
+    public int? IsoId { get; init; }
 
     [Description(Filters.DescriptionNonNullExact)]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     [Description(Filters.DescriptionNonNullStringContains)]
-    public string? NameContains { get; set; }
+    public string? NameContains { get; init; }
 }

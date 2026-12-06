@@ -27,7 +27,7 @@ public class PaginationExtensionsTests
     [InlineData(0, 0, -1, 0, 5, false, false)]  // startIndex = -1                          ====> update to 0
     [InlineData(0, 0, 0, -1, 5, false, false)]  // count = -1 < 0                           ====> update to 0
     [InlineData(0, 0, 0, 0, 0, true, false)]    // includeTotalCount when it is not allowed ====> change to false
-    public void Sanitize_SpecifiedData_ExpectedUpdatesAndLoggedMessages(int expectedStartIndex, int expectedCount, int startIndex, int count, int maximumAllowedCount, bool includeTotalCount, bool includeTotalCountAllowed)
+    public void Sanitize_SpecifiedData_ExpectedSanitizedCopyAndLoggedMessages(int expectedStartIndex, int expectedCount, int startIndex, int count, int maximumAllowedCount, bool includeTotalCount, bool includeTotalCountAllowed)
     {
         // arrange
         var expectedIncludeTotalCount = includeTotalCount && includeTotalCountAllowed;
@@ -50,12 +50,12 @@ public class PaginationExtensionsTests
         };
 
         // act
-        PaginationExtensions.Sanitize(source: source, settings: settings);
+        var result = PaginationExtensions.Sanitize(source: source, settings: settings);
 
         // assert
-        source.Count.Should().Be(expectedCount);
-        source.IncludeTotalCount.Should().Be(expectedIncludeTotalCount);
-        source.StartIndex.Should().Be(expectedStartIndex);
+        result.Count.Should().Be(expectedCount);
+        result.IncludeTotalCount.Should().Be(expectedIncludeTotalCount);
+        result.StartIndex.Should().Be(expectedStartIndex);
         _logger.LogMessageExists(LogMessagePatternNegativeOffset, eventId: settings.LogEventId.Id).Should().Be(expectedLogMessageNegativeOffset);
         _logger.LogMessageExists(LogMessagePatternNegativeCount, eventId: settings.LogEventId.Id).Should().Be(expectedLogMessageNegativeCount);
         _logger.LogMessageExists(LogMessagePatternCountGreaterThanMaximum, eventId: settings.LogEventId.Id).Should().Be(expectedLogMessageCountGreaterThanMaximum);

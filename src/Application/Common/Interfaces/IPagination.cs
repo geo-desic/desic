@@ -2,7 +2,7 @@
 
 public interface IPagination
 {
-    int Count { get; set; }
-    bool IncludeTotalCount { get; set; }
-    int StartIndex { get; set; }
+    int Count { get; }
+    bool IncludeTotalCount { get; }
+    int StartIndex { get; }
 }

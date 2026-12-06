@@ -12,27 +12,14 @@ public static class OrderingMethodFromQueryExtensions
             result = OrderingMethod<T>.Default;
             return true;
         }
-        // source.OrderBy.Count controls the number of items in the result regardless of source.Asc.Count
-        var count = source.OrderBy.Count;
-        result = new();
-        List<bool> itemsAsc;
-        if (source.Asc.Count > count) return false; // non-sensical case, do not attempt conversion
-        else
+        // source.OrderBy.Count controls the number of items in the result; more Asc values than OrderBy values is non-sensical, so no conversion is attempted
+        if (source.Asc.Count > source.OrderBy.Count)
         {
-            itemsAsc = [.. source.Asc];
-            if (source.Asc.Count < count)
-            {
-                // all missing items will be added as true (ascending)
-                for (var i = 0; i < count - source.Asc.Count; ++i)
-                {
-                    itemsAsc.Add(true);
-                }
-            }
+            result = new();
+            return false;
         }
-        for (var i = 0; i < count; ++i)
-        {
-            result.OrderBy.Add(new() { Ascending = itemsAsc[i], Property = source.OrderBy[i] });
-        }
+        // any missing Asc values are true (ascending)
+        result = new() { OrderBy = [.. source.OrderBy.Select((property, i) => new OrderBy<T> { Ascending = i < source.Asc.Count ? source.Asc[i] : true, Property = property })] };
         return true;
     }
 }

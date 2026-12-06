@@ -86,7 +86,7 @@ public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<
             };
             if (property2 != null && ascending2.HasValue)
             {
-                orderingMethod.OrderBy.Add(new OrderBy<EntityTypesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value });
+                orderingMethod = orderingMethod with { OrderBy = [.. orderingMethod.OrderBy, new OrderBy<EntityTypesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value }] };
             }
         }
         var expected = new Result<ListEntityTypesResult>(new ListEntityTypesResult
@@ -106,7 +106,7 @@ public class ListEntityTypesRequestHandlerTests : InMemoryEfCoreDependencyTests<
                 StartIndex = 0,
             },
         };
-        if (orderingMethod != null) request.OrderingMethod = orderingMethod;
+        if (orderingMethod != null) request = request with { OrderingMethod = orderingMethod };
 
         // act
         var result = await handler.Handle(request, cancellationToken: TestContext.Current.CancellationToken);

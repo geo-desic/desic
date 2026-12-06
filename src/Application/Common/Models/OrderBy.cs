@@ -2,8 +2,8 @@
 
 namespace Desic.Application.Common.Models;
 
-public class OrderBy<T> : IOrderBy<T> where T : struct, Enum
+public sealed record OrderBy<T> : IOrderBy<T> where T : struct, Enum
 {
-    public bool Ascending { get; set; } = true;
-    public T Property { get; set; }
+    public bool Ascending { get; init; } = true;
+    public T Property { get; init; }
 }

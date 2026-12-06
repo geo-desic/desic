@@ -17,10 +17,10 @@ public sealed class ListEntityTypesRequestHandler(ILogger<ListEntityTypesRequest
 
     public async Task<Result<ListEntityTypesResult>> Handle(ListEntityTypesRequest request, CancellationToken cancellationToken)
     {
-        request.Pagination.Sanitize(settings: GetRequestSanitizationSettings());
+        var pagination = request.Pagination.Sanitize(settings: GetRequestSanitizationSettings());
 
         var query = _dbContext.EntityTypes.ApplyFilter(filter: request.Filter).OrderBy(orderingMethod: request.OrderingMethod).SelectToModel();
-        return await query.ToListResultAsync<EntityTypeModel, ListEntityTypesResult>(pagination: request.Pagination, cancellationToken: cancellationToken);
+        return await query.ToListResultAsync<EntityTypeModel, ListEntityTypesResult>(pagination: pagination, cancellationToken: cancellationToken);
     }
 
     private PaginationSanitizationSettings GetRequestSanitizationSettings() =>

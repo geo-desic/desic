@@ -293,7 +293,7 @@ public class QueryableExtensionsTests
             };
             if (property2.HasValue && ascending2.HasValue)
             {
-                orderingMethod.OrderBy.Add(new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value });
+                orderingMethod = orderingMethod with { OrderBy = [.. orderingMethod.OrderBy, new OrderBy<Iso3166CountriesOrderingProperty> { Ascending = ascending2.Value, Property = property2.Value }] };
             }
         }
         else
