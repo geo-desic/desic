@@ -21,8 +21,8 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserModel>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
     {
+        // attaches the user id to every log written while handling the request (including the handler's)
         using var loggerScope = _logger.BeginScope("UserId:{UserId}", id);
-        _logger.LogInformation(LogEvents.GetUser, $"{nameof(UsersController)}.{nameof(Get)}({{{nameof(id)}}})", id);
 
         var request = new GetUserByIdRequest { Id = id };
         var result = await _mediator.Send(request, cancellationToken);
@@ -38,14 +38,11 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserModel>> Create([FromBody] CreateUser user, [FromHeader(Name = Headers.Keys.Prefer)] string? preferHeaderValue, CancellationToken cancellationToken)
     {
-        using var loggerScope = _logger.BeginScope($"{nameof(CreateUser)}{nameof(CreateUser.Username)}:{{{nameof(CreateUser)}{nameof(CreateUser.Username)}}}", user.Username);
-        _logger.LogInformation(LogEvents.CreateUser, $"{nameof(UsersController)}.{nameof(Create)}({nameof(user)}, {{{nameof(preferHeaderValue)}}})", preferHeaderValue);
-
         var request = new CreateUserRequest { Model = user, ReturnRepresentation = Headers.Values.IsPreferRepresentation(preferHeaderValue) };
         var resultCreate = await _mediator.Send(request, cancellationToken);
         if (resultCreate.IsFailure) return Problem(resultCreate.Error);
         var value = resultCreate.Value;
-        _logger.LogDebug(LogEvents.CreateUser, $"Adding '{Headers.Keys.EntityId}' response header with value {{{nameof(Headers.Keys.EntityId)}}}", value.Id);
+        _logger.LogDebug(LogEvents.CreateUser, "Adding {HeaderName} response header with value {EntityId}", Headers.Keys.EntityId, value.Id);
         HttpContext.AddResponseHeaderEntityId(value.Id);
         // 201 with a path-only (relative) Location (e.g. /v1/Users/{id}), resolved by the client against the request uri, so the api
         // never needs to know its public scheme/host (which differ behind tls terminating proxies, ingresses and gateways);

@@ -22,9 +22,6 @@ public class Iso3166CountriesController(ILogger<Iso3166CountriesController> logg
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ListIso3166CountriesResult>> List([FromQuery] Pagination pagination, [FromQuery] Iso3166CountriesFilter filter, [FromQuery] OrderingMethodFromQuery<Iso3166CountriesOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)
     {
-        using var loggerScope = _logger.BeginScope($"{nameof(Pagination)}{nameof(Pagination.Count)}:{{{nameof(Pagination)}{nameof(Pagination.Count)}}}; {nameof(Pagination)}{nameof(Pagination.StartIndex)}:{{{nameof(Pagination)}{nameof(Pagination.StartIndex)}}}; {nameof(Pagination)}{nameof(Pagination.IncludeTotalCount)}:{{{nameof(Pagination)}{nameof(Pagination.IncludeTotalCount)}}}", pagination.Count, pagination.StartIndex, pagination.IncludeTotalCount);
-        _logger.LogInformation(LogEvents.ListIso3166Countries, $"{nameof(Iso3166CountriesController)}.{nameof(List)}({nameof(Pagination)}, {nameof(Iso3166CountriesFilter)}, {nameof(OrderingMethodFromQuery<>)})");
-
         var orderingMethod = ConvertOrderingMethod(orderingMethodFromQuery, out var problemResult, _logger, LogEvents.ListIso3166Countries);
         if (orderingMethod == null) return problemResult!;
 
