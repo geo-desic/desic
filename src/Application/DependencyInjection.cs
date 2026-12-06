@@ -1,5 +1,4 @@
 ﻿using Desic.Application.Common.Behaviors;
-using Desic.Shared.Mediator;
 using DispatchR.Extensions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +11,7 @@ public static class DependencyInjection
         => services
             .AddDispatchR(options =>
             {
-                options.Assemblies.AddRange([typeof(IAssemblyReference).Assembly, typeof(Shared.IAssemblyReference).Assembly]);
+                options.Assemblies.Add(typeof(IAssemblyReference).Assembly);
                 options.RegisterPipelines = true;
                 options.PipelineOrder = [typeof(LoggingBehavior<,>), typeof(ValidationBehavior<,>)];
             })

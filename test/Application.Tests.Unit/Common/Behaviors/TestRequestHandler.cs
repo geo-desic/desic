@@ -1,6 +1,6 @@
 ﻿using DispatchR.Abstractions.Send;
 
-namespace Desic.Shared.Tests.Unit.Mediator;
+namespace Desic.Application.Tests.Unit.Common.Behaviors;
 
 public sealed class TestRequestHandler : IRequestHandler<TestRequest, Task<TestResponse>>
 {

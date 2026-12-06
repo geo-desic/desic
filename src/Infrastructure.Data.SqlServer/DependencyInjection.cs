@@ -1,5 +1,4 @@
-﻿using DispatchR.Extensions;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Desic.Infrastructure.Data.SqlServer;
@@ -10,7 +9,7 @@ public static class DependencyInjection
     {
         services.AddOptions<InitializeApplicationDatabaseOptions>().BindConfiguration(ConfigKeys.SectionInitialization).ValidateDataAnnotations().ValidateOnStart();
         services
-            .AddDispatchR(typeof(IAssemblyReference).Assembly)
+            .AddScoped<ApplicationDatabaseInitializer>()
             .ConfigureApplicationDbContextForSqlServer(connectionString: connectionString ?? config.GetValue("connection", config.GetConnectionString(DbProviders.SqlServer)), setMigrationsAssembly: config.GetValue(ApplicationDatabaseConfigKeys.MigrationsEnabled, true), useSeeding: config.GetValue(ApplicationDatabaseConfigKeys.SeedingEnabled, false));
         return services;
     }

@@ -1,4 +1,4 @@
-﻿namespace Desic.Shared.Tests.Unit.Mediator;
+﻿namespace Desic.Application.Tests.Unit.Common.Behaviors;
 
 public class TestResponse
 {

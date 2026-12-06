@@ -51,9 +51,9 @@ Clean Architecture with strict layer dependencies (Domain ← Application ← In
 Projects under `src/`:
 - **Domain** — entities and domain rules. Entities derive from `BaseEntity` → `CreatableEntity` → `ModifiableEntity` → `SoftDeletableEntity`. `SystemEntityTypes.cs` is the central registry of entity types.
 - **Application** — use cases, organized by **vertical slice** (e.g. `Users/Create/`, `Iso3166Countries/List/`). Each slice typically has a `*Request`, `*RequestHandler`, `*Result`, `*RequestValidator` (plus a model `*Validator` where there is a model), and a model class. Application models are suffixed `Model` (e.g. `UserModel`) so they don't clash with the Domain entities (`User`); the Api strips the suffix from OpenAPI schema names (`OpenApiSchemaReferenceIds`). Defines `IApplicationDbContext` and the pagination/ordering/filtering infrastructure in `Common/`.
-- **Infrastructure** — `ApplicationDbContext`, EF Core entity configurations (`Data/Configurations/`), seeding. Provider-agnostic.
-- **Infrastructure.Data.Providers / .Sqlite / .SqlServer** — provider-specific concerns. `Infrastructure.Data.Providers` is the single place that binds `ApplicationDbContext` to a provider (`AddApplicationDbContext` / `UseApplicationDbProvider`: `UseSqlite`/`UseSqlServer` + the EF exception processor); the Api, the provider libraries and the test hosts all go through it. Each provider library holds its own EF Core migrations (and, for SqlServer, database initialization). To add a new database provider, add a case to that switch and create a parallel `Infrastructure.Data.<Provider>` library for its migrations.
-- **Shared** — cross-cutting helpers, including the `Mediator/` pipeline behaviors (e.g. `LoggingBehavior`) and `GuidExtensions` (sequential GUID generation).
+- **Infrastructure** — `ApplicationDbContext`, EF Core entity configurations (`Data/Configurations/`), seeding (`ApplicationDatabaseSeeder` running per-table seeders, invoked by EF Core `UseSeeding`/`UseAsyncSeeding`). Provider-agnostic.
+- **Infrastructure.Data.Providers / .Sqlite / .SqlServer** — provider-specific concerns. `Infrastructure.Data.Providers` is the single place that binds `ApplicationDbContext` to a provider (`AddApplicationDbContext` / `UseApplicationDbProvider`: `UseSqlite`/`UseSqlServer` + the EF exception processor); the Api, the provider libraries and the test hosts all go through it. Each provider library holds its own EF Core migrations (and, for SqlServer, database initialization: `ApplicationDatabaseInitializer`). To add a new database provider, add a case to that switch and create a parallel `Infrastructure.Data.<Provider>` library for its migrations.
+- **Shared** — cross-cutting helpers, e.g. `GuidExtensions` (sequential GUID generation).
 - **Api** — ASP.NET Core controllers (`Controllers/V1/`), DTOs, health checks, startup background service. Controllers are thin: they build a request and call `_mediator.Send(...)`.
 - **ServiceDefaults** — shared Aspire service configuration (telemetry, health, resilience).
 - **AppHost** — Aspire orchestration host (see "Running the application").
@@ -62,10 +62,10 @@ Projects under `src/`:
 
 ### Mediator (DispatchR)
 
-This project uses **DispatchR**, not MediatR (MediatR was removed; do not reintroduce it). The signatures differ:
+This project uses **DispatchR**, not MediatR (MediatR was removed; do not reintroduce it). It is only for Application use cases (registered once, by `AddApplication`); infrastructure plumbing such as seeding, csv resource reading and database initialization uses plain injected services instead. The signatures differ:
 - Requests implement `IRequest<TRequest, TResponse>` where `TResponse` is the **full** return type, e.g. `IRequest<CreateUserRequest, Task<Result<CreateUserResult>>>`.
 - Handlers implement `IRequestHandler<TRequest, Task<Result<...>>>` with `Handle(TRequest request, CancellationToken ct)`.
-- Pipeline behaviors implement `IPipelineBehavior<TRequest, Task<TResponse>>` and chain via a `NextPipeline` property (not a `next` delegate). Order is set in `Application/DependencyInjection.cs` via `options.PipelineOrder`.
+- Pipeline behaviors (`Application/Common/Behaviors/`: `LoggingBehavior`, `ValidationBehavior`) implement `IPipelineBehavior<TRequest, Task<TResponse>>` and chain via a `NextPipeline` property (not a `next` delegate). Order is set in `Application/DependencyInjection.cs` via `options.PipelineOrder`.
 
 ### Result pattern
 

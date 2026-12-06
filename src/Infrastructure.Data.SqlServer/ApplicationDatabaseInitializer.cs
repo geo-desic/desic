@@ -1,5 +1,4 @@
 ﻿using Desic.Shared.Data;
-using DispatchR.Abstractions.Send;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -10,15 +9,17 @@ using Microsoft.SqlServer.Management.Smo;
 
 namespace Desic.Infrastructure.Data.SqlServer;
 
-public sealed class InitializeApplicationDatabaseRequestHandler(IConfiguration config, IOptions<InitializeApplicationDatabaseOptions> options, ILogger<InitializeApplicationDatabaseRequestHandler> logger) : IRequestHandler<InitializeApplicationDatabaseRequest, Task>
+// creates and configures the application database (containment, schema, users and their privileges) on the server; requires server-level permissions
+public sealed class ApplicationDatabaseInitializer(IConfiguration config, IOptions<InitializeApplicationDatabaseOptions> options, ILogger<ApplicationDatabaseInitializer> logger)
 {
     private readonly IConfiguration _config = config;
     private bool _contained;
     private string? _databaseName;
-    private readonly ILogger<InitializeApplicationDatabaseRequestHandler> _logger = logger ?? NullLogger<InitializeApplicationDatabaseRequestHandler>.Instance;
+    private readonly ILogger<ApplicationDatabaseInitializer> _logger = logger ?? NullLogger<ApplicationDatabaseInitializer>.Instance;
     private readonly InitializeApplicationDatabaseOptions _options = options.Value;
 
-    public async Task Handle(InitializeApplicationDatabaseRequest request, CancellationToken cancellationToken)
+    // databaseName overrides the configured name (InitializeApplicationDatabaseOptions.Name)
+    public async Task InitializeAsync(string connectionString, string? databaseName = null, CancellationToken cancellationToken = default)
     {
         if (!_options.Enabled ?? false)
         {
@@ -26,9 +27,9 @@ public sealed class InitializeApplicationDatabaseRequestHandler(IConfiguration c
             return;
         }
 
-        _databaseName = request.DatabaseName ?? _options.Name ?? throw new InvalidOperationException("Database name is not specified in options or method parameters");
+        _databaseName = databaseName ?? _options.Name ?? throw new InvalidOperationException("Database name is not specified in options or method parameters");
 
-        using var connection = await GetConnection(request.ConnectionString, cancellationToken);
+        using var connection = await GetConnection(connectionString, cancellationToken);
         var serverConnection = new ServerConnection(connection);
         var server = new Server(serverConnection);
 

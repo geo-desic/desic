@@ -1,8 +1,12 @@
 ﻿using Desic.Application.Common.Interfaces;
 using Desic.Infrastructure.Common;
 using Desic.Infrastructure.Data;
+using Desic.Infrastructure.Data.EntityTypes;
 using Desic.Infrastructure.Data.Interceptors;
-using DispatchR.Extensions;
+using Desic.Infrastructure.Data.Iso3166Countries;
+using Desic.Infrastructure.Data.Labels;
+using Desic.Infrastructure.Data.Resources;
+using Desic.Infrastructure.Data.Test.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -16,9 +20,19 @@ public static class DependencyInjection
         services
             .AddApplicationDbContextInterceptors()
             .AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>())
-            .AddDispatchR(typeof(IAssemblyReference).Assembly);
+            .AddApplicationDatabaseSeeding();
         return services;
     }
+
+    // run by EF Core seeding (see DbContextOptionsBuilderExtensions.UseApplicationDbContextSeeding); scoped like the ApplicationDbContext they use
+    private static IServiceCollection AddApplicationDatabaseSeeding(this IServiceCollection services)
+        => services
+            .AddSingleton<CsvResourceReader>()
+            .AddScoped<ApplicationDatabaseSeeder>()
+            .AddScoped<EntityTypesSeeder>()
+            .AddScoped<Iso3166CountriesSeeder>()
+            .AddScoped<LabelsSeeder>()
+            .AddScoped<TestUsersSeeder>();
 
     // the services the ApplicationDbContext interceptors depend on (see DbContextOptionsBuilderExtensions.UseApplicationDbContextInterceptors);
     // TryAdd so hosts can register their own implementations (e.g. an authenticated-user aware ICurrentActor, or a fake TimeProvider) beforehand

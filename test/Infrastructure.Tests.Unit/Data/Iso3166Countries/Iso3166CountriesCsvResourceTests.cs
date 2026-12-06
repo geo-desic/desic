@@ -10,14 +10,14 @@ namespace Desic.Infrastructure.Tests.Unit.Data.Iso3166Countries;
 /// <summary>
 /// Reads the real embedded iso-3166-countries.csv resource to verify the CsvHelper (source generated) mapping.
 /// </summary>
-public class Iso3166CountriesResourceStreamRequestHandlerTests
+public class Iso3166CountriesCsvResourceTests
 {
-    private readonly FakeLogger<CsvResourceStreamRequestHandler<Iso3166Country>> _logger = new();
+    private readonly FakeLogger<CsvResourceReader> _logger = new();
 
     private const int ExpectedRecordCount = 249;
 
     [Fact]
-    public async Task Handle_EmbeddedResource_ExpectedRecordCount()
+    public async Task Read_EmbeddedResource_ExpectedRecordCount()
     {
         // act
         var records = await ReadAllRecords();
@@ -30,7 +30,7 @@ public class Iso3166CountriesResourceStreamRequestHandlerTests
     [InlineData(4, "af", "afg", "Afghanistan")] // first record
     [InlineData(68, "bo", "bol", "Bolivia, Plurinational State of")] // quoted value containing a comma
     [InlineData(840, "us", "usa", "United States of America")] // quoted value
-    public async Task Handle_EmbeddedResource_CsvColumnsMappedToExpectedProperties(int isoId, string alpha2, string alpha3, string name)
+    public async Task Read_EmbeddedResource_CsvColumnsMappedToExpectedProperties(int isoId, string alpha2, string alpha3, string name)
     {
         // act
         var records = await ReadAllRecords();
@@ -43,7 +43,7 @@ public class Iso3166CountriesResourceStreamRequestHandlerTests
     }
 
     [Fact]
-    public async Task Handle_EmbeddedResource_InheritedEntityMembersNotMapped()
+    public async Task Read_EmbeddedResource_InheritedEntityMembersNotMapped()
     {
         // act
         var records = await ReadAllRecords();
@@ -66,7 +66,7 @@ public class Iso3166CountriesResourceStreamRequestHandlerTests
     [InlineData(638, "Réunion")]
     [InlineData(652, "Saint Barthélemy")]
     [InlineData(792, "Türkiye")]
-    public async Task Handle_EmbeddedResource_NonAsciiNamesDecodedCorrectly(int isoId, string name)
+    public async Task Read_EmbeddedResource_NonAsciiNamesDecodedCorrectly(int isoId, string name)
     {
         // act
         var records = await ReadAllRecords();
@@ -77,14 +77,9 @@ public class Iso3166CountriesResourceStreamRequestHandlerTests
 
     private async Task<List<Iso3166Country>> ReadAllRecords()
     {
-        var handler = new Iso3166CountriesResourceStreamRequestHandler(logger: _logger);
-        var request = new Iso3166CountriesResourceStreamRequest
-        {
-            Assembly = typeof(Infrastructure.IAssemblyReference).Assembly,
-            ResourceName = SeedIso3166CountriesRequestHandler.CsvResourceName,
-        };
+        var reader = new CsvResourceReader(logger: _logger);
         var records = new List<Iso3166Country>();
-        await foreach (var item in handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken))
+        await foreach (var item in reader.ReadAsync<Iso3166Country>(typeof(Infrastructure.IAssemblyReference).Assembly, Iso3166CountriesSeeder.CsvResourceName, cancellationToken: TestContext.Current.CancellationToken))
         {
             records.Add(item);
         }

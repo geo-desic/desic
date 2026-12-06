@@ -1,7 +1,6 @@
 ﻿using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Providers;
 using Desic.Infrastructure.Data.SqlServer;
-using DispatchR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -53,13 +52,8 @@ public sealed class SeededAppDatabaseTemplateSqlServerLocal(string connectionStr
         using var scope = host.Services.CreateScope();
 
         // create/initialize the database
-        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        var request = new InitializeApplicationDatabaseRequest
-        {
-            ConnectionString = _connectionStringInitialization,
-            DatabaseName = _databaseName,
-        };
-        await mediator.Send(request: request, cancellationToken: default);
+        var initializer = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseInitializer>();
+        await initializer.InitializeAsync(connectionString: _connectionStringInitialization, databaseName: _databaseName);
         Console.WriteLine($"Successfully initialized database: {_databaseName}");
 
         _contained = await SqlServerOperations.IsContained(_connectionStringInitialization, _databaseName);

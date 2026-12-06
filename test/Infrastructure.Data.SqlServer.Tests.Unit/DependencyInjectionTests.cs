@@ -1,5 +1,4 @@
 using AwesomeAssertions;
-using DispatchR.Abstractions.Send;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -29,13 +28,12 @@ public class DependencyInjectionTests
         serviceCollection.AddSqlServerInfrastructure(config: configuration, connectionString: explicitConnectionString);
 
         // assert
-        serviceCollection.SingleOrDefault(d => d.ServiceType == typeof(IRequestHandler<InitializeApplicationDatabaseRequest, Task>)).Should().NotBeNull();
         // service provider items
         var serviceProvider = serviceCollection.BuildServiceProvider();
         serviceProvider.GetService<IOptions<InitializeApplicationDatabaseOptions>>().Should().NotBeNull();
-        serviceProvider.GetService<IRequestHandler<InitializeApplicationDatabaseRequest, Task>>().Should().BeOfType<InitializeApplicationDatabaseRequestHandler>();
         // assert ApplicationDbContext is registered correctly
         using var scope = serviceProvider.CreateScope();
+        scope.ServiceProvider.GetService<ApplicationDatabaseInitializer>().Should().NotBeNull();
         using var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         context.Database.GetConnectionString().Should().StartWith(ConnectionString); // ef core adds some things to the connection string
         // the auditing interceptor is attached

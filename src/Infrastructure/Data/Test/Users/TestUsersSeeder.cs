@@ -1,36 +1,37 @@
 ﻿using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
+using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Users;
 using Desic.Domain.Users.Test;
-using DispatchR.Abstractions.Send;
+using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Desic.Infrastructure.Data.Test.Users;
 
-public sealed class SeedTestUsersRequestHandler(ApplicationDbContext context, ILogger<SeedTestUsersRequestHandler> logger) : IRequestHandler<SeedTestUsersRequest, Task<SeedTestUsersResult>>
+public sealed class TestUsersSeeder(ApplicationDbContext context, ILogger<TestUsersSeeder> logger)
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly ILogger<SeedTestUsersRequestHandler> _logger = logger;
+    private readonly ILogger<TestUsersSeeder> _logger = logger;
 
     private const int DefaultCount = 10;
     private const int LogEventId = LogEvents.SeedTestUsers;
 
-    public async Task<SeedTestUsersResult> Handle(SeedTestUsersRequest request, CancellationToken cancellationToken)
+    public async Task<SeedResult> SeedAsync(IReadOnlyMinimalEntity by, SeedApplicationDatabaseMethod method, int? count = null, CancellationToken cancellationToken = default)
     {
-        var result = new SeedTestUsersResult();
+        var result = new SeedResult();
         var dbSet = _context.Users;
         var query = dbSet.IgnoreSoftDeleteFilter(); // soft deleted rows are included since they still exist (and occupy keys)
         var tableName = nameof(_context.Users);
 
         var any = await query.AnyAsync(cancellationToken);
-        if (any && request.Method != SeedApplicationDatabaseMethod.Full)
+        if (any && method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
             return result;
         }
 
-        var items = await TestUsers.Generate(request.Count ?? DefaultCount, by: request.By, cancellationToken: cancellationToken).ToListAsync(cancellationToken: cancellationToken);
+        var items = await TestUsers.Generate(count ?? DefaultCount, by: by, cancellationToken: cancellationToken).ToListAsync(cancellationToken: cancellationToken);
         result.ReferenceCount = items.Count;
         if (!any) // fast method
         {

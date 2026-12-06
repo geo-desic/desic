@@ -1,27 +1,28 @@
 ﻿using Desic.Application.Common;
+using Desic.Application.Common.Infrastructure;
 using Desic.Domain.EntityTypes;
-using DispatchR.Abstractions.Send;
+using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Desic.Infrastructure.Data.EntityTypes;
 
-public sealed class SeedEntityTypesRequestHandler(ApplicationDbContext context, ILogger<SeedEntityTypesRequestHandler> logger) : IRequestHandler<SeedEntityTypesRequest, Task<SeedEntityTypesResult>>
+public sealed class EntityTypesSeeder(ApplicationDbContext context, ILogger<EntityTypesSeeder> logger)
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly ILogger<SeedEntityTypesRequestHandler> _logger = logger;
+    private readonly ILogger<EntityTypesSeeder> _logger = logger;
 
     private const int LogEventId = LogEvents.SeedEntityTypes;
 
-    public async Task<SeedEntityTypesResult> Handle(SeedEntityTypesRequest request, CancellationToken cancellationToken)
+    public async Task<SeedResult> SeedAsync(SeedApplicationDatabaseMethod method, CancellationToken cancellationToken = default)
     {
-        var result = new SeedEntityTypesResult();
+        var result = new SeedResult();
         var dbSet = _context.EntityTypes;
         var tableName = nameof(_context.EntityTypes);
 
         _context.ChangeTracker.Clear(); // the ChangeTracker does not work properly with the dbSet.ExecuteDeleteAsync below, so clear to make sure no existing tracked entities cause issues
         var any = await dbSet.AnyAsync(cancellationToken);
-        if (any && request.Method != SeedApplicationDatabaseMethod.Full)
+        if (any && method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
             return result;

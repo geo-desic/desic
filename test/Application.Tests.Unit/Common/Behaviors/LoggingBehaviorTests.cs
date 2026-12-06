@@ -1,9 +1,9 @@
 ﻿using AwesomeAssertions;
-using Desic.Shared.Mediator;
+using Desic.Application.Common.Behaviors;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace Desic.Shared.Tests.Unit.Mediator;
+namespace Desic.Application.Tests.Unit.Common.Behaviors;
 
 public class LoggingBehaviorTests
 {

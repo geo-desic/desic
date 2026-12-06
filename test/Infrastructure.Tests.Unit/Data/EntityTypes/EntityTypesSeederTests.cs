@@ -9,10 +9,10 @@ using Microsoft.Extensions.Logging.Testing;
 
 namespace Desic.Infrastructure.Tests.Unit.Data.EntityTypes;
 
-// note: the in memory sqlite provider used because the efcore one does not support DbSet<T>.ExecuteDelete which is used by the handler
-public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDependencyTests
+// note: the in memory sqlite provider used because the efcore one does not support DbSet<T>.ExecuteDelete which is used by the seeder
+public class EntityTypesSeederTests : ApplicationDbContextImSqliteDependencyTests
 {
-    private readonly FakeLogger<SeedEntityTypesRequestHandler> _logger = new();
+    private readonly FakeLogger<EntityTypesSeeder> _logger = new();
     private readonly Label _by = SystemLabels.System.ToEntity();
     private readonly DbSet<EntityType> _dbSet;
     private readonly EntityType _seededEntity = SystemEntityTypes.Unspecified.ToEntity();
@@ -20,7 +20,7 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     private const int LogEventId = LogEvents.SeedEntityTypes;
     private const string TableName = nameof(ApplicationDbContext.EntityTypes);
 
-    public SeedEntityTypesRequestHandlerTests()
+    public EntityTypesSeederTests()
     {
         _dbSet = DbContext.EntityTypes;
     }
@@ -28,15 +28,14 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     [Theory]
     [InlineData(SeedApplicationDatabaseMethod.Fast)]
     [InlineData(SeedApplicationDatabaseMethod.Full)]
-    public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
+    public async Task SeedAsync_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
     {
         // arrange
         var expected = ExpectedEntities();
-        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedEntityTypesRequest { By = _by, Method = method };
+        var seeder = new EntityTypesSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(method: method, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -48,16 +47,15 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
+    public async Task SeedAsync_SeedingMethodFastWithExistingEntity_SkipsSeeding()
     {
         // arrange
         // seed one so fast method should skip seeding altogether
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Fast };
+        var seeder = new EntityTypesSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(method: SeedApplicationDatabaseMethod.Fast, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
@@ -68,17 +66,16 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one that is already correct (i.e. does not need to be updated or deleted)
         await Setup(seededEntity: _seededEntity);
         var expected = ExpectedEntities();
-        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        var seeder = new EntityTypesSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(method: SeedApplicationDatabaseMethod.Full, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -90,18 +87,17 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingEntityThatNeedsToBeUpdated_PerformsUpdateAndAllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one that needs to be updated
         _seededEntity.Name = "NeedsToBeUpdated";
         await Setup(seededEntity: _seededEntity);
         var expected = ExpectedEntities();
-        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        var seeder = new EntityTypesSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(method: SeedApplicationDatabaseMethod.Full, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -113,18 +109,17 @@ public class SeedEntityTypesRequestHandlerTests : ApplicationDbContextImSqliteDe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingEntityThatNeedsToBeDeleted_PerformsDeleteAndAllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one that needs to be deleted
         var seededEntity = new EntityType { Id = Guid.AllBitsSet, Key = "zzzz", Name = "NeedsToBeDeleted" };
         await Setup(seededEntity: seededEntity);
         var expected = ExpectedEntities();
-        var handler = new SeedEntityTypesRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedEntityTypesRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full };
+        var seeder = new EntityTypesSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(method: SeedApplicationDatabaseMethod.Full, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();

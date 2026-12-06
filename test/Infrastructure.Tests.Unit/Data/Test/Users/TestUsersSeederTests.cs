@@ -13,19 +13,19 @@ using Microsoft.Extensions.Logging.Testing;
 
 namespace Desic.Infrastructure.Tests.Unit.Data.Test.Users;
 
-public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDependencyTests
+public class TestUsersSeederTests : ApplicationDbContextImSqliteDependencyTests
 {
     private readonly Label _by = SystemLabels.System.ToEntity();
     private readonly DbSet<User> _dbSet;
     private readonly List<User> _expectedEntities;
-    private readonly FakeLogger<SeedTestUsersRequestHandler> _logger = new();
+    private readonly FakeLogger<TestUsersSeeder> _logger = new();
     private readonly User _seededEntity;
 
     private const int LogEventId = LogEvents.SeedTestUsers;
     private const string TableName = nameof(ApplicationDbContext.Users);
     private const int TotalReferencedEntities = 10;
 
-    public SeedTestUsersRequestHandlerTests()
+    public TestUsersSeederTests()
     {
         // these need to exist due to foreign key constraints
         _dbSet = DbContext.Users;
@@ -39,15 +39,14 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
     [Theory]
     [InlineData(SeedApplicationDatabaseMethod.Fast)]
     [InlineData(SeedApplicationDatabaseMethod.Full)]
-    public async Task Handle_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
+    public async Task SeedAsync_SpecifiedSeedingMethodWithNoExistingEntities_AllReferencedEntitiesSeeded(SeedApplicationDatabaseMethod method)
     {
         // arrange
         await Setup();
-        var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedTestUsersRequest { By = _by, Method = method, Count = TotalReferencedEntities };
+        var seeder = new TestUsersSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(by: _by, method: method, count: TotalReferencedEntities, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -59,16 +58,15 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFastWithExistingEntity_SkipsSeeding()
+    public async Task SeedAsync_SeedingMethodFastWithExistingEntity_SkipsSeeding()
     {
         // arrange
         // seed one so fast method should skip seeding altogether
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedTestUsersRequest { By = _by, Method = SeedApplicationDatabaseMethod.Fast, Count = TotalReferencedEntities };
+        var seeder = new TestUsersSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(by: _by, method: SeedApplicationDatabaseMethod.Fast, count: TotalReferencedEntities, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Skipping {TableName} as it already has records$", eventId: LogEventId).Should().BeTrue();
@@ -79,16 +77,15 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingEntityThatIsCorrect_AllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one that is already correct (i.e. does not need to be updated or deleted)
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedTestUsersRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full, Count = TotalReferencedEntities };
+        var seeder = new TestUsersSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(by: _by, method: SeedApplicationDatabaseMethod.Full, count: TotalReferencedEntities, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -100,17 +97,16 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingEntityThatHasBeenUpdated_DoesNotUpdateAndAllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingEntityThatHasBeenUpdated_DoesNotUpdateAndAllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one that has been updated outside of seeding - it should not be updated by seeding
         _seededEntity.Username = "username-updated";
         await Setup(seededEntity: _seededEntity);
-        var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedTestUsersRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full, Count = TotalReferencedEntities };
+        var seeder = new TestUsersSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(by: _by, method: SeedApplicationDatabaseMethod.Full, count: TotalReferencedEntities, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();
@@ -122,7 +118,7 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
     }
 
     [Fact]
-    public async Task Handle_SeedingMethodFullWithExistingNonSeededEntity_DoesNotDeleteAndAllOtherReferencedEntitiesSeeded()
+    public async Task SeedAsync_SeedingMethodFullWithExistingNonSeededEntity_DoesNotDeleteAndAllOtherReferencedEntitiesSeeded()
     {
         // arrange
         // seed one additional non-system entity that should not be deleted
@@ -130,11 +126,10 @@ public class SeedTestUsersRequestHandlerTests : ApplicationDbContextImSqliteDepe
         seededEntity.SetCreatedAndModifiedBy(_by, on: DateTime.UtcNow);
         await Setup(seededEntity: seededEntity);
         _expectedEntities.Add(seededEntity);
-        var handler = new SeedTestUsersRequestHandler(context: DbContext, logger: _logger);
-        var request = new SeedTestUsersRequest { By = _by, Method = SeedApplicationDatabaseMethod.Full, Count = TotalReferencedEntities };
+        var seeder = new TestUsersSeeder(context: DbContext, logger: _logger);
 
         // act
-        var result = await handler.Handle(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await seeder.SeedAsync(by: _by, method: SeedApplicationDatabaseMethod.Full, count: TotalReferencedEntities, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         _logger.LogMessageExists($"^Seeded {TableName}", eventId: LogEventId).Should().BeTrue();

@@ -1,7 +1,6 @@
 ﻿using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.Providers;
 using Desic.Infrastructure.Data.SqlServer;
-using DispatchR;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
 using Microsoft.Data.SqlClient;
@@ -51,13 +50,8 @@ public sealed class SeededAppDatabaseTemplateSqlServerContainer(string image = C
         using var scope = host.Services.CreateScope();
 
         // create/initialize the database
-        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        var request = new InitializeApplicationDatabaseRequest
-        {
-            ConnectionString = _connectionStringInitialization,
-            DatabaseName = _databaaseName,
-        };
-        await mediator.Send(request: request, cancellationToken: default);
+        var initializer = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseInitializer>();
+        await initializer.InitializeAsync(connectionString: _connectionStringInitialization, databaseName: _databaaseName);
         Console.WriteLine($"Successfully initialized database: {_databaaseName}");
 
         // apply migrations

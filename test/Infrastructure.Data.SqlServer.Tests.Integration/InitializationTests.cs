@@ -1,7 +1,6 @@
 ﻿using AwesomeAssertions;
 using Desic.Testing.Integration.Db;
 using Desic.Testing.Integration.Hosting;
-using DispatchR;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,15 +22,10 @@ public class InitializationTests
             services.Configure<InitializeApplicationDatabaseOptions>(options => ConfigureOptions(options, databaseName: database.DatabaseName));
         }
         await host.InitializeAsync(new TestHostInitializationSettings { RegisterServices = registerServices });
-        var mediator = host.ServiceProvider.GetRequiredService<IMediator>();
-        var request = new InitializeApplicationDatabaseRequest
-        {
-            ConnectionString = database.GetConnectionString(),
-            DatabaseName = database.DatabaseName,
-        };
+        var initializer = host.ServiceProvider.GetRequiredService<ApplicationDatabaseInitializer>();
 
         // act
-        await mediator.Send(request: request, cancellationToken: TestContext.Current.CancellationToken);
+        await initializer.InitializeAsync(connectionString: database.GetConnectionString(), databaseName: database.DatabaseName, cancellationToken: TestContext.Current.CancellationToken);
 
         // assert
         await CreateTestTable(connectionString: database.GetConnectionString()); // create a test table in the desired schema that dml operations can be asserted against

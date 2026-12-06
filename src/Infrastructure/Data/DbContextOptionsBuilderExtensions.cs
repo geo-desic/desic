@@ -1,5 +1,4 @@
 ﻿using Desic.Infrastructure.Data.Interceptors;
-using DispatchR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,13 +17,11 @@ public static class DbContextOptionsBuilderExtensions
         // see https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.dbcontextoptionsbuilder.useasyncseeding?view=efcore-10.0#microsoft-entityframeworkcore-dbcontextoptionsbuilder-useasyncseeding(system-func((microsoft-entityframeworkcore-dbcontext-system-boolean-system-threading-cancellationtoken-system-threading-tasks-task))):~:text=It%20is%20recomended%20to%20also%20call%20UseSeeding(Action%3CDbContext%2CBoolean%3E)%20with%20the%20same%20logic.
         options.UseSeeding((context, seed) =>
         {
-            var mediator = serviceProvider.GetRequiredService<IMediator>();
-            mediator.Send(new SeedApplicationDatabaseRequest(), cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
+            serviceProvider.GetRequiredService<ApplicationDatabaseSeeder>().SeedAsync(CancellationToken.None).GetAwaiter().GetResult();
         });
         options.UseAsyncSeeding(async (context, seed, cancellationToken) =>
         {
-            var mediator = serviceProvider.GetRequiredService<IMediator>();
-            await mediator.Send(new SeedApplicationDatabaseRequest(), cancellationToken);
+            await serviceProvider.GetRequiredService<ApplicationDatabaseSeeder>().SeedAsync(cancellationToken);
         });
         return options;
     }

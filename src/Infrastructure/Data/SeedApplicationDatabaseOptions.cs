@@ -8,7 +8,6 @@ public sealed class SeedApplicationDatabaseOptions
     public SeedApplicationDatabaseMethod? Method { get; set; }
     public SeedApplicationDatabaseLabelsOptions? Labels { get; set; }
     public SeedApplicationDatabaseTestOptions? Test { get; set; }
-    public SeedApplicationDatabaseTestUsersOptions? Users { get; set; }
 }
 
 public sealed class SeedApplicationDatabaseEntityTypesOptions
@@ -18,12 +17,6 @@ public sealed class SeedApplicationDatabaseEntityTypesOptions
 }
 
 public sealed class SeedApplicationDatabaseIso3166CountriesOptions
-{
-    public bool? Enabled { get; set; }
-    public SeedApplicationDatabaseMethod? Method { get; set; }
-}
-
-public sealed class SeedApplicationDatabaseTestUsersOptions
 {
     public bool? Enabled { get; set; }
     public SeedApplicationDatabaseMethod? Method { get; set; }

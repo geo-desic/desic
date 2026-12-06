@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 
-namespace Desic.Shared.Mediator;
+namespace Desic.Application.Common.Behaviors;
 
 public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, Task<TResponse>>
     where TRequest : class, IRequest<TRequest, Task<TResponse>>

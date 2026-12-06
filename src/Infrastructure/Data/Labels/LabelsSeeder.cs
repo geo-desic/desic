@@ -1,30 +1,31 @@
 ﻿using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Extensions;
+using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
-using DispatchR.Abstractions.Send;
+using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Desic.Infrastructure.Data.Labels;
 
-public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogger<SeedLabelsRequestHandler> logger, TimeProvider timeProvider) : IRequestHandler<SeedLabelsRequest, Task<SeedLabelsResult>>
+public sealed class LabelsSeeder(ApplicationDbContext context, ILogger<LabelsSeeder> logger, TimeProvider timeProvider)
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly ILogger<SeedLabelsRequestHandler> _logger = logger;
+    private readonly ILogger<LabelsSeeder> _logger = logger;
     private readonly TimeProvider _timeProvider = timeProvider;
 
     private const int LogEventId = LogEvents.SeedLabels;
 
-    public async Task<SeedLabelsResult> Handle(SeedLabelsRequest request, CancellationToken cancellationToken)
+    public async Task<SeedResult> SeedAsync(IReadOnlyMinimalEntity by, SeedApplicationDatabaseMethod method, CancellationToken cancellationToken = default)
     {
-        var result = new SeedLabelsResult();
+        var result = new SeedResult();
         var dbSet = _context.Labels;
         var query = dbSet.IgnoreSoftDeleteFilter(); // soft deleted rows are included since they still exist (and occupy keys)
         var tableName = nameof(_context.Labels);
 
         var any = await query.AnyAsync(cancellationToken);
-        if (any && request?.Method != SeedApplicationDatabaseMethod.Full)
+        if (any && method != SeedApplicationDatabaseMethod.Full)
         {
             _logger.LogDebug(LogEventId, "Skipping {TableName} as it already has records", tableName);
             return result;
@@ -54,7 +55,7 @@ public sealed class SeedLabelsRequestHandler(ApplicationDbContext context, ILogg
                     if (existing.Name != item.Name) // so result.Updates will accurately reflect if an update occurred
                     {
                         existing.Name = item.Name;
-                        existing.SetNotDeletedAndModifiedBy(request.By, on: _timeProvider.GetUtcNow().UtcDateTime);
+                        existing.SetNotDeletedAndModifiedBy(by, on: _timeProvider.GetUtcNow().UtcDateTime);
                         ++result.Updates;
                     }
                 }

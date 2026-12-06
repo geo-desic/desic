@@ -1,6 +1,5 @@
 ﻿using Desic.Infrastructure.Data;
 using Desic.Infrastructure.Data.SqlServer;
-using DispatchR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -95,12 +94,8 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
             }
 
             using var scope = _serviceProvider.CreateScope();
-            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-            var request = new InitializeApplicationDatabaseRequest
-            {
-                ConnectionString = connectionString
-            };
-            await mediator.Send(request: request, cancellationToken: cancellationToken);
+            var initializer = scope.ServiceProvider.GetRequiredService<ApplicationDatabaseInitializer>();
+            await initializer.InitializeAsync(connectionString: connectionString, cancellationToken: cancellationToken);
             return true;
         }
         else
