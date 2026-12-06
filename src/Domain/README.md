@@ -2,7 +2,7 @@
 
 This project is the [domain](https://github.com/jasontaylordev/CleanArchitecture/tree/main/src/Domain) (aka [core](https://devblogs.microsoft.com/ise/next-level-clean-architecture-boilerplate/#the-core-layer)) layer.
 - Core enterprise wide business rules
-  - remain contant regardless of the application's context or the technology stack used
+  - remain constant regardless of the application's context or the technology stack used
 - Example Contents
   - Abstraction interfaces
   - Domain entities (e.g. [User](Users/User.cs))

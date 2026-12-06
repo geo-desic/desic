@@ -2,12 +2,13 @@
 
 ## Dependency Chain
 
-| Project(s)                |
-|---------------------------|
-| Api                       |
-| Infrastructure            |
-| Application               |
-| Domain                    |
+| Project(s)                    |
+|-------------------------------|
+| Api                           |
+| Infrastructure.Data.Providers |
+| Infrastructure                |
+| Application                   |
+| Domain                        |
 
 All of the above can have direct and/or indirect references to:
 

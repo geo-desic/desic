@@ -28,7 +28,7 @@ The following is an example (not to be used as is) of what your `secrets.json` f
 
 ```json
 {
-  \\ potentially other secrets may already be present, but append the following to the file replacing the values with your own
+  // potentially other secrets may already be present, but append the following to the file replacing the values with your own
   "Databases:Application:SqlServer:Api:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000001",
   "Databases:Application:SqlServer:Initialization:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000002",
   "Databases:Application:SqlServer:Migrations:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000003"
@@ -53,7 +53,7 @@ All endpoints except the health checks (and the OpenAPI document and Swagger UI,
 ```
 
 1. Run the script above. It outputs a token (valid for 3 months) and stores it in your user secrets. Restart the api after creating the first token, since the signing key is stored there as well.
-2. Register once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI.
+2. Register once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI. When using Aspire with `SqlServer` the database is recreated every time the AppHost starts, so this is needed each time.
 
 [Api.http](src/Api/Api.http) reads the token from your user secrets (Visual Studio). In Swagger UI click `Authorize` and paste it. Other clients send it in the `Authorization` request header as `Bearer <token>`. To test with another user, create a token with a different name (e.g. `-Name dev2`) and register it with a different username.
 

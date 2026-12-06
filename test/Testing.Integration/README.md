@@ -36,6 +36,6 @@ With the above configuration settings a locally running sql server is used. Near
 
 ### SqlServer - Container
 - `DbProvider == SqlServer`
-- `DbProviders:SqlServer:UseContainer == false`
+- `DbProviders:SqlServer:UseContainer == true`
 
 With the above configuration settings a container sql server is used for the template and each test database. The `DbProviders:SqlServer:ContainerImage` value is used to create the template's container. Once the database template has been initialized, migrated, and seeded its sql server is cleanly shutdown and its container stopped. Then a temporary docker image of the container is created. Each test database container is created using this template image. No application database name changes are necessary since the containers provide the required isolation. The temporary image and all containers are cleaned up at the end of the test run.
