@@ -31,6 +31,7 @@ This is a template for a new .net api following recommended/best practices. The 
 - Includes github workflow [build-test-publish.yml](./.github/workflows/build-test-publish.yml) which runs on pull requests to main (and can be run manually)
   - build with release configuration
   - performs code format verification against the defined [.editorconfig](.editorconfig) ruleset
+  - lints and builds the frontend
   - executes all tests
   - generates a test code coverage report
   - optionally publishes the api and dbupdater projects
