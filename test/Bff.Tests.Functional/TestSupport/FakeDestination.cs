@@ -8,7 +8,7 @@ namespace Desic.Bff.Tests.Functional.TestSupport;
 public sealed class FakeDestination : HttpMessageHandler, IForwarderHttpClientFactory
 {
     public ConcurrentQueue<HttpRequestMessage> Requests { get; } = [];
-    public string? ResponseLocation { get; set; }
+    public Dictionary<string, string> ResponseHeaders { get; } = [];
 
     public HttpMessageInvoker CreateClient(ForwarderHttpClientContext context) => new(this, disposeHandler: false);
 
@@ -16,7 +16,7 @@ public sealed class FakeDestination : HttpMessageHandler, IForwarderHttpClientFa
     {
         Requests.Enqueue(request);
         var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("forwarded") };
-        if (ResponseLocation != null) response.Headers.TryAddWithoutValidation("Location", ResponseLocation);
+        foreach (var (name, value) in ResponseHeaders) response.Headers.TryAddWithoutValidation(name, value);
         return Task.FromResult(response);
     }
 }

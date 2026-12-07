@@ -14,6 +14,8 @@ Login and logout continue at the identity provider, so the browser has to naviga
 
 Requests that can change something are only accepted from the frontend itself (see [CrossSiteRequestProtection.cs](CrossSiteRequestProtection.cs)). Browsers state this on their own, other clients should use the api directly.
 
+Every response has security headers (see [SecurityHeaders.cs](SecurityHeaders.cs)). Their Content-Security-Policy only allows scripts, styles, fonts, requests, etc. from the BFF's own address, and no inline scripts. If the frontend needs something from another address (e.g. a font or a map), add that address there.
+
 ## Configuration
 
 | Setting                                              | Value                                                                                                   |
@@ -37,5 +39,6 @@ In development the AppHost sets these, using [Keycloak](../../development.md#key
 - The [Dockerfile](Dockerfile) creates an image with the same content. Build it from the top-level solution directory with `docker build -f src/Bff/Dockerfile -t desic-bff .`. It listens on http port 8080 and has to run behind a reverse proxy that handles https.
 - The cookie is encrypted with [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview) keys. Store them encrypted and shared between all instances, otherwise users are signed out by a restart or when another instance handles their request. In the container they are in `/home/app/.aspnet/DataProtection-Keys`: mount a volume there, shared by all instances and writable for the `app` user (id 1654). The files are not encrypted, and anyone who can read them can decrypt and forge the cookies, so restrict access to the volume.
 - Behind a reverse proxy that handles https, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` and `HttpsRedirection:Enabled` to `false`, so the redirect URLs are correct (the container already does). The proxy has to send `X-Forwarded-Proto` and keep the original `Host` header.
+- Outside of development, browsers are told to only use https for this host for the next 30 days (HSTS). This can be changed with `AddHsts`.
 - Instances don't know about each other's token renewals. If the identity provider only accepts each refresh token once, send a user's requests to the same instance (sticky sessions).
 - The tokens make the cookie large (about 6 KB with Keycloak). If that exceeds a limit, keep the sessions on the server with a `SessionStore` (`CookieAuthenticationOptions`).

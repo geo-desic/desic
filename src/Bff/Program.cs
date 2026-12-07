@@ -12,6 +12,8 @@ builder.Services.AddBffAuthentication();
 
 var app = builder.Build();
 
+app.UseSecurityHeaders();
+
 app.UseExceptionHandler();
 
 app.UseStatusCodePages(); // problem details body for otherwise empty error responses, as in the api

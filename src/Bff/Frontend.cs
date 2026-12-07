@@ -10,10 +10,12 @@ internal static class Frontend
 
     private static readonly StaticFileOptions _fileOptions = new() { OnPrepareResponse = context => SetCacheControl(context.Context) };
 
+    internal static bool UsesFrontendDevServer(this WebApplication app) => GetDevServerAddress(app) != null;
+
     // the files are public, so add this before authentication
     internal static void UseFrontendFiles(this WebApplication app)
     {
-        if (GetDevServerAddress(app) == null) app.UseStaticFiles(_fileOptions);
+        if (!app.UsesFrontendDevServer()) app.UseStaticFiles(_fileOptions);
     }
 
     internal static void MapFrontend(this WebApplication app)

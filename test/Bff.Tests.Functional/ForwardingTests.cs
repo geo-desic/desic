@@ -46,7 +46,7 @@ public class ForwardingTests : BffTests
     {
         // arrange
         await SignIn();
-        Destination.ResponseLocation = location;
+        Destination.ResponseHeaders["Location"] = location;
 
         // act
         var response = await Send(HttpMethod.Post, "/api/v1/users");
@@ -91,5 +91,15 @@ public class ForwardingTests : BffTests
         forwarded.RequestUri.Should().Be($"{FrontendAddress}/src/main.tsx");
         forwarded.Headers.Contains("Authorization").Should().BeFalse();
         forwarded.Headers.Contains("Cookie").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Frontend_FromDevServer_ItsInlineScriptsAreAllowed()
+    {
+        // act
+        var response = await Send(HttpMethod.Get, "/");
+
+        // assert
+        response.Headers.GetValues("Content-Security-Policy").Should().Equal(SecurityHeaders.ContentSecurityPolicyDevServer);
     }
 }
