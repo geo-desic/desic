@@ -71,6 +71,7 @@ builder.Services.AddOpenApi(options =>
     options.CreateSchemaReferenceId = OpenApiSchemaReferenceIds.Create;
     options.AddDocumentTransformer<OpenApiBearerSecurity>();
     options.AddSchemaTransformer<OpenApiProblemResponses>();
+    options.AddOperationTransformer<OpenApiCreatedResponses>();
     options.AddOperationTransformer<OpenApiProblemResponses>();
     options.AddOperationTransformer<OpenApiResponseOrdering>(); // last, since the others can add responses
 });

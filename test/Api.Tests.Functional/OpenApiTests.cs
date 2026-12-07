@@ -33,6 +33,7 @@ public sealed class OpenApiTests : IDisposable
         document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
         document.Components.Schemas.Should().ContainKey("User").And.NotContainKey("UserModel");
         document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409", "415");
+        document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!["201"].Headers.Should().ContainKeys("Location", "Entity-Id");
     }
 
     [Fact]
