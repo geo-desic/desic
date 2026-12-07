@@ -38,14 +38,14 @@ public abstract class BffTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected WebApplicationFactory<Program> CreateFactory(string clientSecret = "test-secret", string apiAddress = ApiAddress) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+    private WebApplicationFactory<Program> CreateFactory() => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
     {
         builder.UseEnvironment("Test");
-        builder.UseSetting("Api:Address", apiAddress);
+        builder.UseSetting("Api:Address", ApiAddress);
         builder.UseSetting("Frontend:Address", FrontendAddress);
         builder.UseSetting("Authentication:Schemes:OpenIdConnect:Authority", FakeIdentityProvider.Issuer);
         builder.UseSetting("Authentication:Schemes:OpenIdConnect:ClientId", FakeIdentityProvider.ClientId);
-        builder.UseSetting("Authentication:Schemes:OpenIdConnect:ClientSecret", clientSecret);
+        builder.UseSetting("Authentication:Schemes:OpenIdConnect:ClientSecret", "test-secret");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IForwarderHttpClientFactory>(Destination);

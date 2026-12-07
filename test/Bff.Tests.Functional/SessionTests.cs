@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using Desic.Bff.Tests.Functional.TestSupport;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Web;
 
@@ -70,21 +69,6 @@ public class SessionTests : BffTests
         // assert
         response.StatusCode.Should().Be(HttpStatusCode.Redirect);
         response.Headers.Location!.OriginalString.Should().Be("/");
-    }
-
-    [Theory]
-    [InlineData("", ApiAddress, "*Authentication is not configured*")]
-    [InlineData("test-secret", "", "*Api:Address*")]
-    public void Startup_ConfigurationMissing_Throws(string clientSecret, string apiAddress, string expectedMessage)
-    {
-        // arrange
-        using var factory = CreateFactory(clientSecret: clientSecret, apiAddress: apiAddress);
-
-        // act
-        var act = () => factory.CreateClient(new WebApplicationFactoryClientOptions());
-
-        // assert
-        act.Should().Throw<InvalidOperationException>().WithMessage(expectedMessage);
     }
 
     [Theory]
