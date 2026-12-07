@@ -23,6 +23,8 @@ if (httpsRedirectionEnabled) // disable when tls is terminated before the app (e
     app.UseHttpsRedirection();
 }
 
+app.UseFrontendFiles();
+
 app.UseAuthentication(); // also handles the requests coming back from the identity provider, which are cross-site and so must not reach the next check
 
 app.UseCrossSiteRequestProtection();

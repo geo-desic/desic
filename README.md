@@ -35,7 +35,7 @@ This is a template for a new .net api following recommended/best practices. The 
   - lints and builds the frontend
   - executes all tests
   - generates a test code coverage report
-  - optionally publishes the api and dbupdater projects
+  - optionally publishes the api, bff (including the built frontend) and dbupdater projects
   - uploads the test results, code coverage report, and optionally published project files as workflow artifacts
 - Multiple [health checks](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks) implemented with [test coverage](test/Api.Tests.Functional/HealthCheckTests.cs)
   - The health report includes some build information for easy correlation with the CI/CD process and source control history

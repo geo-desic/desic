@@ -8,7 +8,7 @@ The backend-for-frontend (BFF) is the only address the browser uses. It signs us
 | `POST /bff/logout`           | signs out here and at the identity provider, then returns to `/`                                                 |
 | `/api/...`                   | forwarded to the api with the user's access token, e.g. `/api/v1/me`; 401 when not signed in                     |
 | `/v1/healthz/live`, `/ready` | health checks of the BFF itself                                                                                  |
-| anything else                | the frontend, forwarded to the Vite dev server (`Frontend:Address`); serving the built frontend isn't added yet |
+| anything else                | the frontend: the built files in `wwwroot`, or the Vite dev server if `Frontend:Address` is set (development)    |
 
 Login and logout continue at the identity provider, so the browser has to navigate to them: use a link for login and a form for logout, not `fetch`. To find out who is signed in, use `/api/v1/me`.
 
@@ -23,6 +23,7 @@ Requests that can change something are only accepted from the frontend itself (s
 | `Authentication:Schemes:OpenIdConnect:ClientId`      | this application at the identity provider                                                               |
 | `Authentication:Schemes:OpenIdConnect:ClientSecret`  | its secret                                                                                              |
 | `Authentication:Schemes:OpenIdConnect:Scope`         | optional list that replaces the default (`openid`, `profile`)                                           |
+| `Frontend:Address`                                   | development only: base URL of the Vite dev server                                                       |
 
 In development the AppHost sets these, using [Keycloak](../../development.md#keycloak). For another identity provider:
 
@@ -32,6 +33,7 @@ In development the AppHost sets these, using [Keycloak](../../development.md#key
 
 ## Deployment
 
+- The `bff` artifact of the [workflow](../../.github/workflows/build-test-publish.yml) contains the BFF with the built frontend in `wwwroot`. To create it locally: `npm run build` in `src/web`, `dotnet publish src/Bff`, then copy the contents of `src/web/dist` to `wwwroot` in the published folder. Start it from that folder.
 - The cookie is encrypted with [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview) keys. Store them encrypted and shared between all instances, otherwise users are signed out by a restart or when another instance handles their request.
 - Behind a reverse proxy that handles https, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` and `HttpsRedirection:Enabled` to `false`, so the redirect URLs are correct.
 - Instances don't know about each other's token renewals. If the identity provider only accepts each refresh token once, send a user's requests to the same instance (sticky sessions).

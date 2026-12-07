@@ -19,9 +19,9 @@ public abstract class BffTests : IDisposable
 
     private readonly WebApplicationFactory<Program> _factory;
 
-    protected BffTests()
+    protected BffTests(bool useFrontendFiles = false)
     {
-        _factory = CreateFactory();
+        _factory = CreateFactory(useFrontendFiles);
         Client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://bff.test") }); // handles cookies like a browser
     }
 
@@ -38,11 +38,12 @@ public abstract class BffTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private WebApplicationFactory<Program> CreateFactory() => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+    private WebApplicationFactory<Program> CreateFactory(bool useFrontendFiles) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
     {
         builder.UseEnvironment("Test");
         builder.UseSetting("Api:Address", ApiAddress);
-        builder.UseSetting("Frontend:Address", FrontendAddress);
+        builder.UseSetting("Frontend:Address", useFrontendFiles ? "" : FrontendAddress);
+        if (useFrontendFiles) builder.UseSetting(WebHostDefaults.WebRootKey, Path.Combine(AppContext.BaseDirectory, "TestSupport", "wwwroot"));
         builder.UseSetting("Authentication:Schemes:OpenIdConnect:Authority", FakeIdentityProvider.Issuer);
         builder.UseSetting("Authentication:Schemes:OpenIdConnect:ClientId", FakeIdentityProvider.ClientId);
         builder.UseSetting("Authentication:Schemes:OpenIdConnect:ClientSecret", "test-secret");

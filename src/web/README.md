@@ -14,3 +14,5 @@ Permissions are only used to decide what to show. The api always checks them its
 npm run lint
 npm run build
 ```
+
+When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.

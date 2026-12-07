@@ -25,6 +25,11 @@ on:
         required: true
         default: false
         type: boolean
+      skip_publish_bff:
+        description: 'Skip publish and upload bff (includes the frontend)'
+        required: true
+        default: false
+        type: boolean
       skip_publish_db_updater:
         description: 'Skip publish and upload dbupdater'
         required: true
@@ -80,6 +85,12 @@ jobs:
     - name: Publish api
       if: ${{ !inputs.skip_publish_api }}
       run: dotnet publish src/Api/Api.csproj --no-build --configuration Release --output published/Api
+    - name: Publish bff
+      if: ${{ !inputs.skip_publish_bff }}
+      # the bff serves the built frontend from wwwroot
+      run: |
+        dotnet publish src/Bff/Bff.csproj --no-build --configuration Release --output published/Bff
+        cp -r src/web/dist published/Bff/wwwroot
     - name: Publish dbupdater
       if: ${{ !inputs.skip_publish_db_updater }}
       run: dotnet publish src/Infrastructure.Tools.DbUpdater/Infrastructure.Tools.DbUpdater.csproj --no-build --configuration Release --output published/DbUpdater
@@ -95,6 +106,12 @@ jobs:
       with:
         name: api
         path: published/Api
+    - name: Upload published bff
+      if: ${{ !inputs.skip_publish_bff }}
+      uses: actions/upload-artifact@v6
+      with:
+        name: bff
+        path: published/Bff
     - name: Upload published dbupdater
       if: ${{ !inputs.skip_publish_db_updater }}
       uses: actions/upload-artifact@v6
