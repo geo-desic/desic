@@ -79,6 +79,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<OpenApiRequiredResponseProperties>();
     options.AddSchemaTransformer<OpenApiProblemResponses>();
     options.AddSchemaTransformer<OpenApiValidationRules>();
+    options.AddOperationTransformer<OpenApiOperationIds>();
     options.AddOperationTransformer<OpenApiCreatedResponses>();
     options.AddOperationTransformer<OpenApiProblemResponses>();
     options.AddOperationTransformer<OpenApiResponseOrdering>(); // last, since the others can add responses

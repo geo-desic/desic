@@ -32,6 +32,7 @@ public sealed class OpenApiTests : IDisposable
         document.Should().NotBeNull();
         document.Paths.Keys.Should().Contain(["/v1/entity-types", "/v1/iso3166-countries", "/v1/me", "/v1/users", "/v1/users/{id}"]);
         document.Paths.Keys.Should().AllSatisfy(x => x.Split('/').Where(segment => !segment.StartsWith('{')).Should().AllSatisfy(segment => segment.Should().MatchRegex("^[a-z0-9-]*$"))); // lowercase kebab-case
+        document.Paths.Values.SelectMany(x => x.Operations!.Values).Select(x => x.OperationId).Should().NotContainNulls().And.OnlyHaveUniqueItems().And.Contain("Users_Get");
         // the transformers are registered (see their unit tests for details)
         document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
         document.Components.Schemas.Should().ContainKey("User").And.NotContainKey("UserModel");
