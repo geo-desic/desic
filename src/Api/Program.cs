@@ -51,9 +51,11 @@ builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =
 builder.Services.AddHostedService<StartupBackgroundService>();
 builder.Services.AddSingleton<StartupHealthCheck>();
 
+// also determines the schemas in the OpenAPI document, so keep the options of the controllers (below) the same
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
 {
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict; // numbers can't be sent as strings (which the OpenAPI document would otherwise allow everywhere)
 });
 
 // lowercase kebab-case paths (e.g. /v1/entity-types): the convention converts the route tokens, the option covers the rest of the paths in generated urls and the OpenAPI document
@@ -62,6 +64,7 @@ builder.Services.AddControllers(options => options.Conventions.Add(new RouteToke
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     });
 
 builder.Services.AddHealthChecks()
@@ -73,6 +76,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.CreateSchemaReferenceId = OpenApiSchemaReferenceIds.Create;
     options.AddDocumentTransformer<OpenApiBearerSecurity>();
+    options.AddDocumentTransformer<OpenApiRequiredResponseProperties>();
     options.AddSchemaTransformer<OpenApiProblemResponses>();
     options.AddOperationTransformer<OpenApiCreatedResponses>();
     options.AddOperationTransformer<OpenApiProblemResponses>();
