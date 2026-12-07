@@ -1,3 +1,4 @@
+using Desic.Application.Common;
 using Desic.Application.Common.Interfaces;
 using Desic.Application.Users.Current;
 using Desic.Domain.Roles;
@@ -14,5 +15,13 @@ internal static class AdministratorRules
         if (currentUser.IsAdministrator) return null;
         var isAdministrator = await dbContext.UserRoles.AnyAsync(x => x.UserId == userId && x.RoleId == SystemRoles.Administrator.Id, cancellationToken);
         return isAdministrator ? new PermissionRequiredError("Only administrators can change an administrator") : null;
+    }
+
+    // for changes that prevent the user from signing in; two administrators doing this to each other at the same moment is not prevented (see RemoveUserRoleRequestHandler)
+    internal static async Task<ConflictError?> CheckNotLastAdministratorAsync(this IApplicationDbContext dbContext, Guid userId, CancellationToken cancellationToken)
+    {
+        var administratorIds = dbContext.QueryAdministratorUserIds();
+        var isLast = await administratorIds.AnyAsync(x => x == userId, cancellationToken) && !await administratorIds.AnyAsync(x => x != userId, cancellationToken);
+        return isLast ? new ConflictError("The last administrator can't be disabled") : null;
     }
 }

@@ -5,6 +5,8 @@ using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
+using Desic.Application.Users.Disable;
+using Desic.Application.Users.Enable;
 using Desic.Application.Users.Get;
 using Desic.Application.Users.Update;
 using DispatchR;
@@ -150,6 +152,18 @@ public class UsersControllerTests
         _mediator.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task DisableAndEnable_Success_Status204AndCurrentUserSent()
+    {
+        // arrange
+        _mediator.Setup(x => x.Send(It.Is<DisableUserRequest>(r => r.Id == _id && r.CurrentUser == _currentUser), It.IsAny<CancellationToken>())).ReturnsAsync(new Success());
+        _mediator.Setup(x => x.Send(It.Is<EnableUserRequest>(r => r.Id == _id && r.CurrentUser == _currentUser), It.IsAny<CancellationToken>())).ReturnsAsync(new Success());
+
+        // act and assert
+        (await NewController().Disable(_id, TestContext.Current.CancellationToken)).Should().BeOfType<NoContentResult>();
+        (await NewController().Enable(_id, TestContext.Current.CancellationToken)).Should().BeOfType<NoContentResult>();
+    }
+
     private void SetupUpdate(Result<UserModel> result) => _mediator.Setup(x => x.Send(It.IsAny<UpdateUserRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result);
 
     private void Setup(UserModel? item)
@@ -180,6 +194,7 @@ public class UsersControllerTests
         return new UserModel
         {
             Id = id.Value,
+            IsActive = true,
             Username = "username",
             Version = _version,
         };

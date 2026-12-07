@@ -2,7 +2,10 @@
 using Desic.Api.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
+using Desic.Application.Users.Current;
+using Desic.Application.Users.Register;
 using Desic.Application.Users.Update;
+using Desic.Domain.Authorization;
 using Desic.Domain.Common.Interfaces;
 using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
@@ -285,6 +288,38 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         (await Update<ProblemDetails>(requestUri, newUsername, etag ?? etagCreated)).StatusCode.Should().Be(expectedStatusCode);
     }
 
+    [Fact]
+    public async Task DisableAndEnable_RegisteredUser_AppliesImmediatelyAndSameAccessAfterwards()
+    {
+        // arrange
+        const string subject = "disable-and-enable";
+        var requestRegister = new FluentHttpRequest(HttpMethod.Post, "/v1/me").SetJsonContent(new RegisterUser { Username = subject }).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+        var userUri = $"{RequestUri}/{(await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: requestRegister, output: Output)).Content!.Id}";
+        (await Send(HttpMethod.Put, $"{userUri}/permissions/{Permissions.Countries.Read}")).Should().Be(System.Net.HttpStatusCode.NoContent);
+
+        // act and assert
+        (await Send(HttpMethod.Put, $"{userUri}/disabled")).Should().Be(System.Net.HttpStatusCode.NoContent);
+        (await GetUser()).IsActive.Should().BeFalse();
+        var responseDisabled = await GetMe<ProblemDetails>();
+        responseDisabled.StatusCode.Should().Be(System.Net.HttpStatusCode.Forbidden);
+        responseDisabled.Content!.Type.Should().Be(ProblemTypes.UserNotActive);
+
+        (await Send(HttpMethod.Delete, $"{userUri}/disabled")).Should().Be(System.Net.HttpStatusCode.NoContent);
+        (await GetUser()).IsActive.Should().BeTrue();
+        (await GetMe<CurrentUserModel>()).Content!.Permissions.Should().Equal(Permissions.Countries.Read);
+
+        async Task<UserModel> GetUser() => (await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: new FluentHttpRequest(HttpMethod.Get, userUri), output: Output)).Content!;
+        Task<ObjectHttpResponse<T>> GetMe<T>()
+            => HttpClient.SendAsyncAndReadResponseAsJson<T>(request: new FluentHttpRequest(HttpMethod.Get, "/v1/me").SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject)), output: Output);
+    }
+
+    [Fact]
+    public async Task Disable_LastAdministratorDisablesThemselves_Status409()
+        => (await Send(HttpMethod.Put, $"{RequestUri}/{TestUsers.User01Active.Id}/disabled")).Should().Be(System.Net.HttpStatusCode.Conflict);
+
+    private async Task<System.Net.HttpStatusCode> Send(HttpMethod method, string requestUri)
+        => (await HttpClient.SendAsyncAndReadResponseAsString(request: new FluentHttpRequest(method, requestUri), output: Output)).StatusCode;
+
     private async Task<(string RequestUri, string ETag)> Create(string username)
     {
         var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateUser { Username = username });
@@ -324,6 +359,7 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         return new UserModel
         {
             Id = id ?? Guid.Empty,
+            IsActive = true,
             Username = username ?? "username",
             Created = new()
             {

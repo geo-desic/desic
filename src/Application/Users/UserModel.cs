@@ -8,6 +8,7 @@ public class UserModel : SoftDeletableModel
 {
     public UserModel() : base() { }
     public UserModel(SoftDeletableEntity entity) : base(entity) { }
+    public required bool IsActive { get; set; }
     public required string Username { get; set; }
     [JsonIgnore] // returned by the Api in the ETag header instead
     public Guid Version { get; set; }

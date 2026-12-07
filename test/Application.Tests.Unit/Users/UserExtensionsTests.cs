@@ -12,11 +12,13 @@ public class UserExtensionsTests
         // arrange
         var expected = new UserModel
         {
+            IsActive = false,
             Username = "username-expected",
             Version = Guid.CreateVersion7(),
         };
         var source = new User
         {
+            IsActive = expected.IsActive,
             Username = expected.Username,
             Version = expected.Version,
         };

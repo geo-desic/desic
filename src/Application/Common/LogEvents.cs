@@ -30,6 +30,8 @@ public static class LogEvents
     #region Users
     internal const int StartUsers                          = StartTags + OffsetEntity;
     public const int CreateUser                            = StartUsers + OffsetCreate;
+    public const int DisableUser                           = StartUsers + OffsetUpdate + 1;
+    public const int EnableUser                            = StartUsers + OffsetUpdate + 2;
     public const int GetCurrentUser                        = StartUsers + OffsetGet + 1;
     public const int GetUser                               = StartUsers + OffsetGet;
     public const int RegisterUser                          = StartUsers + OffsetCreate + 1;

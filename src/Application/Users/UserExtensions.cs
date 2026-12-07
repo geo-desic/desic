@@ -8,6 +8,7 @@ public static class UserExtensions
     {
         return new UserModel(source)
         {
+            IsActive = source.IsActive,
             Username = source.Username,
             Version = source.Version,
         };

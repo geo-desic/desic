@@ -2,6 +2,9 @@ using Desic.Api.Common;
 using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
+using Desic.Application.Users.Current;
+using Desic.Application.Users.Disable;
+using Desic.Application.Users.Enable;
 using Desic.Application.Users.Get;
 using Desic.Application.Users.Update;
 using Desic.Domain.Authorization;
@@ -16,6 +19,8 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     private readonly ILogger<UsersController> _logger = logger;
     private readonly IMediator _mediator = mediator;
     private readonly CurrentUserAccessor _currentUserAccessor = currentUserAccessor;
+
+    private CurrentUser CurrentUser => _currentUserAccessor.User!; // set because the actions require a registered user
 
     [HttpGet("{id}")]
     [RequirePermission(Permissions.Users.Read)]
@@ -71,10 +76,27 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     {
         if (!TryReadIfMatch(ifMatchHeaderValue, out var version, out var problemResult)) return problemResult;
 
-        var currentUser = _currentUserAccessor.User!; // set because this action requires a registered user
-        var result = await _mediator.Send(new UpdateUserRequest { CurrentUser = currentUser, Id = id, Model = user, Version = version }, cancellationToken);
+        var result = await _mediator.Send(new UpdateUserRequest { CurrentUser = CurrentUser, Id = id, Model = user, Version = version }, cancellationToken);
         if (result.IsSuccess) HttpContext.AddResponseHeaderETag(result.Value.Version);
 
         return ToActionResult(result);
     }
+
+    // takes effect with the user's next request; If-Match is not needed, since the result doesn't depend on the user's other values
+    [HttpPut("{id}/disabled")]
+    [RequirePermission(Permissions.Users.Disable)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult> Disable([FromRoute] Guid id, CancellationToken cancellationToken)
+        => ToNoContentResult(await _mediator.Send(new DisableUserRequest { CurrentUser = CurrentUser, Id = id }, cancellationToken));
+
+    // gives the user the same access as before
+    [HttpDelete("{id}/disabled")]
+    [RequirePermission(Permissions.Users.Disable)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult> Enable([FromRoute] Guid id, CancellationToken cancellationToken)
+        => ToNoContentResult(await _mediator.Send(new EnableUserRequest { CurrentUser = CurrentUser, Id = id }, cancellationToken));
 }
