@@ -20,7 +20,7 @@ This API is designed not to have any dependencies on a specific entity framework
 
 ## Authentication
 
-Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okta, Auth0, Keycloak) and only validated by this API. Every endpoint requires a valid token of a registered user (see below) unless it explicitly allows anonymous access (e.g. the health checks). The provider is configured under `Authentication:Schemes:Bearer`, and outside of development the API will not start without it:
+Access tokens (JWT) are issued by an external identity provider (e.g. Entra, Okta, Auth0, Keycloak) and only validated by this API. Every endpoint requires a valid token of a registered user, and most also a permission (see below). The exceptions are registering itself, which only requires a valid token, and endpoints that explicitly allow anonymous access (e.g. the health checks). The provider is configured under `Authentication:Schemes:Bearer`, and outside of development the API will not start without it:
 
 | Setting         | Value                                                                                                    |
 |-----------------|----------------------------------------------------------------------------------------------------------|

@@ -16,6 +16,9 @@ This is a template for a new .net api following recommended/best practices. The 
   - [Api.Controllers.V1.EntityTypesController.cs](src/Api/Controllers/V1/EntityTypesController.cs)
     - Could be modified to a [minimal api](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0) or [fast endpoint](https://fast-endpoints.com) implementation if segregating each action is desired
 - [Authentication](src/Api/README.md#authentication) by any external identity provider that issues JWT access tokens for the api (e.g. Entra, Okta, Auth0, Keycloak), chosen by configuration and not needed for local development or testing
+- [Authorization](src/Api/README.md#permissions) with permissions that users get through roles or directly
+  - permissions are defined in code and checked per endpoint, roles are data that can be managed with the api
+  - a test fails for any endpoint that doesn't state who can call it
 - Includes support for multiple different types of database authentication, e.g.
   - dedicated api database user with restricted access: no ddl and write access only to a specific schema in the application database (read only elsewhere)
   - dedicated migrations database user with more permissive access: ddl and dml permissions to the application database

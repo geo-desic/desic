@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Desic is a .NET solution **template** — a reference starting point for new APIs following DDD / Clean Architecture. The included entity types are deliberately minimal; the value is the boilerplate, infrastructure, and testing framework. Targets **.NET 10**. Solution file is `Desic.slnx` (the new XML-based format).
+Desic is a .NET solution **template** — a reference starting point for new APIs following DDD / Clean Architecture. The included entity types are deliberately minimal; the value is the boilerplate, infrastructure, and testing framework. Targets **.NET 10** (LTS; the SDK is pinned to 10.0.x in `global.json`). Solution file is `Desic.slnx` (the new XML-based format).
 
 ## Common commands
 
@@ -70,15 +70,26 @@ This project uses **DispatchR**, not MediatR (MediatR was removed; do not reintr
 
 ### Result pattern
 
-Use cases return `Result<T>` rather than throwing for expected failures. Validation/business failures return an `Error`; success returns the value. Controllers resolve it with `ToActionResult(result)` (`ApiControllerBase`: success → 200, failure → the matching problem response); `Create` builds its 201 itself. Responses common to every action (401/403) are declared once on `ApiControllerBase`; the OpenAPI document lists responses by status code (`OpenApiResponseOrdering`).
+Use cases return `Result<T>` rather than throwing for expected failures. Validation/business failures return an `Error`; success returns the value. Controllers resolve it with `ToActionResult(result)` (`ApiControllerBase`: success → 200, failure → the matching problem response); `Create` builds its 201 itself. Use cases with nothing to return use `Result<Success>`, resolved with `ToNoContentResult(result)` (204). Responses common to every action (401/403) are declared once on `ApiControllerBase`; the OpenAPI document lists responses by status code (`OpenApiResponseOrdering`).
 
 Validation uses **FluentValidation** only (no DataAnnotations on request models) and runs in the mediator pipeline: `ValidationBehavior` (`Application/Common/Behaviors/`, ordered after `LoggingBehavior`) runs every `IValidator<TRequest>` before the handler and returns a `ValidationError` for `Result<T>` responses, so handlers don't validate. Give each request that needs it a `*RequestValidator : AbstractValidator<*Request>`; reuse a model validator via `RuleFor(x => x.Model).SetValidator(new ...Validator()).OverridePropertyName(string.Empty)` so error keys match the request body (`Username`, not `Model.Username`). Pipeline behaviors must stay fully generic over `TResponse` (`IPipelineBehavior<TRequest, Task<TResponse>>`): DispatchR closes every behavior it finds for every request, and one constrained to `Task<Result<T>>` makes `AddDispatchR` throw. Requests with a non-generic `Task` response get no pipeline behaviors.
 
 ### Authentication
 
-The Api only validates JWT access tokens issued by an external identity provider (plain `JwtBearer`, no vendor SDK; `Api/Common/AuthenticationExtensions.cs`). Settings are bound by the framework from `Authentication:Schemes:Bearer` (`Authority` + `ValidAudience`); startup fails without an audience and an authority/issuer. The fallback and default authorization policies require a valid token of a registered, active user everywhere (`RegisteredUserAuthorization.cs`), so endpoints are protected without `[Authorize]`; named policies replace these, so they must include `RegisteredUserRequirement`. Use `AllowAnonymous` to opt out (currently all health checks and the development OpenAPI document). There is deliberately no switch to disable authentication. Functional tests run the real validation with tokens from `TestTokens` (`Testing.Integration`); clients are authenticated as `TestUsers.User01Active` by default (`authenticated: false` on `TestWebAppDependencyTests` opts out). Locally use `tools/create-dev-token.ps1` (`dotnet user-jwts`, see `development.md`).
+The Api only validates JWT access tokens issued by an external identity provider (plain `JwtBearer`, no vendor SDK; `Api/Common/AuthenticationExtensions.cs`). Settings are bound by the framework from `Authentication:Schemes:Bearer` (`Authority` + `ValidAudience`); startup fails without an audience and an authority/issuer. The fallback and default authorization policies require a valid token of a registered, active user everywhere (`RegisteredUserAuthorization.cs`), so even an endpoint without any attribute is protected (but see Authorization: each one must state who can call it); named policies replace these, so they must include `RegisteredUserRequirement`. Use `AllowAnonymous` to opt out (currently all health checks and the development OpenAPI document). There is deliberately no switch to disable authentication. Functional tests run the real validation with tokens from `TestTokens` (`Testing.Integration`); clients are authenticated as `TestUsers.User01Active` (an administrator) by default (`authenticated: false` on `TestWebAppDependencyTests` opts out). Locally use `tools/create-dev-token.ps1` (`dotnet user-jwts`, see `development.md`).
 
-A login is linked to a `User` by the token's issuer + subject (`UserIdentity`; never by email or username). `POST /v1/me` (`Users/Register/`) creates the user and the link; the controller gets the caller's `ExternalIdentity` from `IExternalIdentityReader` (subject claim set by `Authentication:SubjectClaimType`, default `sub`). `RegisterUser` is deliberately separate from `CreateUser` so that admin-only properties can't be self-assigned. Each request looks up the linked user (`GetCurrentUserRequest`, not cached) and stores it in the scoped `CurrentUserAccessor`, the Api's `ICurrentActor`; it must not depend on the DbContext (circular through the interceptor). 403 responses carry a problem type (`ProblemTypes`): not registered vs not active.
+A login is linked to a `User` by the token's issuer + subject (`UserIdentity`; never by email or username). `POST /v1/me` (`Users/Register/`) creates the user and the link; the controller gets the caller's `ExternalIdentity` from `IExternalIdentityReader` (subject claim set by `Authentication:SubjectClaimType`, default `sub`). `RegisterUser` is deliberately separate from `CreateUser` so that admin-only properties can't be self-assigned. Each request looks up the linked user (`GetCurrentUserRequest`, not cached) and stores it in the scoped `CurrentUserAccessor`, the Api's `ICurrentActor`; it must not depend on the DbContext (circular through the interceptor). 403 responses carry a problem type (`ProblemTypes`): not registered, not active, or permission required.
+
+### Authorization
+
+Permissions are string constants in code (`Domain/Authorization/Permissions.cs`; also add new ones to `All`, never rename or reuse a value). Users get them from roles (`UserRole` → `Role` → `RolePermission`) and directly (`UserPermission`); they only add up, there are no denials. Endpoints check permissions, never roles.
+
+- Every endpoint states who can call it in exactly one way (`Api/Common/AccessAttributes.cs`): `[RequirePermission(Permissions.X.Y)]`, `[AnyRegisteredUser]`, the `ValidTokenPolicy`, or `AllowAnonymous`. `EndpointAccessTests` fails otherwise. Registration is open, so `[AnyRegisteredUser]` means almost anyone. Add new endpoints to the functional `PermissionTests`.
+- `GetCurrentUserRequest` loads the permissions for every request (not cached). All checks go through `CurrentUser.HasPermission`. Use cases that need the caller get `CurrentUser` in their request; a failed check returns `PermissionRequiredError` (403). Rules that depend on the record belong in the handler.
+- The `Administrator` system role has every permission in code, without `RolePermission` records, and can't be changed or deleted. `CurrentUser.IsAdministrator` is only for rules about administrators themselves.
+- Nobody can give out what they don't have (`PermissionGrants`): this applies to direct permissions, adding one to a role, and giving someone a role. Only administrators can add or remove administrators, and the last one who can sign in (`QueryAdministratorUserIds`) can't be removed. Disabling or deleting users, once added, must respect this too.
+- Roles and grants are soft deleted, so the records double as history. Soft deleted records must never grant access: don't use `IgnoreSoftDeleteFilter` in queries that decide access, and join `Roles` to exclude deleted roles.
+- The first administrator comes from configuration (`Databases:Application:Seeding:Administrator`, applied by `AdministratorSeeder` while there is no administrator who can sign in; in development the default `create-dev-token.ps1` login). It must be seeded after the test data, because the fast method skips the test users once any user exists.
 
 ### Audit values and time
 
@@ -104,7 +115,7 @@ Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, wit
 - **Integration** — real database via the `Testing.Integration` library.
 - **Functional** — end-to-end through API endpoints, as a restricted DB user.
 
-`Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using local SQL Server.
+`Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using Sqlite or local SQL Server.
 
 ## Working with migrations
 
@@ -122,7 +133,7 @@ Before migrations are in real use, `./tools/migrations-squash-all.ps1` deletes a
 
 ## Adding a new entity
 
-Follow `new-entity.md` precisely — it spans Domain (`SystemEntityTypes`, entity class implementing `IStaticEntityType`), Application (`IApplicationDbContext` DbSet, `LogEvents` region), test contexts, Infrastructure (`*Configuration` + `ApplicationDbContext` registration), and a migration per provider. DbSet properties are kept alphabetized; `LogEvents` entries are organized in per-entity regions with offset constants.
+Follow `new-entity.md` precisely — it spans Domain (`SystemEntityTypes`, entity class implementing `IStaticEntityType`), Application (`IApplicationDbContext` DbSet, `LogEvents` region), test contexts, Infrastructure (`*Configuration` + `ApplicationDbContext` registration), a migration per provider, and permissions for its endpoints. DbSet properties are kept alphabetized; `LogEvents` entries are organized in per-entity regions with offset constants.
 
 ## Version control
 

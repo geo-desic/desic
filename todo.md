@@ -3,8 +3,8 @@
 - [ ] Add some entity types requiring joins / navigation properties to determine if there are any significant gaps with the existing infrastructure
 - [x] Authentication design
   - [x] Authentication implementation
-- [ ] Authorization design
-  - [ ] Authorization implementation
+- [x] Authorization design
+  - [x] Authorization implementation
 - [x] Decide if validation behavior should be added
   - [x] If so, implement validation behavior
 - [ ] Verify and enhance openapi documentation

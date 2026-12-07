@@ -25,7 +25,7 @@ dotnet ef migrations add <MigrationName> --no-build --context ApplicationDbConte
 ## Migrations Script
 ```powershell
 dotnet ef migrations script --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.Sqlite -o migration-sqlite.sql
-dotnet ef migrations script --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.SqlServer -o migration-sqlsever.sql
+dotnet ef migrations script --no-build --context ApplicationDbContext --project ./src/Infrastructure.Data.SqlServer -o migration-sqlserver.sql
 ```
 
 ## Applying Migrations To A Database

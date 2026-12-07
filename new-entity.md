@@ -107,7 +107,7 @@ internal class PersonConfiguration(DatabaseFacade databaseFacade) : IEntityTypeC
 }
 ```
 
-Note that `ConfigureSoftDeletableEntity` also adds the named global query filter `QueryFilters.SoftDelete`, so soft deleted rows are excluded from queries by default. Queries that must include them (e.g. uniqueness checks, seeding) can use `IgnoreSoftDeleteFilter()`. Removing such an entity (`DbSet.Remove`) soft deletes it on save, only `ExecuteDelete` really deletes. Foreign keys to it should use `DeleteBehavior.ClientNoAction`, otherwise the removal fails while related records are being tracked (see `UserRoleConfiguration`).
+Note that `ConfigureSoftDeletableEntity` also adds the named global query filter `QueryFilters.SoftDelete`, so soft deleted rows are excluded from queries by default. Queries that must include them (e.g. uniqueness checks, seeding) can use `IgnoreSoftDeleteFilter()`. Removing such an entity (`DbSet.Remove`) soft deletes it on save, only `ExecuteDelete` really deletes. Foreign keys to it should use `DeleteBehavior.ClientNoAction`, otherwise the removal fails while related records are being tracked (see `UserRoleConfiguration`). A unique index also covers soft deleted rows, unless it has the filter `EntityTypeBuilderExtensions.NotDeletedIndexFilter` (see `RoleConfiguration`).
 
 ### ApplicationDbContext
 In [ApplicationDbContext.cs](src/Infrastructure/Data/ApplicationDbContext.cs)
@@ -150,6 +150,27 @@ This should make changes in the `Migrations` folder/namespace inside all of the 
 
 ## Execute Tests
 Execute all tests to make sure there aren't any outstanding issues. Can also manually execute the DbUpdater application against a local database server to create the database and view the table for the entity that was created.
+
+## Permissions
+Every endpoint must state who can call it, so before adding any for the entity add its permissions to [Permissions.cs](src/Domain/Authorization/Permissions.cs), including the `All` list. Separate reading from making changes, and don't rename or reuse a value once it is in use since the values are stored in the database.
+
+```c#
+    // alphabetize this in the file
+    public static class Persons
+    {
+        public const string Create = "persons.create";
+        public const string Read = "persons.read";
+    }
+```
+
+Then require them on the controller actions:
+
+```c#
+    [HttpPost]
+    [RequirePermission(Permissions.Persons.Create)]
+```
+
+Administrators have new permissions automatically, other users need to be given them (directly or through a role). Also add each endpoint to [PermissionTests.cs](test/Api.Tests.Functional/PermissionTests.cs), which verifies that it requires its permission. Rules that depend on the record (e.g. only the user's own records) belong in the use case's handler.
 
 ## Entity Use Cases
 In the Application project can add use cases for the entity, e.g. `CreatePerson`, `GetPerson`, `ListPersons` (with an Application model named `PersonModel`, so it doesn't clash with the domain entity `Person`) and any related api endpoints in the Api project. Make sure any such code added is covered under all applicable types of testing (e.g. Unit, Integration, Functional).
