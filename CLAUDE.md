@@ -38,7 +38,7 @@ Running a single test: use `--filter` with the test runner, e.g.
 
 ## Running the application
 
-**Preferred:** launch the **AppHost** project (Aspire) with the `https` profile. AppHost orchestrates the full dependency graph in order: database resource → `db-updater` (runs to completion) → `api` → `bff` (which also waits for `web`, the Vite dev server, and Keycloak). Open the application with the address of the `bff`. It can auto-create the required user secrets.
+**Preferred:** launch the **AppHost** project (Aspire) with the `https` profile. AppHost orchestrates the full dependency graph in order: database resource → `db-updater` (runs to completion) → `api` → `bff` (which also waits for `web`, the Vite dev server, and Keycloak). Open the application with the address of the `bff`. It generates the passwords it needs (`AddGeneratedSecret`, stored by Aspire outside of the repository) and passes them to the projects as environment variables. Tests and projects started without Aspire read the database passwords from user secrets instead (`tools/create-user-secrets.ps1`).
 
 Individual projects (`Api`, `Infrastructure.Tools.DbUpdater`) can be launched directly, but only if their dependencies (a running DB server, an initialized/migrated/seeded application database) are already available.
 
@@ -111,7 +111,7 @@ All entity IDs are `Guid`, generated sequentially. SQL Server uses a custom gene
 
 ### Database users (SQL Server only)
 
-The template models three distinct DB principals with different privileges, configured via user secrets under `Databases:Application:SqlServer:{Api,Initialization,Migrations}:ConnectionBehavior:Password`:
+The template models three distinct DB principals with different privileges, configured under `Databases:Application:SqlServer:{Api,Initialization,Migrations}:ConnectionBehavior:Password`:
 - **Api** — write only to the app schema, read elsewhere, no DDL.
 - **Migrations** — DDL + DML on the application database.
 - **Initialization** — server-level setup.

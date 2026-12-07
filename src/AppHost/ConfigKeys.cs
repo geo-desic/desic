@@ -1,10 +1,13 @@
-﻿using Desic.Infrastructure.Data.Providers;
+using Desic.Infrastructure.Data.Providers;
 
 namespace Desic.AppHost;
 
+// as environment variable names
 public static class ConfigKeys
 {
-    public const string PasswordInitialization = $"{ApplicationDatabaseConfigKeys.SqlServer.SectionInitializationConnectionBehavior}:Password";
-    public const string PasswordMigrations = $"{ApplicationDatabaseConfigKeys.SqlServer.SectionMigrationsConnectionBehavior}:Password";
-    public const string PasswordApi = $"{ApplicationDatabaseConfigKeys.SqlServer.SectionApiConnectionBehavior}:Password";
+    public static string PasswordInitialization { get; } = ToEnvironmentVariable($"{ApplicationDatabaseConfigKeys.SqlServer.SectionInitializationConnectionBehavior}:Password");
+    public static string PasswordMigrations { get; } = ToEnvironmentVariable($"{ApplicationDatabaseConfigKeys.SqlServer.SectionMigrationsConnectionBehavior}:Password");
+    public static string PasswordApi { get; } = ToEnvironmentVariable($"{ApplicationDatabaseConfigKeys.SqlServer.SectionApiConnectionBehavior}:Password");
+
+    private static string ToEnvironmentVariable(string key) => key.Replace(":", "__");
 }

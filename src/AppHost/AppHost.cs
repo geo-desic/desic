@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var config = builder.Configuration;
 var dbProvider = builder.Configuration.GetValue<string>("DbProvider") ?? throw new InvalidOperationException("DbProvider could not be determined from configuration");
 IResourceBuilder<IResourceWithConnectionString>? database = null;
 Func<CommandLineArgsCallbackContext, Task> callbackArgsDbUpdater;
@@ -17,11 +16,10 @@ var projectResourceDbUpdater = builder.AddDotnetProject("db-updater", "../Infras
 
 if (dbProvider == DbProviders.SqlServer)
 {
-    builder.VerifySecrets();
-    var dbUserPasswordInitialization = config.GetValue<string>(ConfigKeys.PasswordInitialization)!;
-
-    var password = builder.AddParameter(name: "sqlserver-password-sa", value: dbUserPasswordInitialization, secret: true);
-    database = builder.AddSqlServer("sqlserver-resource", password: password);
+    var passwordApi = builder.AddGeneratedSecret("sqlserver-password-api");
+    var passwordInitialization = builder.AddGeneratedSecret("sqlserver-password-sa");
+    var passwordMigrations = builder.AddGeneratedSecret("sqlserver-password-migrations");
+    database = builder.AddSqlServer("sqlserver-resource", password: passwordInitialization);
 
     callbackArgsDbUpdater = async (c) =>
     {
@@ -35,9 +33,14 @@ if (dbProvider == DbProviders.SqlServer)
         var connectionString = await database.Resource.GetConnectionStringAsync().ConfigureAwait(false) ?? throw new InvalidOperationException("Could not resolve database connection string");
         var connectionStringDatabase = new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "Desic", UserID = string.Empty, Password = string.Empty }.ConnectionString;
         c.EnvironmentVariables.Add("ConnectionStrings__SqlServer", connectionStringDatabase);
+        c.EnvironmentVariables.Add(ConfigKeys.PasswordApi, passwordApi.Resource);
     };
 
-    projectResourceDbUpdater.WaitFor(database);
+    projectResourceDbUpdater
+        .WithEnvironment(ConfigKeys.PasswordApi, passwordApi)
+        .WithEnvironment(ConfigKeys.PasswordInitialization, passwordInitialization)
+        .WithEnvironment(ConfigKeys.PasswordMigrations, passwordMigrations)
+        .WaitFor(database);
 }
 else if (dbProvider == DbProviders.Sqlite)
 {

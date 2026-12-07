@@ -39,8 +39,4 @@ public static class DevelopmentKeycloak
             .WithEnvironment("Databases__Application__Seeding__Administrator__AdditionalLogins__0__Issuer", Issuer)
             .WithEnvironment("Databases__Application__Seeding__Administrator__AdditionalLogins__0__Subject", AdministratorSubject);
     }
-
-    // created the first time and then kept by aspire outside of the repository (.aspire/secrets in the user folder)
-    private static IResourceBuilder<ParameterResource> AddGeneratedSecret(this IDistributedApplicationBuilder builder, string name)
-        => builder.AddParameter(name, new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true); // special characters could make the json file invalid
 }

@@ -16,26 +16,18 @@ While it is recommended to install both of the following, at least one will be n
 
 The [AppHost](src/AppHost) project uses Aspire 17+, which supplies the dashboard and orchestrator (DCP) from the Aspire CLI bundle rather than from NuGet packages. No manual install is needed: the first build of the AppHost uses the matching `Aspire.Cli` NuGet package to extract the bundle to `%USERPROFILE%\.aspire`. Optionally, install the [Aspire CLI](https://get.aspire.dev) to use `aspire` commands (e.g. `aspire run`, `aspire describe`, `aspire logs`) directly.
 
-### User Secrets
-The projects use [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) to store sensitive information during development.
+### Secrets
+No secrets are stored in the repository, not even for development.
 
-#### Automatic Configuration
-Simply run the AppHost project. It currently has support for creating the necessary user secrets if they do not exist.
+**Aspire:** nothing to set up. The [AppHost](src/AppHost) generates the passwords it needs the first time it starts and passes them to the other projects. They are shown as parameters in the Aspire dashboard and stored in `.aspire/secrets` in your user folder.
 
-#### Manual Configuration
+**Tests, and projects started without Aspire:** these read the `SqlServer` database passwords from the [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) that all projects share. Create them once:
 
-Right click on the Api project in Visual Studio and select "Manage User Secrets". This will open a `secrets.json` file where you can add your secrets. There may be a few already present and if there are don't remove them. But you will likely need to add some additional ones.
-
-The following is an example (not to be used as is) of what your `secrets.json` file should look like after adding the necessary secrets. You can use a GUID generator (or your preferred secure password generator) to assist in creating the passwords.
-
-```json
-{
-  // potentially other secrets may already be present, but append the following to the file replacing the values with your own
-  "Databases:Application:SqlServer:Api:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000001",
-  "Databases:Application:SqlServer:Initialization:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000002",
-  "Databases:Application:SqlServer:Migrations:ConnectionBehavior:Password": "00000000-0000-0000-0000-000000000003"
-}
+```powershell
+./tools/create-user-secrets.ps1
 ```
+
+Passwords that already exist are kept. Use `-Force` to replace them, and then delete the `Desic` database on your local sql server if there is one, since its users still have the previous passwords. Running the DbUpdater creates it again.
 
 ## Running The Application
 
