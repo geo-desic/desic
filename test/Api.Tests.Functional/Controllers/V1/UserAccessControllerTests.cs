@@ -1,0 +1,100 @@
+using AwesomeAssertions;
+using Desic.Api.Common;
+using Desic.Application.Users;
+using Desic.Application.Users.Access;
+using Desic.Application.Users.Register;
+using Desic.Domain.Authorization;
+using Desic.Domain.Roles;
+using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Testing.Integration.Db;
+using Desic.Testing.Integration.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace Desic.Api.Tests.Functional.Controllers.V1;
+
+// everything is done through the api, with the default login (the only administrator) giving out access
+public class UserAccessControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output), IClassFixture<SeededAppDatabase>
+{
+    private const string CountriesUri = "/v1/iso3166countries";
+    private static readonly string _administratorRoleUri = $"roles/{SystemRoles.Administrator.Id}";
+
+    [Fact]
+    public async Task Permission_GivenAndTakenAway_AppliesImmediately()
+    {
+        // arrange
+        const string subject = "direct-permission";
+        var userUri = await Register(subject);
+        var permissionUri = $"{userUri}/permissions/{Permissions.Countries.Read}";
+        (await Send(HttpMethod.Get, CountriesUri, subject)).Should().Be(HttpStatusCode.Forbidden);
+
+        // act and assert
+        (await Send(HttpMethod.Put, permissionUri)).Should().Be(HttpStatusCode.NoContent);
+        (await GetAccess(userUri)).DirectPermissions.Should().Equal(Permissions.Countries.Read);
+        (await Send(HttpMethod.Get, CountriesUri, subject)).Should().Be(HttpStatusCode.OK);
+
+        (await Send(HttpMethod.Delete, permissionUri)).Should().Be(HttpStatusCode.NoContent);
+        (await Send(HttpMethod.Get, CountriesUri, subject)).Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task AdministratorRole_GivenAndTakenAway_AppliesImmediately()
+    {
+        // arrange
+        const string subject = "second-administrator";
+        var userUri = await Register(subject);
+
+        // act and assert
+        (await Send(HttpMethod.Put, $"{userUri}/{_administratorRoleUri}")).Should().Be(HttpStatusCode.NoContent);
+        (await GetAccess(userUri)).Roles.Should().ContainSingle().Which.Name.Should().Be(SystemRoles.Administrator.Name);
+        (await Send(HttpMethod.Get, CountriesUri, subject)).Should().Be(HttpStatusCode.OK);
+
+        (await Send(HttpMethod.Delete, $"{userUri}/{_administratorRoleUri}")).Should().Be(HttpStatusCode.NoContent);
+        (await Send(HttpMethod.Get, CountriesUri, subject)).Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task AdministratorRole_LastAdministratorRemovesThemselves_Status409()
+    {
+        (await Send(HttpMethod.Delete, $"/v1/users/{TestUsers.User01Active.Id}/{_administratorRoleUri}")).Should().Be(HttpStatusCode.Conflict);
+        (await Send(HttpMethod.Get, CountriesUri)).Should().Be(HttpStatusCode.OK);
+    }
+
+    // a user who can manage access must not be able to give themselves (or anyone else) more than they have
+    [Fact]
+    public async Task AccessManager_GivesThemselvesMore_Status403WithProblemTypeAndNothingGained()
+    {
+        // arrange
+        const string subject = "access-manager";
+        var userUri = await Register(subject);
+        (await Send(HttpMethod.Put, $"{userUri}/permissions/{Permissions.Users.ManageAccess}")).Should().Be(HttpStatusCode.NoContent);
+
+        foreach (var uri in new[] { $"{userUri}/permissions/{Permissions.Users.Create}", $"{userUri}/{_administratorRoleUri}" })
+        {
+            // act
+            var request = new FluentHttpRequest(HttpMethod.Put, uri).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+            var response = await HttpClient.SendAsyncAndReadResponseAsJson<ProblemDetails>(request: request, output: Output);
+
+            // assert
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            response.Content!.Type.Should().Be(ProblemTypes.PermissionRequired);
+        }
+        (await GetAccess(userUri)).Permissions.Should().Equal(Permissions.Users.ManageAccess);
+    }
+
+    private async Task<UserAccessModel> GetAccess(string userUri)
+        => (await HttpClient.SendAsyncAndReadResponseAsJson<UserAccessModel>(request: new FluentHttpRequest(HttpMethod.Get, $"{userUri}/access"), output: Output)).Content!;
+
+    private async Task<string> Register(string subject)
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, "/v1/me").SetJsonContent(new RegisterUser { Username = subject }).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+        var user = (await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: request, output: Output)).Content!;
+        return $"/v1/users/{user.Id}";
+    }
+
+    private async Task<HttpStatusCode> Send(HttpMethod method, string requestUri, string subject = TestTokens.SubjectActiveUser)
+    {
+        var request = new FluentHttpRequest(method, requestUri).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+        return (await HttpClient.SendAsyncAndReadResponseAsString(request: request, output: Output)).StatusCode;
+    }
+}

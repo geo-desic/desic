@@ -63,6 +63,21 @@ public class GetCurrentUserRequestHandlerTests
         result.Value.Permissions.Should().BeEquivalentTo([Permissions.Countries.Read, Permissions.EntityTypes.Read, Permissions.Users.Read]);
         result.Value.HasPermission(Permissions.Users.Read).Should().BeTrue();
         result.Value.HasPermission(Permissions.Users.Create).Should().BeFalse();
+        result.Value.IsAdministrator.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_EveryPermissionGivenDirectly_NotAdministrator()
+    {
+        // arrange
+        var user = new User { Id = Guid.CreateVersion7(), Username = "username" };
+
+        // act
+        var result = await Handle(user, userPermissions: [.. Permissions.All.Select(x => new UserPermission { UserId = user.Id, Permission = x })]);
+
+        // assert
+        result.Value.Permissions.Should().BeEquivalentTo(Permissions.All);
+        result.Value.IsAdministrator.Should().BeFalse();
     }
 
     [Fact]
@@ -76,6 +91,7 @@ public class GetCurrentUserRequestHandlerTests
 
         // assert
         result.Value.Permissions.Should().BeEquivalentTo(Permissions.All);
+        result.Value.IsAdministrator.Should().BeTrue();
     }
 
     [Theory]

@@ -40,11 +40,12 @@ public sealed class GetCurrentUserRequestHandler(ILogger<GetCurrentUserRequestHa
             return new UserNotActiveError();
         }
 
-        return new CurrentUser(Id: user.Id, Username: user.Username, Permissions: await GetPermissions(user.Id, cancellationToken));
+        var (permissions, isAdministrator) = await GetPermissions(user.Id, cancellationToken);
+        return new CurrentUser(Id: user.Id, Username: user.Username, Permissions: permissions) { IsAdministrator = isAdministrator };
     }
 
     // never use IgnoreSoftDeleteFilter here (so this can't be combined with the query above): soft deleted records must not grant anything
-    private async Task<IReadOnlySet<string>> GetPermissions(Guid userId, CancellationToken cancellationToken)
+    private async Task<(IReadOnlySet<string> Permissions, bool IsAdministrator)> GetPermissions(Guid userId, CancellationToken cancellationToken)
     {
         // Roles is joined to exclude soft deleted roles
         var fromRoles =
@@ -60,7 +61,7 @@ public sealed class GetCurrentUserRequestHandler(ILogger<GetCurrentUserRequestHa
             select new { RoleId = (Guid?)null, Permission = (string?)userPermission.Permission };
         var granted = await fromRoles.Concat(direct).ToListAsync(cancellationToken);
 
-        if (granted.Any(x => x.RoleId == SystemRoles.Administrator.Id)) return Permissions.All;
-        return granted.Select(x => x.Permission).OfType<string>().Where(Permissions.All.Contains).ToHashSet(StringComparer.Ordinal); // ignores permissions that no longer exist
+        if (granted.Any(x => x.RoleId == SystemRoles.Administrator.Id)) return (Permissions.All, true);
+        return (granted.Select(x => x.Permission).OfType<string>().Where(Permissions.All.Contains).ToHashSet(StringComparer.Ordinal), false); // ignores permissions that no longer exist
     }
 }

@@ -139,6 +139,8 @@ Accept: application/json
 
 ###
 
+// send this before the access requests below, which use the created user
+# @name createUser
 POST {{HostAddressApi}}/v1/users/
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
@@ -148,6 +150,33 @@ Prefer: return=representation
 {
   "username": "test-user-pr-{{$datetime "yyyyMMddhhmmss"}}"
 }
+
+###
+
+PUT {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/permissions/countries.read
+Authorization: Bearer {{AccessToken}}
+
+###
+
+GET {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/access
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
+###
+
+DELETE {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/permissions/countries.read
+Authorization: Bearer {{AccessToken}}
+
+###
+
+// the administrator role
+PUT {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/roles/00000009-0000-0000-0000-000000000001
+Authorization: Bearer {{AccessToken}}
+
+###
+
+DELETE {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/roles/00000009-0000-0000-0000-000000000001
+Authorization: Bearer {{AccessToken}}
 
 ###
 

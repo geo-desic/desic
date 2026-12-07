@@ -1,10 +1,7 @@
 using Desic.Application.Common;
 using Desic.Application.Common.Extensions;
 using Desic.Application.Common.Interfaces;
-using Desic.Domain.Authorization;
-using Desic.Domain.Roles;
 using DispatchR.Abstractions.Send;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Desic.Application.Roles.Get;
@@ -25,9 +22,7 @@ public sealed class GetRoleByIdRequestHandler(ILogger<GetRoleByIdRequestHandler>
             return RoleErrors.NotFound(request.Id);
         }
 
-        if (role.Id == SystemRoles.Administrator.Id) return new RoleModel(role, Permissions.All); // has no permission records
-
-        var permissions = await _dbContext.RolePermissions.Where(x => x.RoleId == role.Id).Select(x => x.Permission).ToListAsync(cancellationToken);
-        return new RoleModel(role, permissions.Where(Permissions.All.Contains)); // ignores permissions that no longer exist
+        var permissions = await _dbContext.GetRolePermissionsAsync([role.Id], cancellationToken);
+        return new RoleModel(role, permissions[role.Id]);
     }
 }

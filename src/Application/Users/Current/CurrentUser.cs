@@ -6,6 +6,9 @@ namespace Desic.Application.Users.Current;
 // the registered and active user making the request, with the permissions from their roles and the ones given to them directly
 public sealed record CurrentUser(Guid Id, string Username, IReadOnlySet<string> Permissions) : IReadOnlyMinimalEntity, IReadOnlyNameable
 {
+    // only for rules about administrators themselves, everything else should check permissions
+    public bool IsAdministrator { get; init; }
+
     public SystemEntityType SystemEntityType => SystemEntityTypes.User;
     string IReadOnlyNameable.Name => Username;
 

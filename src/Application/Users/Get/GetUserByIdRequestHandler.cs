@@ -19,7 +19,7 @@ public sealed class GetUserByIdRequestHandler(ILogger<GetUserByIdRequestHandler>
         if (user == null)
         {
             _logger.LogDebug(LogEventId, "User with id {UserId} not found", request.Id);
-            return new NotFoundError($"User with id '{request.Id}' was not found");
+            return UserErrors.NotFound(request.Id);
         }
         return user.ToModel();
     }

@@ -39,17 +39,17 @@ Requests with a valid token but without access get a 403 response with one of th
 |----------------------------------------|-----------------------------------------------------------------|
 | `urn:problem-type:user-not-registered` | no user is linked to the login, the client can offer to register |
 | `urn:problem-type:user-not-active`     | the linked user is disabled or deleted                          |
-| `urn:problem-type:permission-required` | the user does not have the permission named in `detail`          |
+| `urn:problem-type:permission-required` | the user does not have the permission described in `detail`      |
 
 ### Permissions
 
 A newly registered user can only use `/v1/me`. Everything else needs a [permission](../Domain/Authorization/Permissions.cs), which users get from their roles or directly. The `Administrator` role has all of them, see the DbUpdater [readme](../Infrastructure.Tools.DbUpdater/README.md#first-administrator) for creating the first administrator. Permissions are looked up for every request, so changes apply immediately.
 
-Roles and their permissions are managed with `/v1/roles`, and `/v1/permissions` lists what can be given:
+Roles and their permissions are managed with `/v1/roles`, and the roles and direct permissions of a user with `/v1/users/{id}/roles` and `/v1/users/{id}/permissions`. `/v1/users/{id}/access` shows where a user's permissions come from, and `/v1/permissions` lists what can be given:
 
-- Nobody can give out a permission they don't have themselves.
+- Nobody can give out a permission they don't have themselves, whether directly, by adding it to a role or by giving someone a role.
 - A role can only be deleted while no user has it.
-- The `Administrator` role can't be changed or deleted.
+- The `Administrator` role can't be changed or deleted. Only administrators can give it to someone or take it away, and the last administrator can't be removed.
 
 Every endpoint must state who can call it, normally with `[RequirePermission(...)]` (see [AccessAttributes.cs](Common/AccessAttributes.cs)). A test fails for endpoints that don't.
 

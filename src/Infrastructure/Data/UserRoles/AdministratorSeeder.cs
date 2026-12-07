@@ -1,3 +1,4 @@
+using Desic.Application.Authorization;
 using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
 using Desic.Application.Users;
@@ -41,7 +42,7 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
         var validationResult = new RegisterUserRequestValidator().Validate(request); // same rules as registering
         if (!validationResult.IsValid) throw new InvalidOperationException($"The configured administrator is invalid: {validationResult}");
 
-        if (await AdministratorExists(cancellationToken))
+        if (await _context.QueryAdministratorUserIds().AnyAsync(cancellationToken))
         {
             _logger.LogDebug(LogEventId, "Skipping the configured administrator as there already is an administrator");
             return false;
@@ -58,13 +59,6 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
         _logger.LogInformation(LogEventId, "The configured administrator (user {UserId}) was given the {RoleName} role", userId, SystemRoles.Administrator.Name);
         return true;
     }
-
-    // deleted users and roles that were taken away are excluded by the soft delete filter; a user without a linked login can't sign in
-    private Task<bool> AdministratorExists(CancellationToken cancellationToken)
-        => (from userRole in _context.UserRoles
-            join user in _context.Users on userRole.UserId equals user.Id
-            where userRole.RoleId == SystemRoles.Administrator.Id && user.IsActive && _context.UserIdentities.Any(x => x.UserId == user.Id)
-            select user.Id).AnyAsync(cancellationToken);
 
     // null when the login is not registered
     private async Task<Guid?> FindUserId(ExternalIdentity identity, CancellationToken cancellationToken)

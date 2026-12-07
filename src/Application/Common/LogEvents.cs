@@ -67,11 +67,15 @@ public static class LogEvents
 
     #region UserRoles
     internal const int StartUserRoles                      = StartRolePermissions + OffsetEntity;
+    public const int AddUserRole                           = StartUserRoles + OffsetCreate;
+    public const int RemoveUserRole                        = StartUserRoles + OffsetDelete;
     public const int SeedAdministrator                     = StartUserRoles + OffsetSeed;
     #endregion
 
     #region UserPermissions
     internal const int StartUserPermissions                = StartUserRoles + OffsetEntity;
+    public const int AddUserPermission                     = StartUserPermissions + OffsetCreate;
+    public const int RemoveUserPermission                  = StartUserPermissions + OffsetDelete;
     #endregion
 
     #region Offsets
