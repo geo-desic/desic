@@ -1,0 +1,56 @@
+{
+  "realm": "desic",
+  "enabled": true,
+  "displayName": "Desic (development)",
+  "clients": [
+    {
+      "clientId": "desic-bff",
+      "name": "Desic backend-for-frontend",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "development-only",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [ "https://localhost:7077/signin-oidc" ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost:7077/signout-callback-oidc"
+      },
+      "protocolMappers": [
+        {
+          "name": "desic-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "desic-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "5f0c3a52-6d0e-4b5b-9a53-0d6f0e5d1a01",
+      "username": "developer",
+      "enabled": true,
+      "firstName": "Dev",
+      "lastName": "Eloper",
+      "email": "developer@desic.test",
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "developer", "temporary": false } ]
+    },
+    {
+      "id": "5f0c3a52-6d0e-4b5b-9a53-0d6f0e5d1a02",
+      "username": "newuser",
+      "enabled": true,
+      "firstName": "New",
+      "lastName": "User",
+      "email": "newuser@desic.test",
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "newuser", "temporary": false } ]
+    }
+  ]
+}

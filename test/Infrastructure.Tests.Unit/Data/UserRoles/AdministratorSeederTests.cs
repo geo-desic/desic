@@ -16,6 +16,7 @@ namespace Desic.Infrastructure.Tests.Unit.Data.UserRoles;
 public class AdministratorSeederTests : ApplicationDbContextImSqliteDependencyTests
 {
     private const string Issuer = "https://issuer.test/";
+    private const string OtherIssuer = "https://other-issuer.test/";
     private const string Subject = "administrator-subject";
     private const string Username = "administrator";
 
@@ -78,6 +79,56 @@ public class AdministratorSeederTests : ApplicationDbContextImSqliteDependencyTe
         var identity = await DbContext.UserIdentities.SingleAsync(TestContext.Current.CancellationToken);
         (identity.UserId, identity.Issuer, identity.Subject).Should().Be((user.Id, Issuer, Subject));
         (await AdministratorIds()).Should().Equal(user.Id);
+    }
+
+    [Fact]
+    public async Task SeedAsync_AdditionalLogins_AllLinkedToSameUser()
+    {
+        // arrange
+        var options = NewOptions();
+        options.AdditionalLogins = [new() { Issuer = OtherIssuer, Subject = "other-subject" }, new() { Issuer = Issuer, Subject = Subject }]; // the repeated login is only added once
+
+        // act
+        var result = await Seed(options);
+
+        // assert
+        result.Should().BeTrue();
+        var user = await DbContext.Users.SingleAsync(TestContext.Current.CancellationToken);
+        var identities = await DbContext.UserIdentities.ToListAsync(TestContext.Current.CancellationToken);
+        identities.Select(x => (x.UserId, x.Issuer, x.Subject)).Should().BeEquivalentTo([(user.Id, Issuer, Subject), (user.Id, OtherIssuer, "other-subject")]);
+        (await AdministratorIds()).Should().Equal(user.Id);
+    }
+
+    [Fact]
+    public async Task SeedAsync_AdditionalLoginInvalid_ThrowsEvenIfAdministratorExists()
+    {
+        // arrange
+        await AddUser("existing-admin", subject: "existing-subject", administrator: true);
+        var options = NewOptions();
+        options.AdditionalLogins = [new() { Issuer = OtherIssuer }];
+
+        // act
+        var act = () => Seed(options);
+
+        // assert
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("The configured administrator is invalid*");
+    }
+
+    [Fact]
+    public async Task SeedAsync_AdditionalLoginOfAnotherUser_ThrowsAndNothingAdded()
+    {
+        // arrange
+        await AddUser("other-user", subject: "other-subject");
+        var options = NewOptions();
+        options.AdditionalLogins = [new() { Issuer = Issuer, Subject = "other-subject" }];
+
+        // act
+        var act = () => Seed(options);
+
+        // assert
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*belongs to another user*");
+        (await AdministratorIds()).Should().BeEmpty();
+        (await DbContext.Users.CountAsync(TestContext.Current.CancellationToken)).Should().Be(1);
     }
 
     [Fact]

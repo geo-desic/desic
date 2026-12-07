@@ -73,6 +73,8 @@ var projectResourceApi = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WaitFor(database)
     .WaitForCompletion(projectResourceDbUpdater);
 
+builder.AddDevelopmentKeycloak(api: projectResourceApi, dbUpdater: projectResourceDbUpdater);
+
 builder.AddViteApp(name: "web-resource", appDirectory: "../web")
     .WithReference(projectResourceApi)
     .WaitFor(projectResourceApi)

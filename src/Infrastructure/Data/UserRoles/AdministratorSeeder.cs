@@ -38,9 +38,13 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
             Identity = new ExternalIdentity(Issuer: options.Issuer ?? string.Empty, Subject: options.Subject ?? string.Empty),
             Model = new RegisterUser { Username = options.Username ?? string.Empty },
         };
+        var additionalIdentities = (options.AdditionalLogins ?? []).Select(x => new ExternalIdentity(Issuer: x.Issuer ?? string.Empty, Subject: x.Subject ?? string.Empty)).ToList();
         // checked even when there already is an administrator, so a mistake isn't discovered only once this is needed
-        var validationResult = new RegisterUserRequestValidator().Validate(request); // same rules as registering
-        if (!validationResult.IsValid) throw new InvalidOperationException($"The configured administrator is invalid: {validationResult}");
+        foreach (var requestToValidate in additionalIdentities.Select(x => request with { Identity = x }).Prepend(request))
+        {
+            var validationResult = new RegisterUserRequestValidator().Validate(requestToValidate); // same rules as registering
+            if (!validationResult.IsValid) throw new InvalidOperationException($"The configured administrator is invalid: {validationResult}");
+        }
 
         if (await _context.QueryAdministratorUserIds().AnyAsync(cancellationToken))
         {
@@ -49,7 +53,7 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var userId = await FindUserId(request.Identity, cancellationToken) ?? await AddUser(request, by: by, on: now, cancellationToken: cancellationToken);
+        var userId = await FindUserId(request.Identity, cancellationToken) ?? await AddUser(request, additionalIdentities, by: by, on: now, cancellationToken: cancellationToken);
         var userRole = new UserRole { Id = _context.CreateSequentialGuid(), RoleId = SystemRoles.Administrator.Id, UserId = userId };
         userRole.SetCreatedAndModifiedBy(by, on: now);
         _context.UserRoles.Add(userRole);
@@ -74,7 +78,7 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
         return user?.Id;
     }
 
-    private async Task<Guid> AddUser(RegisterUserRequest request, IReadOnlyMinimalEntity by, DateTime on, CancellationToken cancellationToken)
+    private async Task<Guid> AddUser(RegisterUserRequest request, IEnumerable<ExternalIdentity> additionalIdentities, IReadOnlyMinimalEntity by, DateTime on, CancellationToken cancellationToken)
     {
         // never use an existing user with this name: it may belong to someone else
         var username = request.Model.Username;
@@ -84,11 +88,19 @@ public sealed class AdministratorSeeder(ApplicationDbContext context, ILogger<Ad
         }
 
         var user = new User { Id = _context.CreateSequentialGuid(), IsActive = true, Username = username };
-        var identity = new UserIdentity { Id = _context.CreateSequentialGuid(), Issuer = request.Identity.Issuer, Subject = request.Identity.Subject, UserId = user.Id };
         user.SetCreatedAndModifiedBy(by, on: on);
-        identity.SetCreatedBy(by, on: on);
         _context.Users.Add(user);
-        _context.UserIdentities.Add(identity);
+        foreach (var identity in additionalIdentities.Prepend(request.Identity).Distinct())
+        {
+            // only possible for the additional ones; never take a login away from another user
+            if (await _context.UserIdentities.AnyAsync(x => x.Issuer == identity.Issuer && x.Subject == identity.Subject, cancellationToken))
+            {
+                throw new InvalidOperationException($"An additional login of the configured administrator belongs to another user: {identity.Subject} ({identity.Issuer})");
+            }
+            var userIdentity = new UserIdentity { Id = _context.CreateSequentialGuid(), Issuer = identity.Issuer, Subject = identity.Subject, UserId = user.Id };
+            userIdentity.SetCreatedBy(by, on: on);
+            _context.UserIdentities.Add(userIdentity);
+        }
         return user.Id;
     }
 }

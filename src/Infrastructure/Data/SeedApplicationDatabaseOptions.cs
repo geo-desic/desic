@@ -14,9 +14,16 @@ public sealed class SeedApplicationDatabaseOptions
 // the login (as in its access token) that becomes an administrator if there is none, see AdministratorSeeder
 public sealed class SeedApplicationDatabaseAdministratorOptions
 {
+    public List<SeedApplicationDatabaseLoginOptions>? AdditionalLogins { get; set; } // also linked to the new user if the login is not registered yet
     public string? Issuer { get; set; }
     public string? Subject { get; set; } // the value of the claim set by Authentication:SubjectClaimType
     public string? Username { get; set; } // for the new user if the login is not registered yet
+}
+
+public sealed class SeedApplicationDatabaseLoginOptions
+{
+    public string? Issuer { get; set; }
+    public string? Subject { get; set; }
 }
 
 public sealed class SeedApplicationDatabaseEntityTypesOptions
