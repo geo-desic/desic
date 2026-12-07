@@ -66,6 +66,23 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
     }
 
     [Theory]
+    [InlineData(SeedApplicationDatabaseMethod.Fast)] // skips tables that already have records
+    [InlineData(SeedApplicationDatabaseMethod.Full)]
+    public async Task SeedAsync_AdministratorConfigured_TestUsersAndAdministratorSeeded(SeedApplicationDatabaseMethod method)
+    {
+        // arrange
+        var options = NewOptions(method: method);
+        options.Value.Administrator = new SeedApplicationDatabaseAdministratorOptions { Issuer = "issuer", Subject = "subject", Username = "administrator" };
+
+        // act
+        await NewSeeder(options).SeedAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        (await DbContext.Users.IgnoreSoftDeleteFilter().CountAsync(TestContext.Current.CancellationToken)).Should().Be(TestUsersCount + 1);
+        (await DbContext.UserRoles.CountAsync(TestContext.Current.CancellationToken)).Should().Be(1);
+    }
+
+    [Theory]
     [InlineData(false, true, true)]
     [InlineData(true, false, true)] // test data disabled
     [InlineData(true, true, false)]

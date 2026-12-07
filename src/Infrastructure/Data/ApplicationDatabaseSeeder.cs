@@ -56,11 +56,14 @@ public sealed class ApplicationDatabaseSeeder(AdministratorSeeder administratorS
             processPersisted = true;
 
             await _rolesSeeder.SeedAsync(by: process, cancellationToken: cancellationToken);
-            await _administratorSeeder.SeedAsync(options: options.Administrator, by: process, cancellationToken: cancellationToken);
             await SeedIso3166Countries(options: options.Iso3166Countries, defaultMethod: defaultMethod, by: process, cancellationToken: cancellationToken);
 
             // test data
             await SeedTestData(options: options.Test, defaultMethod: defaultMethod, by: process, cancellationToken: cancellationToken);
+
+            // after the test data, because the fast method only adds the test users while there are no users yet
+            await _administratorSeeder.SeedAsync(options: options.Administrator, by: process, cancellationToken: cancellationToken);
+
             await CompleteProcess(process: process, cancellationToken: cancellationToken);
         }
         catch (Exception ex)
