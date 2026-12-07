@@ -41,6 +41,17 @@ Requests with a valid token but without access get a 403 response with one of th
 | `urn:problem-type:user-not-active`     | the linked user is disabled or deleted                          |
 | `urn:problem-type:permission-required` | the user does not have the permission described in `detail`      |
 
+#### Changing Users
+
+| Request                              | Permission      | Effect                                                                                                           |
+|--------------------------------------|-----------------|------------------------------------------------------------------------------------------------------------------|
+| `PUT /v1/users/{id}`                 | `users.update`  | changes the username, see [below](#preventing-lost-updates) for the required `If-Match` header                   |
+| `PUT /v1/users/{id}/disabled`        | `users.disable` | disables the user, who keeps their login, roles and permissions for when they are enabled again                  |
+| `DELETE /v1/users/{id}/disabled`     | `users.disable` | enables the user again                                                                                           |
+| `DELETE /v1/users/{id}`              | `users.delete`  | deletes the user permanently: they can't be restored, and their username and login can't be used for another user |
+
+Disabling and deleting take effect with the user's next request. Only administrators can make these changes to an administrator.
+
 ### Permissions
 
 A newly registered user can only use `/v1/me`. Everything else needs a [permission](../Domain/Authorization/Permissions.cs), which users get from their roles or directly. The `Administrator` role has all of them, see the DbUpdater [readme](../Infrastructure.Tools.DbUpdater/README.md#first-administrator) for creating the first administrator. Permissions are looked up for every request, so changes apply immediately.
@@ -49,10 +60,23 @@ Roles and their permissions are managed with `/v1/roles`, and the roles and dire
 
 - Nobody can give out a permission they don't have themselves, whether directly, by adding it to a role or by giving someone a role.
 - A role can only be deleted while no user has it.
-- The `Administrator` role can't be changed or deleted. Only administrators can give it to someone or take it away, and the last administrator can't be removed.
+- The `Administrator` role can't be changed or deleted. Only administrators can give it to someone or take it away, and the last administrator who can sign in can't be removed, disabled or deleted.
 
 Every endpoint must state who can call it, normally with `[RequirePermission(...)]` (see [AccessAttributes.cs](Common/AccessAttributes.cs)). A test fails for endpoints that don't.
 
 ### Subject Claim
 
 The subject is read from the `sub` claim, which can be changed with `Authentication:SubjectClaimType`. Use `oid` for Entra because its `sub` differs per app registration. Don't change this once users are registered, otherwise their logins no longer match.
+
+## Preventing Lost Updates
+
+If two people edit the same item, the second one to save should not unknowingly undo the first one's change. Responses with an item that can be edited (currently those of `/v1/users`, but not `/v1/me`) therefore have an `ETag` header that identifies its version, and the request that updates the item must send that value back in the `If-Match` header (including the quotes):
+
+| `If-Match`                                  | Response                                                                     |
+|---------------------------------------------|------------------------------------------------------------------------------|
+| current `ETag`                              | 200 with the updated item and its new `ETag`                                 |
+| outdated `ETag`                             | 412, the client should retrieve the item again before making changes         |
+| missing                                     | 428                                                                          |
+| anything else, including `*` (any version)  | 400                                                                          |
+
+See the [new entity guide](../../new-entity.md#updates) for adding this to other entities.

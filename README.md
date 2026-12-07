@@ -19,6 +19,7 @@ This is a template for a new .net api following recommended/best practices. The 
 - [Authorization](src/Api/README.md#permissions) with permissions that users get through roles or directly
   - permissions are defined in code and checked per endpoint, roles are data that can be managed with the api
   - a test fails for any endpoint that doesn't state who can call it
+- [Protection against lost updates](src/Api/README.md#preventing-lost-updates) (optimistic concurrency) using the standard `ETag` and `If-Match` headers, which works the same for every database provider
 - Includes support for multiple different types of database authentication, e.g.
   - dedicated api database user with restricted access: no ddl and write access only to a specific schema in the application database (read only elsewhere)
   - dedicated migrations database user with more permissive access: ddl and dml permissions to the application database
