@@ -107,6 +107,9 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         response.Content.Should().NotBeNull();
         response.Content.Status.Should().Be((int)expectedStatusCode);
         response.Content.Errors.Should().ContainKey(nameof(CreateUser.Username)); // keyed as in the request body
+        // same as the framework's own validation errors
+        response.Content.Type.Should().NotBeNullOrEmpty();
+        response.Content.Extensions.Should().ContainKey(GlobalExceptionHandler.ExtensionTraceIdKey);
     }
 
     [Theory]

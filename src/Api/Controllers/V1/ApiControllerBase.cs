@@ -5,6 +5,7 @@ using Desic.Application.Authorization;
 using Desic.Application.Common;
 using Desic.Application.Common.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Desic.Api.Controllers.V1;
 
@@ -26,8 +27,13 @@ public class ApiControllerBase : ControllerBase
     {
         if (error is ValidationError v)
         {
-            var details = new ValidationProblemDetails(v.Failures);
-            return ValidationProblem(details);
+            // passed as model state so the framework creates the problem details, as for its own validation errors (which adds the type and trace id)
+            var modelState = new ModelStateDictionary(maxAllowedErrors: int.MaxValue);
+            foreach (var (key, messages) in v.Failures)
+            {
+                foreach (var message in messages) modelState.AddModelError(key, message);
+            }
+            return ValidationProblem(statusCode: StatusCodes.Status400BadRequest, modelStateDictionary: modelState);
         }
         var statusCode = error switch
         {

@@ -52,14 +52,14 @@ public class ApiControllerBaseTests
     public void Problem_ValidationError_Status400WithValidationProblemDetails()
     {
         // arrange
-        var error = new ValidationError([new ValidationFailure("Property", "message")]);
+        var error = new ValidationError([new ValidationFailure("Property1", "message 1"), new ValidationFailure("Property1", "message 2"), new ValidationFailure("Property2", "message 3")]);
 
         // act
         var result = InvokeProblem(error);
 
         // assert
         result.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-        result.Value.Should().BeOfType<ValidationProblemDetails>();
+        result.Value.Should().BeOfType<ValidationProblemDetails>().Which.Errors.Should().BeEquivalentTo(error.Failures);
     }
 
     private static ObjectResult InvokeProblem(Error error) => (ObjectResult)new TestApiController().InvokeBaseProblem(error);
