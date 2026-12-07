@@ -23,6 +23,8 @@ Integration tests validate multiple units/modules work when combined as a group.
 ## Functional Tests
 Functional tests are a specific type of integration test that validate the module works from the end-user's perspective according to any applicable business requirements, e.g. testing an API endpoint end to end. These often require a fully running (or nearly complete) system and environment. Functional tests have the naming convention `*.Tests.Functional` where `*` is the name of the project containing the module being tested.
 
+Every response is also compared to the api's OpenAPI document (see [OpenApiContractHandler.cs](Api.Tests.Functional/TestSupport/OpenApiContractHandler.cs)), so a test fails if an endpoint returns something that isn't documented, e.g. a status code or property.
+
 Functional tests run the api's real access token validation without an identity provider. Requests are authenticated as an active seeded user who is an administrator by default, and [TestTokens](Testing.Integration/Http/TestTokens.cs) can create tokens for other cases (e.g. unregistered, inactive, or deleted users). [PermissionTests](Api.Tests.Functional/PermissionTests.cs) verifies that each endpoint requires its permission, so add new endpoints there.
 
 ## Test Database

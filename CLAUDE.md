@@ -113,7 +113,7 @@ Functional tests authenticate as these restricted users, so privilege regression
 Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, with a matching `Type` trait used by the filters above.
 - **Unit** — isolated; dependencies mocked. May use EF Core in-memory/Sqlite where DbContext mocking is impractical (grouped as Unit for speed). Unit projects run in xunit's full parallelization mode (`[assembly: Parallelization(Mode = ParallelMode.All)]`), so tests within a class and individual theory rows run concurrently: write tests directly in the test class, keep them free of shared mutable/static state, and keep test method names unique (no overloads).
 - **Integration** — real database via the `Testing.Integration` library.
-- **Functional** — end-to-end through API endpoints, as a restricted DB user.
+- **Functional** — end-to-end through API endpoints, as a restricted DB user. Every response received through `TestWebAppDependencyTests.HttpClient` is compared to the OpenAPI document (`OpenApiContractHandler`), so an undocumented status code, property, etc. fails the test.
 
 `Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using Sqlite or local SQL Server.
 
