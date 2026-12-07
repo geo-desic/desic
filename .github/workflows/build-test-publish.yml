@@ -35,6 +35,11 @@ on:
         required: true
         default: false
         type: boolean
+      skip_build_images:
+        description: 'Skip building the container images'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -51,7 +56,7 @@ jobs:
     - name: Setup node
       uses: actions/setup-node@v7
       with:
-        node-version: 26.x # keep consistent with src/Bff/Dockerfile and src/web/Dockerfile
+        node-version: 26.x # keep consistent with src/Bff/Dockerfile
     - name: Restore
       run: dotnet restore
     - name: Build
@@ -118,3 +123,16 @@ jobs:
       with:
         name: dbupdater
         path: published/DbUpdater
+
+  # only verifies that the dockerfiles work, the images are not stored; runs at the same time as the other job
+  build-images:
+    if: ${{ !inputs.skip_build_images }}
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - name: Build api image
+      run: docker build --file src/Api/Dockerfile --tag desic-api .
+    - name: Build bff image
+      run: docker build --file src/Bff/Dockerfile --tag desic-bff .
+    - name: Build dbupdater image
+      run: docker build --file src/Infrastructure.Tools.DbUpdater/Dockerfile --tag desic-dbupdater .
