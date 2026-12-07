@@ -13,6 +13,7 @@ public class CurrentUserModel : UserModel
         Modified = user.Modified;
         Deleted = user.Deleted;
         Username = user.Username;
+        Version = user.Version;
         Permissions = [.. permissions.Order(StringComparer.Ordinal)];
     }
     public required IReadOnlyList<string> Permissions { get; set; } // e.g. for clients to hide what the user can't do

@@ -34,6 +34,7 @@ public static class LogEvents
     public const int GetUser                               = StartUsers + OffsetGet;
     public const int RegisterUser                          = StartUsers + OffsetCreate + 1;
     public const int SeedTestUsers                         = StartUsers + OffsetSeedTest;
+    public const int UpdateUser                            = StartUsers + OffsetUpdate;
     #endregion
 
     #region Iso3166Countries

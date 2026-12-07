@@ -5,6 +5,7 @@ using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
 using Desic.Application.Users.Register;
+using Desic.Application.Users.Update;
 using Desic.Domain.Authorization;
 using Desic.Domain.Common.Entities;
 using Desic.Domain.Common.Extensions;
@@ -33,7 +34,8 @@ public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper o
     [InlineData("GET", "/v1/entity-types", Permissions.EntityTypes.Read, HttpStatusCode.OK)]
     [InlineData("GET", "/v1/users/00000005-000f-0000-0000-000000000001", Permissions.Users.Read, HttpStatusCode.OK)]
     [InlineData("POST", "/v1/users", Permissions.Users.Create, HttpStatusCode.Created)]
-    [InlineData("GET", $"{UnknownUserUri}/access", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)] // not found: allowed, but there is no such user
+    [InlineData("PUT", UnknownUserUri, Permissions.Users.Update, HttpStatusCode.NotFound)] // not found: allowed, but there is no such user
+    [InlineData("GET", $"{UnknownUserUri}/access", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)]
     [InlineData("PUT", $"{UnknownUserUri}/permissions/{Permissions.Users.Read}", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)]
     [InlineData("DELETE", $"{UnknownUserUri}/permissions/{Permissions.Users.Read}", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)]
     [InlineData("PUT", $"{UnknownUserUri}/roles/00000009-0000-0000-0000-000000000001", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)]
@@ -71,6 +73,7 @@ public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper o
             {
                 ("POST", "/v1/roles") => request.SetJsonContent(new CreateRole { Name = "created-with-permission" }),
                 ("POST", "/v1/users") => request.SetJsonContent(new CreateUser { Username = "created-with-permission" }),
+                ("PUT", UnknownUserUri) => request.SetJsonContent(new UpdateUser { Username = "updated-with-permission" }).AddHeader(Headers.Keys.IfMatch, $"\"{Guid.Empty}\""),
                 _ => request,
             };
         }

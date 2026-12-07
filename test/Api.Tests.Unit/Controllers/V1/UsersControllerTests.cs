@@ -4,7 +4,9 @@ using Desic.Api.Controllers.V1;
 using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
+using Desic.Application.Users.Current;
 using Desic.Application.Users.Get;
+using Desic.Application.Users.Update;
 using DispatchR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +21,8 @@ public class UsersControllerTests
 {
     private readonly Guid _id = new("00000000-0000-0000-0000-000000000001");
     private readonly ILogger<UsersController> _logger = NullLogger<UsersController>.Instance;
+    private readonly Guid _version = new("00000000-0000-0000-0000-00000000000a");
+    private readonly CurrentUser _currentUser = new(Id: Guid.CreateVersion7(), Username: "current", Permissions: new HashSet<string>());
     private readonly Mock<IMediator> _mediator = new();
 
     [Fact]
@@ -54,6 +58,7 @@ public class UsersControllerTests
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(200);
         result.Value.Should().BeEquivalentTo(expectedItem);
+        controller.HttpContext.Response.Headers.ETag.ToString().Should().Be($"\"{_version}\"");
     }
 
     [Theory]
@@ -64,7 +69,7 @@ public class UsersControllerTests
         // arrange
         var expectedItem = NewItem(_id);
         var expectedLocation = $"/v1/users/{_id}";
-        SetupCreate(new CreateUserResult { Id = _id, Model = expectRepresentation ? expectedItem : null });
+        SetupCreate(new CreateUserResult { Id = _id, Version = _version, Model = expectRepresentation ? expectedItem : null });
         var controller = NewController(location: expectedLocation);
 
         // act
@@ -77,6 +82,7 @@ public class UsersControllerTests
         if (expectRepresentation) result.Value.Should().BeEquivalentTo(expectedItem);
         else result.Value.Should().BeNull();
         controller.HttpContext.Response.Headers[Headers.Keys.EntityId].ToString().Should().Be(_id.ToString());
+        controller.HttpContext.Response.Headers.ETag.ToString().Should().Be($"\"{_version}\"");
         _mediator.Verify(x => x.Send(It.Is<CreateUserRequest>(r => r.ReturnRepresentation == expectRepresentation), It.IsAny<CancellationToken>()), Times.Once());
     }
 
@@ -97,6 +103,55 @@ public class UsersControllerTests
         controller.HttpContext.Response.Headers.ContainsKey(Headers.Keys.EntityId).Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Update_Success_Status200WithUserAndNewETag()
+    {
+        // arrange
+        var expectedItem = NewItem(_id);
+        var previousVersion = Guid.CreateVersion7();
+        SetupUpdate(expectedItem);
+        var controller = NewController();
+
+        // act
+        var result = (await controller.Update(_id, new UpdateUser { Username = "username" }, $"\"{previousVersion}\"", TestContext.Current.CancellationToken)).Result as OkObjectResult;
+
+        // assert
+        result.Should().NotBeNull();
+        result.Value.Should().Be(expectedItem);
+        controller.HttpContext.Response.Headers.ETag.ToString().Should().Be($"\"{_version}\"");
+        _mediator.Verify(x => x.Send(It.Is<UpdateUserRequest>(r => r.Id == _id && r.Version == previousVersion && r.CurrentUser == _currentUser), It.IsAny<CancellationToken>()), Times.Once());
+    }
+
+    [Fact]
+    public async Task Update_Failure_ProblemWithoutETag()
+    {
+        // arrange
+        SetupUpdate(new VersionMismatchError());
+        var controller = NewController();
+
+        // act
+        var result = (await controller.Update(_id, new UpdateUser { Username = "username" }, $"\"{_version}\"", TestContext.Current.CancellationToken)).Result as ObjectResult;
+
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(412);
+        controller.HttpContext.Response.Headers.ETag.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Update_NoIfMatchHeader_Status428AndRequestNotSent()
+    {
+        // act
+        var result = (await NewController().Update(_id, new UpdateUser { Username = "username" }, null, TestContext.Current.CancellationToken)).Result as ObjectResult;
+
+        // assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(428);
+        _mediator.VerifyNoOtherCalls();
+    }
+
+    private void SetupUpdate(Result<UserModel> result) => _mediator.Setup(x => x.Send(It.IsAny<UpdateUserRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(result);
+
     private void Setup(UserModel? item)
     {
         var result = item == null ? new Result<UserModel>(new NotFoundError("not found")) : new Result<UserModel>(item);
@@ -112,20 +167,21 @@ public class UsersControllerTests
     {
         var urlHelper = new Mock<IUrlHelper>();
         urlHelper.Setup(x => x.Action(It.Is<UrlActionContext>(c => c.Action == nameof(UsersController.Get)))).Returns(location);
-        return new UsersController(logger: _logger, mediator: _mediator.Object)
+        return new UsersController(logger: _logger, mediator: _mediator.Object, currentUserAccessor: new CurrentUserAccessor { User = _currentUser })
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             Url = urlHelper.Object,
         };
     }
 
-    private static UserModel NewItem(Guid? id = null)
+    private UserModel NewItem(Guid? id = null)
     {
         id ??= Guid.CreateVersion7();
         return new UserModel
         {
             Id = id.Value,
             Username = "username",
+            Version = _version,
         };
     }
 }

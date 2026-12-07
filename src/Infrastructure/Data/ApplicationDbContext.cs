@@ -67,6 +67,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         modelBuilder.ApplyConfiguration(new UserIdentityConfiguration(Database));
         modelBuilder.ApplyConfiguration(new UserPermissionConfiguration(Database));
         modelBuilder.ApplyConfiguration(new UserRoleConfiguration(Database));
+        modelBuilder.SetConcurrencyTokenForAllVersionedEntities();
         modelBuilder.SetUtcValueConverterForAllDateTimeProperties();
     }
 }

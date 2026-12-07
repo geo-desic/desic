@@ -13,10 +13,12 @@ public class UserExtensionsTests
         var expected = new UserModel
         {
             Username = "username-expected",
+            Version = Guid.CreateVersion7(),
         };
         var source = new User
         {
             Username = expected.Username,
+            Version = expected.Version,
         };
 
         // act

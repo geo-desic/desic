@@ -2,6 +2,7 @@
 using Desic.Api.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
+using Desic.Application.Users.Update;
 using Desic.Domain.Common.Interfaces;
 using Desic.Infrastructure.Data.TestData.Users;
 using Desic.Testing.Integration.Db;
@@ -221,6 +222,82 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
             .Excluding(x => x.Id)
             .Using<DateTime>(x => x.Subject.Should().BeCloseTo(x.Expectation, _acceptablePrecision)).WhenTypeIs<DateTime>()
             .Using<DateTime?>(x => x.Subject.GetValueOrDefault().Should().BeCloseTo(x.Expectation.GetValueOrDefault(), _acceptablePrecision)).WhenTypeIs<DateTime?>());
+    }
+
+    [Fact]
+    public async Task Update_ETagsFromPreviousResponses_Status200WithUpdatedUserAndNewETag()
+    {
+        // arrange
+        var (requestUri, etagCreated) = await Create("update-valid");
+
+        // act
+        var responseFirst = await Update<UserModel>(requestUri, "update-valid-first", etagCreated);
+        var responseSecond = await Update<UserModel>(requestUri, "update-valid-second", responseFirst.Message.Headers.ETag!.ToString());
+        var responseGet = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: new FluentHttpRequest(HttpMethod.Get, requestUri), output: Output);
+
+        // assert
+        responseFirst.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        responseFirst.Content!.Username.Should().Be("update-valid-first");
+        responseSecond.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        responseGet.Content.Should().BeEquivalentTo(responseSecond.Content).And.Match<UserModel>(x => x.Username == "update-valid-second");
+        responseGet.Message.Headers.ETag.Should().Be(responseSecond.Message.Headers.ETag);
+    }
+
+    [Fact]
+    public async Task Update_OutdatedETag_Status412AndFirstChangeKept()
+    {
+        // arrange
+        var (requestUri, etag) = await Create("update-outdated");
+        (await Update<UserModel>(requestUri, "update-outdated-first", etag)).StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+
+        // act
+        var response = await Update<ProblemDetails>(requestUri, "update-outdated-second", etag);
+
+        // assert
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.PreconditionFailed);
+        response.Content!.Title.Should().NotBeNullOrEmpty();
+        var responseGet = await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: new FluentHttpRequest(HttpMethod.Get, requestUri), output: Output);
+        responseGet.Content!.Username.Should().Be("update-outdated-first");
+    }
+
+    [Fact]
+    public async Task Update_NoIfMatchHeader_Status428()
+    {
+        // arrange
+        var (requestUri, _) = await Create("update-no-if-match");
+
+        // act
+        var response = await Update<ProblemDetails>(requestUri, "update-no-if-match-new", etag: null);
+
+        // assert
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.PreconditionRequired);
+        response.Content!.Title.Should().NotBeNullOrEmpty();
+        response.Content.Detail.Should().Contain(Headers.Keys.IfMatch);
+    }
+
+    [Theory]
+    [InlineData("update-any", "*", "update-any-new", System.Net.HttpStatusCode.BadRequest)]
+    [InlineData("update-invalid", null, "invalid username", System.Net.HttpStatusCode.BadRequest)]
+    [InlineData("update-exists", null, "predefined-1", System.Net.HttpStatusCode.Conflict)] // exists in seeded data
+    public async Task Update_InvalidRequest_ExpectedStatus(string username, string? etag, string newUsername, System.Net.HttpStatusCode expectedStatusCode)
+    {
+        var (requestUri, etagCreated) = await Create(username);
+        (await Update<ProblemDetails>(requestUri, newUsername, etag ?? etagCreated)).StatusCode.Should().Be(expectedStatusCode);
+    }
+
+    private async Task<(string RequestUri, string ETag)> Create(string username)
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, RequestUri).SetJsonContent(new CreateUser { Username = username });
+        var response = await HttpClient.SendAsyncAndReadResponseAsString(request: request, output: Output);
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+        return (response.Message.Headers.Location!.OriginalString, response.Message.Headers.ETag!.ToString());
+    }
+
+    private Task<ObjectHttpResponse<T>> Update<T>(string requestUri, string username, string? etag)
+    {
+        var request = new FluentHttpRequest(HttpMethod.Put, requestUri).SetJsonContent(new UpdateUser { Username = username });
+        if (etag != null) request.AddHeader(Headers.Keys.IfMatch, etag);
+        return HttpClient.SendAsyncAndReadResponseAsJson<T>(request: request, output: Output);
     }
 
     private static Guid AssertEntityIdHeader(HttpResponseMessage response)

@@ -36,6 +36,34 @@ public class ApiControllerBaseTests
     }
 
     [Fact]
+    public void Problem_VersionMismatchError_Status412PreconditionFailed()
+        => InvokeProblem(new VersionMismatchError()).StatusCode.Should().Be(StatusCodes.Status412PreconditionFailed);
+
+    [Theory]
+    [InlineData("\"0193a0b4-6f00-7000-8000-000000000001\"")]
+    [InlineData("W/\"0193a0b4-6f00-7000-8000-000000000001\"")] // changed by a proxy that compresses responses
+    public void TryReadIfMatch_ETag_VersionRead(string value)
+    {
+        // act
+        var (version, problem) = new TestApiController().InvokeTryReadIfMatch(value);
+
+        // assert
+        version.Should().Be(new Guid("0193a0b4-6f00-7000-8000-000000000001"));
+        problem.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(null, StatusCodes.Status428PreconditionRequired)]
+    [InlineData("", StatusCodes.Status428PreconditionRequired)]
+    [InlineData("*", StatusCodes.Status400BadRequest)]
+    [InlineData("\"\"", StatusCodes.Status400BadRequest)]
+    [InlineData("\"unknown\"", StatusCodes.Status400BadRequest)]
+    [InlineData("0193a0b4-6f00-7000-8000-000000000001", StatusCodes.Status400BadRequest)] // no quotes
+    [InlineData("\"0193a0b4-6f00-7000-8000-000000000001\", \"0193a0b4-6f00-7000-8000-000000000002\"", StatusCodes.Status400BadRequest)]
+    public void TryReadIfMatch_MissingOrInvalid_Problem(string? value, int expectedStatusCode)
+        => new TestApiController().InvokeTryReadIfMatch(value).Problem!.StatusCode.Should().Be(expectedStatusCode);
+
+    [Fact]
     public void Problem_GenericError_Status400BadRequest()
     {
         // arrange
@@ -64,9 +92,10 @@ public class ApiControllerBaseTests
 
     private static ObjectResult InvokeProblem(Error error) => (ObjectResult)new TestApiController().InvokeBaseProblem(error);
 
-    // exposes the protected Problem(Error) mapping so it can be exercised directly
+    // exposes the protected methods so they can be exercised directly
     private sealed class TestApiController : ApiControllerBase
     {
         public ActionResult InvokeBaseProblem(Error error) => Problem(error);
+        public (Guid Version, ObjectResult? Problem) InvokeTryReadIfMatch(string? value) => TryReadIfMatch(value, out var version, out var problem) ? (version, null) : (version, problem);
     }
 }

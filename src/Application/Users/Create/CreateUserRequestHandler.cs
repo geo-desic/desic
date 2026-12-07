@@ -40,7 +40,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (UniqueConstraintException ex) when (IsUsernameUniqueConstraintViolation(ex))
+        catch (UniqueConstraintException ex) when (ex.IsUsernameViolation())
         {
             // a concurrent request created a user with the same username after the check above
             return UsernameConflict(request.Model.Username);
@@ -48,7 +48,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
 
         _logger.LogDebug(LogEventId, "User was successfully persisted with id = {UserId}", user.Id);
 
-        var result = new CreateUserResult { Id = user.Id };
+        var result = new CreateUserResult { Id = user.Id, Version = user.Version };
 
         if (!request.ReturnRepresentation) return result;
 
@@ -57,14 +57,9 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         return result;
     }
 
-    // the violated constraint's properties are only identified by some providers (e.g. SqlServer, not Sqlite); when unidentified
-    // the violation is assumed to be the username since it is the only unique constraint on users other than the (generated) id
-    private static bool IsUsernameUniqueConstraintViolation(UniqueConstraintException ex)
-        => ex.ConstraintProperties is null || ex.ConstraintProperties.Contains(nameof(User.Username));
-
     private ConflictError UsernameConflict(string username)
     {
         _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", username);
-        return new ConflictError($"A user with username '{username}' already exists");
+        return UserErrors.UsernameExists(username);
     }
 }

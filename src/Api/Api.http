@@ -139,7 +139,7 @@ Accept: application/json
 
 ###
 
-// send this before the access requests below, which use the created user
+// send this before the update and access requests below, which use the created user
 # @name createUser
 POST {{HostAddressApi}}/v1/users/
 Authorization: Bearer {{AccessToken}}
@@ -149,6 +149,19 @@ Prefer: return=representation
 
 {
   "username": "test-user-pr-{{$datetime "yyyyMMddhhmmss"}}"
+}
+
+###
+
+// expected: 412 when sent again, since the user then has another version
+PUT {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+Content-Type: application/json
+If-Match: {{createUser.response.headers.ETag}}
+
+{
+  "username": "test-user-up-{{$datetime "yyyyMMddhhmmss"}}"
 }
 
 ###

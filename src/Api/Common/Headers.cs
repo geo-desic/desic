@@ -7,9 +7,17 @@ public static class Headers
         httpContext.Response.Headers.Append(Keys.EntityId, entityId.ToString());
     }
 
+    // for actions with the ReturnsETag attribute; clients send it back in the If-Match header (see ApiControllerBase.TryReadIfMatch)
+    public static void AddResponseHeaderETag(this HttpContext httpContext, Guid version)
+    {
+        httpContext.Response.Headers.ETag = $"\"{version}\"";
+    }
+
     public static class Keys
     {
         public const string EntityId = "Entity-Id";
+        public const string ETag = nameof(ETag);
+        public const string IfMatch = "If-Match";
         public const string Prefer = nameof(Prefer);
     }
 

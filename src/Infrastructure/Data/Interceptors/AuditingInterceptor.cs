@@ -12,7 +12,8 @@ namespace Desic.Infrastructure.Data.Interceptors;
 // - added entities: created/modified are filled only while their "on" value is still unset (default)
 // - modified entities: modified is filled only if its "on" value was not changed explicitly
 // removed entities that support it (ISoftDeletable) are soft deleted instead of really deleted, with their deleted/modified values filled in the same way
-// note: bulk operations (ExecuteUpdate/ExecuteDelete) bypass the change tracker and therefore this interceptor, so ExecuteDelete always really deletes
+// versioned entities (IVersioned) get a new version whenever they are saved (set here instead of by the database, since not every provider supports that, e.g. Sqlite)
+// note: bulk operations (ExecuteUpdate/ExecuteDelete) bypass the change tracker and therefore this interceptor, so ExecuteDelete always really deletes and ExecuteUpdate needs to change the version itself
 internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvider timeProvider) : SaveChangesInterceptor
 {
     private readonly ICurrentActor _currentActor = currentActor;
@@ -48,9 +49,11 @@ internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvid
                 case EntityState.Added:
                     if (entry.Entity is ICreatable creatable && creatable.CreatedOn == default) creatable.SetCreatedBy(by, on);
                     if (entry.Entity is IModifiable addedModifiable && addedModifiable.ModifiedOn == default) addedModifiable.SetModifiedBy(by, on);
+                    SetNewVersion(entry);
                     break;
                 case EntityState.Modified:
                     if (entry.Entity is IModifiable modifiable && !entry.Property(nameof(IModifiable.ModifiedOn)).IsModified) modifiable.SetModifiedBy(by, on);
+                    SetNewVersion(entry);
                     break;
                 case EntityState.Deleted:
                     if (entry.Entity is ISoftDeletableEntity softDeletable) SoftDelete(entry, softDeletable, by, on);
@@ -71,5 +74,12 @@ internal sealed class AuditingInterceptor(ICurrentActor currentActor, TimeProvid
         if (entity.DeletedOn == null) entity.SetDeletedBy(by, on);
         if (!modifiedExplicitly) entity.SetModifiedBy(by, on);
         foreach (var name in _softDeletePropertyNames) entry.Property(name).IsModified = true;
+        SetNewVersion(entry);
+    }
+
+    // the original value is kept, which is what the one in the database is compared to
+    private static void SetNewVersion(EntityEntry entry)
+    {
+        if (entry.Entity is IVersioned) entry.Property(nameof(IVersioned.Version)).CurrentValue = Guid.NewGuid(); // only needs to differ, so it doesn't have to be sequential
     }
 }

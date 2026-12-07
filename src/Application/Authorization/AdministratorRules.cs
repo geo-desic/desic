@@ -1,0 +1,18 @@
+using Desic.Application.Common.Interfaces;
+using Desic.Application.Users.Current;
+using Desic.Domain.Roles;
+using Microsoft.EntityFrameworkCore;
+
+namespace Desic.Application.Authorization;
+
+internal static class AdministratorRules
+{
+    // for changes to the user itself (their roles and permissions have their own rules, see PermissionGrants): only administrators can change an administrator
+    // unlike QueryAdministratorUserIds this includes administrators who can't sign in at the moment
+    internal static async Task<PermissionRequiredError?> CheckCanChangeUserAsync(this IApplicationDbContext dbContext, CurrentUser currentUser, Guid userId, CancellationToken cancellationToken)
+    {
+        if (currentUser.IsAdministrator) return null;
+        var isAdministrator = await dbContext.UserRoles.AnyAsync(x => x.UserId == userId && x.RoleId == SystemRoles.Administrator.Id, cancellationToken);
+        return isAdministrator ? new PermissionRequiredError("Only administrators can change an administrator") : null;
+    }
+}

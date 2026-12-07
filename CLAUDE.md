@@ -95,6 +95,14 @@ Permissions are string constants in code (`Domain/Authorization/Permissions.cs`;
 
 Created/Modified audit values (`*By*`, `*On`) are filled in on save by `AuditingInterceptor` (Infrastructure), using `ICurrentActor` (the calling user in the Api; the System label elsewhere or when there is no user) and the injected `TimeProvider`. Use cases should not set them. Values set explicitly in the unit of work are kept (added: only filled while `*On` is default; modified: only if `ModifiedOn` was not changed), which is how seeding records the seeding Process as the actor. The interceptor also turns the removal (`DbSet.Remove`) of an `ISoftDeletable` entity into a soft delete, filling in its Deleted values. Bulk `ExecuteUpdate`/`ExecuteDelete` bypass the interceptor, so `ExecuteDelete` really deletes. Get the current time from `TimeProvider`, not `DateTime.UtcNow`; the Domain `EntityExtensions.Set*By` methods take `on` explicitly.
 
+### Updates and concurrency
+
+Entities that can be edited implement `IVersioned` (currently `User`), which protects them against lost updates. `Version` is a concurrency token (set for every `IVersioned` entity by `SetConcurrencyTokenForAllVersionedEntities`) and gets a new value on every save from `AuditingInterceptor`, because Sqlite has no `rowversion`. `ExecuteUpdate` bypasses this, so it must change the version itself.
+
+- `Users/Update/` is the example: load with `AsTracking()`, compare the request's `Version`, save, and turn a `DbUpdateConcurrencyException` into a `VersionMismatchError` (412).
+- In the Api the version is only in the `ETag` header, not the body: `[ReturnsETag]` (documents it) plus `HttpContext.AddResponseHeaderETag`. Changes require it in `If-Match`, read with `TryReadIfMatch`: missing → 428; `*`, lists and anything else that isn't one of our ETags → 400.
+- Updates are `PUT` with all editable values, no `PATCH`. Values with their own rules (e.g. disabling a user) get their own endpoint instead. Only administrators can change a user who is an administrator (`AdministratorRules.CheckCanChangeUserAsync`).
+
 ### Identifiers
 
 All entity IDs are `Guid`, generated sequentially. SQL Server uses a custom generator matching EF Core's `SequentialGuidValueGenerator`; other providers use `Guid.CreateVersion7()` (UUIDv7). Generate via `_dbContext.CreateSequentialGuid()` — do not call `Guid.NewGuid()` for entity IDs.

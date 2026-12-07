@@ -198,6 +198,51 @@ public class AuditingInterceptorTests
         (await context.UserIdentities.AnyAsync(TestContext.Current.CancellationToken)).Should().BeFalse();
     }
 
+    [Fact]
+    public async Task SaveChanges_VersionedEntity_NewVersionWheneverSaved()
+    {
+        // arrange
+        await using var context = NewContext();
+        var user = TestUsers.User04Active; // has explicit audit values, which make no difference
+        List<Guid> versions = [user.Version];
+
+        // act
+        context.Users.Add(user);
+        await Save();
+        user.Username = "changed";
+        await Save();
+        context.Users.Remove(user);
+        await Save();
+
+        // assert
+        versions.Should().HaveCount(4).And.OnlyHaveUniqueItems();
+        context.ChangeTracker.Clear();
+        (await context.Users.IgnoreSoftDeleteFilter().SingleAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken)).Version.Should().Be(versions[^1]);
+
+        async Task Save()
+        {
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+            versions.Add(user.Version);
+        }
+    }
+
+    [Fact]
+    public async Task SaveChanges_UnchangedVersionedEntity_VersionKept()
+    {
+        // arrange
+        await using var context = NewContext();
+        var user = TestUsers.User04Active;
+        context.Users.Add(user);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var version = user.Version;
+
+        // act
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // assert
+        user.Version.Should().Be(version);
+    }
+
     #region helpers
     // returns the role tracked (unchanged) after it has been saved with explicit audit values
     private static async Task<Role> AddRole(ApplicationDbContext context, bool deleted = false)

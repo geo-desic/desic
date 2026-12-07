@@ -24,7 +24,7 @@ public class GetUserByIdRequestHandlerTests(SeededAppDatabase testDatabase) : Te
 
         // assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().BeEquivalentTo(expected);
+        result.Value.Should().BeEquivalentTo(expected, x => x.Excluding(x => x.Version)); // generated when seeded
     }
 
     [Fact]

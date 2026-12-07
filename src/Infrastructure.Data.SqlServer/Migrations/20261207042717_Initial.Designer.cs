@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Desic.Infrastructure.Data.SqlServer.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261206230644_Initial")]
+    [Migration("20261207042717_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -1014,6 +1014,11 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnOrder(13);
 
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnOrder(15);
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
@@ -1122,7 +1127,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                     b.HasOne("Desic.Domain.Roles.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
                 });
 
@@ -1177,7 +1182,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                     b.HasOne("Desic.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
                 });
 
@@ -1203,7 +1208,7 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                     b.HasOne("Desic.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
                 });
 
@@ -1229,13 +1234,13 @@ namespace Desic.Infrastructure.Data.SqlServer.Migrations
                     b.HasOne("Desic.Domain.Roles.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
 
                     b.HasOne("Desic.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
                 });
 

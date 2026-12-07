@@ -6,6 +6,8 @@ using Desic.Application.Common;
 using Desic.Application.Common.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Net.Http.Headers;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Desic.Api.Controllers.V1;
 
@@ -40,10 +42,33 @@ public class ApiControllerBase : ControllerBase
             ConflictError => StatusCodes.Status409Conflict,
             NotFoundError => StatusCodes.Status404NotFound,
             PermissionRequiredError => StatusCodes.Status403Forbidden,
+            VersionMismatchError => StatusCodes.Status412PreconditionFailed,
             _ => StatusCodes.Status400BadRequest,
         };
         var type = error is PermissionRequiredError ? ProblemTypes.PermissionRequired : null; // null: the default for the status code
         return Problem(statusCode: statusCode, detail: error.Message, type: type);
+    }
+
+    // the version the client's changes are based on, from the ETag it received (see Headers.AddResponseHeaderETag)
+    // required, so that clients can't overwrite someone else's change by forgetting the header; "*" (any version) is not supported for the same reason
+    protected bool TryReadIfMatch(string? ifMatchHeaderValue, out Guid version, [NotNullWhen(false)] out ObjectResult? problemResult)
+    {
+        version = default;
+        problemResult = null;
+        if (string.IsNullOrWhiteSpace(ifMatchHeaderValue))
+        {
+            problemResult = Problem(
+                statusCode: StatusCodes.Status428PreconditionRequired,
+                title: "Precondition Required", // the framework has no default title and type for this status code
+                type: "https://tools.ietf.org/html/rfc6585#section-3",
+                detail: $"The {Headers.Keys.IfMatch} header is required, its value should be the {Headers.Keys.ETag} received when retrieving the item");
+        }
+        // weak ones (W/"...") are accepted even though the standard says they never match: proxies that compress responses can turn the ETag into a weak one (e.g. nginx)
+        else if (!EntityTagHeaderValue.TryParse(ifMatchHeaderValue, out var etag) || !Guid.TryParse(etag.Tag.AsSpan().Trim('"'), out version))
+        {
+            problemResult = Problem(statusCode: StatusCodes.Status400BadRequest, detail: $"The {Headers.Keys.IfMatch} header should be the {Headers.Keys.ETag} received when retrieving the item (including the quotes)");
+        }
+        return problemResult == null;
     }
 
     protected OrderingMethod<T>? ConvertOrderingMethod<T>(OrderingMethodFromQuery<T> orderingMethodFromQuery, out ObjectResult? problemResult, ILogger? logger = null, EventId logEventId = default) where T : struct, Enum

@@ -78,7 +78,7 @@ public sealed class RegisterUserRequestHandler(ILogger<RegisterUserRequestHandle
         if (await _dbContext.Users.IgnoreSoftDeleteFilter().AnyAsync(x => x.Username == request.Model.Username, cancellationToken))
         {
             _logger.LogDebug(LogEventId, "A user with username '{Username}' already exists", request.Model.Username);
-            return new ConflictError($"A user with username '{request.Model.Username}' already exists");
+            return UserErrors.UsernameExists(request.Model.Username);
         }
 
         return null;

@@ -3,6 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Get;
+using Desic.Application.Users.Update;
 using Desic.Domain.Authorization;
 using DispatchR;
 using Microsoft.AspNetCore.Mvc;
@@ -10,13 +11,15 @@ using Microsoft.AspNetCore.Mvc;
 namespace Desic.Api.Controllers.V1;
 
 [Route("v1/[controller]")]
-public class UsersController(ILogger<UsersController> logger, IMediator mediator) : ApiControllerBase
+public class UsersController(ILogger<UsersController> logger, IMediator mediator, CurrentUserAccessor currentUserAccessor) : ApiControllerBase
 {
     private readonly ILogger<UsersController> _logger = logger;
     private readonly IMediator _mediator = mediator;
+    private readonly CurrentUserAccessor _currentUserAccessor = currentUserAccessor;
 
     [HttpGet("{id}")]
     [RequirePermission(Permissions.Users.Read)]
+    [ReturnsETag]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserModel>> Get([FromRoute] Guid id, CancellationToken cancellationToken)
@@ -26,12 +29,14 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
 
         var request = new GetUserByIdRequest { Id = id };
         var result = await _mediator.Send(request, cancellationToken);
+        if (result.IsSuccess) HttpContext.AddResponseHeaderETag(result.Value.Version);
 
         return ToActionResult(result);
     }
 
     [HttpPost]
     [RequirePermission(Permissions.Users.Create)]
+    [ReturnsETag]
     [ProducesResponseType(typeof(UserModel), StatusCodes.Status201Created)] // body only with "Prefer: return=representation"
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -43,10 +48,33 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
         var value = resultCreate.Value;
         _logger.LogDebug(LogEvents.CreateUser, "Adding {HeaderName} response header with value {EntityId}", Headers.Keys.EntityId, value.Id);
         HttpContext.AddResponseHeaderEntityId(value.Id);
+        HttpContext.AddResponseHeaderETag(value.Version);
         // 201 with a path-only (relative) Location (e.g. /v1/users/{id}), resolved by the client against the request uri, so the api
         // never needs to know its public scheme/host (which differ behind tls terminating proxies, ingresses and gateways);
         // the body is only included when requested ("Prefer: return=representation"), otherwise it is empty
         var location = Url.Action(nameof(Get), new { id = value.Id });
         return Created(location, value.Model);
+    }
+
+    // replaces the values that can be edited; the response is the updated user with its new ETag, so clients can continue editing without retrieving it again
+    // (strictly, RFC 9110 only allows an ETag in the response to a PUT if the request body was stored as is, but clients can't assume that here since the body is not a complete user)
+    [HttpPut("{id}")]
+    [RequirePermission(Permissions.Users.Update)]
+    [ReturnsETag]
+    [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status412PreconditionFailed)]
+    [ProducesResponseType(StatusCodes.Status428PreconditionRequired)]
+    public async Task<ActionResult<UserModel>> Update([FromRoute] Guid id, [FromBody] UpdateUser user, [FromHeader(Name = Headers.Keys.IfMatch)] string? ifMatchHeaderValue, CancellationToken cancellationToken)
+    {
+        if (!TryReadIfMatch(ifMatchHeaderValue, out var version, out var problemResult)) return problemResult;
+
+        var currentUser = _currentUserAccessor.User!; // set because this action requires a registered user
+        var result = await _mediator.Send(new UpdateUserRequest { CurrentUser = currentUser, Id = id, Model = user, Version = version }, cancellationToken);
+        if (result.IsSuccess) HttpContext.AddResponseHeaderETag(result.Value.Version);
+
+        return ToActionResult(result);
     }
 }

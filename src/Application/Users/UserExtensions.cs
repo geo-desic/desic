@@ -9,6 +9,7 @@ public static class UserExtensions
         return new UserModel(source)
         {
             Username = source.Username,
+            Version = source.Version,
         };
     }
 }

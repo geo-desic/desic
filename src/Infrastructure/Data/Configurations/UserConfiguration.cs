@@ -17,6 +17,7 @@ internal class UserConfiguration(DatabaseFacade databaseFacade) : IEntityTypeCon
         var columnOrder = builder.ConfigureSoftDeletableEntity(_databaseFacade);
         builder.Property(x => x.Username).IsRequired().HasMaxLength(User.MaxLengthUsername).HasColumnOrder(++columnOrder);
         builder.Property(x => x.IsActive).HasDefaultValue(true).IsRequired().HasColumnOrder(++columnOrder);
+        builder.Property(x => x.Version).IsRequired().HasColumnOrder(++columnOrder);
         builder.HasIndex(x => x.Username).IsUnique();
     }
 }

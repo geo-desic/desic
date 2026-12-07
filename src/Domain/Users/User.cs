@@ -4,7 +4,7 @@ using Desic.Domain.EntityTypes;
 
 namespace Desic.Domain.Users;
 
-public class User : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable, IReadOnlyUser
+public class User : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable, IReadOnlyUser, IVersioned
 {
     public static SystemEntityType ClassEntityType => SystemEntityTypes.User;
     public override SystemEntityType SystemEntityType => ClassEntityType;
@@ -16,6 +16,7 @@ public class User : SoftDeletableEntity, IStaticEntityType, IReadOnlyNameable, I
     }
     private bool? _isActive;
     public required string Username { get; set; }
+    public Guid Version { get; set; }
 
     string IReadOnlyNameable.Name => Username;
 

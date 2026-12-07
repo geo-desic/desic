@@ -30,6 +30,7 @@ public static class Permissions
         public const string Create = "users.create";
         public const string ManageAccess = "users.manage-access"; // give and remove roles and direct permissions
         public const string Read = "users.read";
+        public const string Update = "users.update";
     }
 
     // compared exactly (case-sensitive)
@@ -40,5 +41,6 @@ public static class Permissions
         Roles.Read,
         Users.Create,
         Users.ManageAccess,
-        Users.Read);
+        Users.Read,
+        Users.Update);
 }
