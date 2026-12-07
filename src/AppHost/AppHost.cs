@@ -69,15 +69,22 @@ var projectResourceApi = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithEnvironment("DbProvider", dbProvider)
     .WithEnvironment(callbackEnvironmentApi)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
-    .WithHttpHealthCheck("/v1/healthz/ready") // resources waiting for the api (e.g. web) wait until it reports ready, not just started
+    .WithHttpHealthCheck("/v1/healthz/ready") // resources waiting for the api (e.g. bff) wait until it reports ready, not just started
     .WaitFor(database)
     .WaitForCompletion(projectResourceDbUpdater);
 
-builder.AddDevelopmentKeycloak(api: projectResourceApi, dbUpdater: projectResourceDbUpdater);
-
-builder.AddViteApp(name: "web-resource", appDirectory: "../web")
-    .WithReference(projectResourceApi)
-    .WaitFor(projectResourceApi)
+var webResource = builder.AddViteApp(name: "web-resource", appDirectory: "../web")
+    .WithUrlForEndpoint("http", url => url.DisplayLocation = UrlDisplayLocation.DetailsOnly) // open the frontend with the url of the bff, signing in doesn't work otherwise
     .WithNpm();
+
+var projectResourceBff = builder.AddDotnetProject("bff", "../Bff/Bff.csproj")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
+    .WithEnvironment("Api__Address", projectResourceApi.GetEndpoint("https"))
+    .WithEnvironment("Frontend__Address", webResource.GetEndpoint("http"))
+    .WithHttpHealthCheck("/v1/healthz/ready")
+    .WaitFor(projectResourceApi)
+    .WaitFor(webResource);
+
+builder.AddDevelopmentKeycloak(api: projectResourceApi, bff: projectResourceBff, dbUpdater: projectResourceDbUpdater);
 
 builder.Build().Run();

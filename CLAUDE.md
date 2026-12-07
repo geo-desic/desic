@@ -38,7 +38,7 @@ Running a single test: use `--filter` with the test runner, e.g.
 
 ## Running the application
 
-**Preferred:** launch the **AppHost** project (Aspire) with the `https` profile. AppHost orchestrates the full dependency graph in order: database resource → `db-updater` (runs to completion) → `api` → `web` (Vite). It can auto-create the required user secrets.
+**Preferred:** launch the **AppHost** project (Aspire) with the `https` profile. AppHost orchestrates the full dependency graph in order: database resource → `db-updater` (runs to completion) → `api` → `bff` (which also waits for `web`, the Vite dev server, and Keycloak). Open the application with the address of the `bff`. It can auto-create the required user secrets.
 
 Individual projects (`Api`, `Infrastructure.Tools.DbUpdater`) can be launched directly, but only if their dependencies (a running DB server, an initialized/migrated/seeded application database) are already available.
 
@@ -56,6 +56,7 @@ Projects under `src/`:
 - **Infrastructure.Data.TestData** — test data kept out of the production assemblies (the Api image does not contain it): generators (`TestUsers`, `ToTestData`) and their seeders (`TestUsersSeeder`, behind `ApplicationDatabaseTestDataSeeder`), registered by `AddTestDataSeeding()`. Referenced by the provider libraries (which register it, so the DbUpdater, design-time factories and test databases can seed it when enabled) and by the tests.
 - **Shared** — cross-cutting helpers, e.g. `GuidExtensions` (sequential GUID generation).
 - **Api** — ASP.NET Core controllers (`Controllers/V1/`), DTOs, health checks, startup background service. Controllers are thin: they build a request and call `_mediator.Send(...)`. Paths are lowercase kebab-case (`/v1/entity-types`): `[controller]` is converted by `KebabCaseParameterTransformer`, write literal route segments that way yourself. `LowercaseUrls` also lowercases route values in generated urls, so don't generate links with case-sensitive values.
+- **Bff** — backend-for-frontend, the only address the browser uses (`src/Bff/README.md`): signs in with OpenID Connect, keeps the tokens in an encrypted `SameSite=Strict` cookie (`AccessTokenRenewal` renews them), and forwards `/api/*` to the Api with the access token and everything else to the Vite dev server (YARP). Requests that can change something need `Sec-Fetch-Site: same-origin`. It has no business logic and no references to the other layers.
 - **ServiceDefaults** — shared Aspire service configuration (telemetry, health, resilience).
 - **AppHost** — Aspire orchestration host (see "Running the application").
 - **Infrastructure.Tools.DbUpdater** — standalone console app that initializes, migrates, and seeds the application database. Used both at startup (via AppHost) and as a deployable migration tool.
@@ -122,7 +123,7 @@ Functional tests authenticate as these restricted users, so privilege regression
 Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, with a matching `Type` trait used by the filters above.
 - **Unit** — isolated; dependencies mocked. May use EF Core in-memory/Sqlite where DbContext mocking is impractical (grouped as Unit for speed). Unit projects run in xunit's full parallelization mode (`[assembly: Parallelization(Mode = ParallelMode.All)]`), so tests within a class and individual theory rows run concurrently: write tests directly in the test class, keep them free of shared mutable/static state, and keep test method names unique (no overloads).
 - **Integration** — real database via the `Testing.Integration` library.
-- **Functional** — end-to-end through API endpoints, as a restricted DB user. Every response received through `TestWebAppDependencyTests.HttpClient` is compared to the OpenAPI document (`OpenApiContractHandler`), so an undocumented status code, property, etc. fails the test.
+- **Functional** — end-to-end through API endpoints, as a restricted DB user (`Bff.Tests.Functional` uses no database; it replaces the identity provider, api and frontend). Every response received through `TestWebAppDependencyTests.HttpClient` is compared to the OpenAPI document (`OpenApiContractHandler`), so an undocumented status code, property, etc. fails the test.
 
 `Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using Sqlite or local SQL Server.
 

@@ -14,6 +14,7 @@
     <Project Path="src/Api/Api.csproj" Id="2d0b624e-4fcc-4ab0-a3f3-7f91db2352d9" />
     <Project Path="src/AppHost/AppHost.csproj" />
     <Project Path="src/Application/Application.csproj" Id="1e5f7908-e7d6-4c3b-8809-591e02d57297" />
+    <Project Path="src/Bff/Bff.csproj" />
     <Project Path="src/Domain/Domain.csproj" Id="464dbabf-fb7c-4b2d-8873-1e629327185d" />
     <Project Path="src/Infrastructure.Data.Providers/Infrastructure.Data.Providers.csproj" Id="c9e2ec65-6fb3-4997-ac98-925ba8a53b88" />
     <Project Path="src/Infrastructure.Data.Sqlite/Infrastructure.Data.Sqlite.csproj" Id="5effface-08e4-426c-87f5-8a10475a3a64" />
@@ -34,6 +35,7 @@
     <Project Path="test/Api.Tests.Unit/Api.Tests.Unit.csproj" />
     <Project Path="test/Application.Tests.Integration/Application.Tests.Integration.csproj" />
     <Project Path="test/Application.Tests.Unit/Application.Tests.Unit.csproj" />
+    <Project Path="test/Bff.Tests.Functional/Bff.Tests.Functional.csproj" />
     <Project Path="test/Domain.Tests.Unit/Domain.Tests.Unit.csproj" Id="c346b4c4-4fd3-45dd-934b-16acbe117e6f" />
     <Project Path="test/Infrastructure.Data.Sqlite.Tests.Integration/Infrastructure.Data.Sqlite.Tests.Integration.csproj" />
     <Project Path="test/Infrastructure.Data.Sqlite.Tests.Unit/Infrastructure.Data.Sqlite.Tests.Unit.csproj" />

@@ -29,5 +29,7 @@ Each test waits until the api reports ready (`/v1/healthz/ready`), so startup ta
 
 Functional tests run the api's real access token validation without an identity provider. Requests are authenticated as an active seeded user who is an administrator by default, and [TestTokens](Testing.Integration/Http/TestTokens.cs) can create tokens for other cases (e.g. unregistered, inactive, or deleted users). [PermissionTests](Api.Tests.Functional/PermissionTests.cs) verifies that each endpoint requires its permission, so add new endpoints there.
 
+The functional tests of the BFF need no database or Docker. They go through the real login, while the identity provider, the api and the frontend are replaced (see [BffTests](Bff.Tests.Functional/TestSupport/BffTests.cs)).
+
 ## Test Database
 During unit tests the database is either mocked or an in memory provider is used. For integration tests (including functional) an actual database is used. See the Testing.Integration project [readme](Testing.Integration/README.md) for more information on this.

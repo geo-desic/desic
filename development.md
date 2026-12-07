@@ -60,14 +60,15 @@ All endpoints except the health checks (and the OpenAPI document and Swagger UI,
 [Api.http](src/Api/Api.http) reads the token from your user secrets (Visual Studio). In Swagger UI click `Authorize` and paste it. Other clients send it in the `Authorization` request header as `Bearer <token>`. To test with another user, create a token with a different name (e.g. `-Name dev2`) and register it once per database: run the `Register` request in [Api.http](src/Api/Api.http), or `POST /v1/me` in Swagger UI. A newly registered user can only use `/v1/me`, so give it the [permissions or roles](src/Api/README.md#permissions) to test with using the default user. When using Aspire with `SqlServer` the database is recreated every time the AppHost starts, so this is needed each time.
 
 ### Keycloak
-In development the AppHost also starts [Keycloak](https://www.keycloak.org), a local identity provider (needs Docker). It is used to sign in with a browser, which the frontend doesn't support yet. The api accepts its tokens as well as the ones created by the script above. These users are predefined in [desic-realm.json](src/AppHost/Keycloak/desic-realm.json):
+In development the AppHost also starts [Keycloak](https://www.keycloak.org), a local identity provider (needs Docker). It is used to sign in with a browser through the [BFF](src/Bff/README.md). The api accepts its tokens as well as the ones created by the script above. These users are predefined in [desic-realm.json](src/AppHost/Keycloak/desic-realm.json):
 
 | Username    | Password    | In the api                                                                   |
 |-------------|-------------|------------------------------------------------------------------------------|
 | `developer` | `developer` | the same administrator as the default token of the script above              |
 | `newuser`   | `newuser`   | not registered yet, to test registration and a user without any permissions  |
 
-- To try a login open https://localhost:8443/realms/desic/account. The `keycloak` resource in the Aspire dashboard links to the admin console (username `admin`, the password is the `keycloak-password` parameter).
+- Open the application at https://localhost:7077 (the `bff` resource), not with the address of the Vite dev server. The frontend has no login button yet: open https://localhost:7077/bff/login to sign in, then https://localhost:7077/api/v1/me shows the user.
+- https://localhost:8443/realms/desic/account shows the login's own account page. The `keycloak` resource in the Aspire dashboard links to the admin console (username `admin`, the password is the `keycloak-password` parameter).
 - Keycloak is recreated every time the AppHost starts, so change the json file to keep a change.
 - `developer` is only linked to the administrator when that user is created. The `Sqlite` database is kept between runs, so delete it (`desic.db` in your temp folder) if it was created before Keycloak was added.
 - The port is part of what identifies a login, so it's fixed (`8443`).
