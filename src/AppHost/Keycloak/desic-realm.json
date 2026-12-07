@@ -8,7 +8,7 @@
       "name": "Desic backend-for-frontend",
       "enabled": true,
       "publicClient": false,
-      "secret": "development-only",
+      "secret": "${DESIC_BFF_CLIENT_SECRET}",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "fullScopeAllowed": false,
@@ -41,7 +41,7 @@
       "email": "developer@desic.test",
       "emailVerified": true,
       "realmRoles": [ "default-roles-desic" ],
-      "credentials": [ { "type": "password", "value": "developer", "temporary": false } ]
+      "credentials": [ { "type": "password", "value": "${DESIC_USERS_PASSWORD}", "temporary": false } ]
     },
     {
       "id": "5f0c3a52-6d0e-4b5b-9a53-0d6f0e5d1a02",
@@ -52,7 +52,7 @@
       "email": "newuser@desic.test",
       "emailVerified": true,
       "realmRoles": [ "default-roles-desic" ],
-      "credentials": [ { "type": "password", "value": "newuser", "temporary": false } ]
+      "credentials": [ { "type": "password", "value": "${DESIC_USERS_PASSWORD}", "temporary": false } ]
     }
   ]
 }

@@ -62,10 +62,12 @@ All endpoints except the health checks (and the OpenAPI document and Swagger UI,
 ### Keycloak
 In development the AppHost also starts [Keycloak](https://www.keycloak.org), a local identity provider (needs Docker). It is used to sign in with a browser through the [BFF](src/Bff/README.md). The api accepts its tokens as well as the ones created by the script above. These users are predefined in [desic-realm.json](src/AppHost/Keycloak/desic-realm.json):
 
-| Username    | Password    | In the api                                                                   |
-|-------------|-------------|------------------------------------------------------------------------------|
-| `developer` | `developer` | the same administrator as the default token of the script above              |
-| `newuser`   | `newuser`   | not registered yet, to test registration and a user without any permissions  |
+| Username    | In the api                                                                   |
+|-------------|------------------------------------------------------------------------------|
+| `developer` | the same administrator as the default token of the script above              |
+| `newuser`   | not registered yet, to test registration and a user without any permissions  |
+
+Both have the same password: the value of the `keycloak-users-password` parameter in the Aspire dashboard. It is generated the first time the AppHost starts and then stays the same, so your browser can remember it. Aspire stores it outside of the repository, in `.aspire/secrets` in your user folder.
 
 - Open the application at https://localhost:7077 (the `bff` resource), not with the address of the Vite dev server. The frontend has no login button yet: open https://localhost:7077/bff/login to sign in, then https://localhost:7077/api/v1/me shows the user.
 - https://localhost:8443/realms/desic/account shows the login's own account page. The `keycloak` resource in the Aspire dashboard links to the admin console (username `admin`, the password is the `keycloak-password` parameter).
