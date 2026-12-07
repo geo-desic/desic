@@ -32,7 +32,33 @@ public sealed class OpenApiTests : IDisposable
         // the transformers are registered (see their unit tests for details)
         document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
         document.Components.Schemas.Should().ContainKey("User").And.NotContainKey("UserModel");
-        document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409");
+        document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409", "415");
+    }
+
+    [Fact]
+    public async Task Document_Development_ErrorResponsesAreProblemDetails()
+    {
+        // arrange
+        using var httpClient = CreateClient("Development");
+
+        // act
+        var json = await httpClient.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken);
+
+        // assert
+        var (document, _) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
+        var operations = document!.Paths.SelectMany(x => x.Value.Operations!.Values).ToList();
+        var errorResponses = operations.SelectMany(x => x.Responses!).Where(x => x.Key.StartsWith('4')).ToList();
+        errorResponses.Should().NotBeEmpty().And.AllSatisfy(x =>
+        {
+            x.Value.Content.Should().ContainSingle().Which.Key.Should().Be("application/problem+json");
+            var schema = x.Value.Content!.Single().Value.Schema.Should().BeOfType<OpenApiSchemaReference>().Subject;
+            schema.Reference.Id.Should().Be(x.Key == "400" ? "ValidationProblemDetails" : "ProblemDetails");
+        });
+        document.Components!.Schemas!["ProblemDetails"].Properties.Should().ContainKeys("status", "traceId").And.NotContainKey("errors");
+        document.Components.Schemas["ValidationProblemDetails"].Properties.Should().ContainKeys("status", "traceId", "errors");
+        // returned by the framework, so not declared by the actions
+        document.Paths["/v1/Users/{id}"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "400", "401", "403", "404"); // id is not a guid
+        document.Paths["/v1/Me"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "401", "403"); // no input
     }
 
     [Fact]
