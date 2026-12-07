@@ -60,7 +60,7 @@ Projects under `src/`:
 - **ServiceDefaults** — shared Aspire service configuration (telemetry, health, resilience).
 - **AppHost** — Aspire orchestration host (see "Running the application").
 - **Infrastructure.Tools.DbUpdater** — standalone console app that initializes, migrates, and seeds the application database. Used both at startup (via AppHost) and as a deployable migration tool.
-- **web** — React 19 + TypeScript + Vite frontend.
+- **web** — minimal React 19 + TypeScript + Vite frontend (`src/web/README.md`): sign in, register, current user and countries. Calls the Api only through `src/api.ts` (`/api/...` on the BFF); login is a link and logout a form, not `fetch`.
 
 ### Mediator (DispatchR)
 

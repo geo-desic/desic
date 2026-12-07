@@ -1,0 +1,18 @@
+import type { CurrentUser } from '../api'
+import { Countries } from './Countries'
+
+export function Home({ user }: { user: CurrentUser }) {
+  return (
+    <>
+      <section>
+        <h1>Hello {user.username}</h1>
+        <p>Your permissions: {user.permissions.join(', ') || 'none'}</p>
+      </section>
+      <section>
+        <h2>Countries</h2>
+        {/* only decides what to show, the api checks the permission itself */}
+        {user.permissions.includes('countries.read') ? <Countries /> : <p>You need the permission countries.read to see these. Ask an administrator.</p>}
+      </section>
+    </>
+  )
+}

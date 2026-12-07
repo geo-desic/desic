@@ -13,5 +13,5 @@
 - [ ] Implement some basic github workflows for the repository
   - [x] CI workflow for running tests and code analysis
   - [ ] CD workflow for deploying to a staging environment
-- [ ] Add browser login to the frontend project (the api requires an access token)
-- [ ] Add some basic functionality to the frontend project to verify that it can successfully communicate with the api and display data
+- [x] Add browser login to the frontend project (the api requires an access token)
+- [x] Add some basic functionality to the frontend project to verify that it can successfully communicate with the api and display data

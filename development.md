@@ -61,7 +61,7 @@ In development the AppHost also starts [Keycloak](https://www.keycloak.org), a l
 
 Both have the same password: the value of the `keycloak-users-password` parameter in the Aspire dashboard. It is generated the first time the AppHost starts and then stays the same, so your browser can remember it. Aspire stores it outside of the repository, in `.aspire/secrets` in your user folder.
 
-- Open the application at https://localhost:7077 (the `bff` resource), not with the address of the Vite dev server. The frontend has no login button yet: open https://localhost:7077/bff/login to sign in, then https://localhost:7077/api/v1/me shows the user.
+- Open the application at https://localhost:7077 (the `bff` resource), not with the address of the Vite dev server.
 - https://localhost:8443/realms/desic/account shows the login's own account page. The `keycloak` resource in the Aspire dashboard links to the admin console (username `admin`, the password is the `keycloak-password` parameter).
 - Keycloak is recreated every time the AppHost starts, so change the json file to keep a change.
 - `developer` is only linked to the administrator when that user is created. The `Sqlite` database is kept between runs, so delete it (`desic.db` in your temp folder) if it was created before Keycloak was added.
