@@ -25,6 +25,8 @@ Functional tests are a specific type of integration test that validate the modul
 
 Every response is also compared to the api's OpenAPI document (see [OpenApiContractHandler.cs](Api.Tests.Functional/TestSupport/OpenApiContractHandler.cs)), so a test fails if an endpoint returns something that isn't documented, e.g. a status code or property.
 
+Each test waits until the api reports ready (`/v1/healthz/ready`), so startup tasks added to [StartupBackgroundService](../src/Api/BackgroundServices/StartupBackgroundService.cs) have completed before its first request.
+
 Functional tests run the api's real access token validation without an identity provider. Requests are authenticated as an active seeded user who is an administrator by default, and [TestTokens](Testing.Integration/Http/TestTokens.cs) can create tokens for other cases (e.g. unregistered, inactive, or deleted users). [PermissionTests](Api.Tests.Functional/PermissionTests.cs) verifies that each endpoint requires its permission, so add new endpoints there.
 
 ## Test Database
