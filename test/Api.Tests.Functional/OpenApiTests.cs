@@ -1,4 +1,6 @@
 using AwesomeAssertions;
+using Desic.Domain.Roles;
+using Desic.Domain.Users;
 using Desic.Testing.Integration.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -63,6 +65,31 @@ public sealed class OpenApiTests : IDisposable
         // returned by the framework, so not declared by the actions
         document.Paths["/v1/users/{id}"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "400", "401", "403", "404"); // id is not a guid
         document.Paths["/v1/me"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "401", "403"); // no input
+    }
+
+    [Fact]
+    public async Task Document_Development_ValidationRulesIncluded()
+    {
+        // arrange
+        using var httpClient = CreateClient("Development");
+
+        // act
+        var json = await httpClient.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken);
+
+        // assert
+        var (document, _) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
+        var schemas = document!.Components!.Schemas!;
+        foreach (var username in new[] { schemas["CreateUser"].Properties!["username"], schemas["RegisterUser"].Properties!["username"] })
+        {
+            username.MinLength.Should().Be(User.MinLengthUsername);
+            username.MaxLength.Should().Be(User.MaxLengthUsername);
+            username.Pattern.Should().Be(User.RegexUsername);
+        }
+        var roleName = schemas["CreateRole"].Properties!["name"];
+        roleName.MinLength.Should().Be(1); // not empty
+        roleName.MaxLength.Should().Be(Role.MaxLengthName);
+        roleName.Pattern.Should().BeNull();
+        schemas["User"].Properties!["username"].MaxLength.Should().BeNull(); // only for input
     }
 
     [Fact]
