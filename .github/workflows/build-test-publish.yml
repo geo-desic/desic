@@ -51,7 +51,7 @@ jobs:
     - name: Setup node
       uses: actions/setup-node@v7
       with:
-        node-version: 26.x # keep consistent with src/web/Dockerfile
+        node-version: 26.x # keep consistent with src/Bff/Dockerfile and src/web/Dockerfile
     - name: Restore
       run: dotnet restore
     - name: Build
