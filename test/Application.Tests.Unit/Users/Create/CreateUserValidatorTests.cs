@@ -32,6 +32,9 @@ public class CreateUserValidatorTests
     [InlineData("username.")] // ends with non alphanumeric character
     [InlineData("username_")] // ends with non alphanumeric character
     [InlineData("username-")] // ends with non alphanumeric character
+    [InlineData("username\n")] // ends with a newline
+    [InlineData("user..name")] // consecutive non alphanumeric characters
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!")] // times out (exception) if the regex backtracks excessively
     public void ValidateUsername_InvalidData_ValidationError(string username)
     {
         // arrange
