@@ -139,7 +139,7 @@ Accept: application/json
 
 ###
 
-// send this before the update, disable and access requests below, which use the created user
+// send this before the update, disable, access and delete requests below, which use the created user
 # @name createUser
 POST {{HostAddressApi}}/v1/users/
 Authorization: Bearer {{AccessToken}}
@@ -200,6 +200,12 @@ Authorization: Bearer {{AccessToken}}
 ###
 
 DELETE {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}/roles/00000009-0000-0000-0000-000000000001
+Authorization: Bearer {{AccessToken}}
+
+###
+
+// permanent, so the requests above that use the created user result in a 404 afterwards
+DELETE {{HostAddressApi}}/v1/users/{{createUser.response.body.$.id}}
 Authorization: Bearer {{AccessToken}}
 
 ###

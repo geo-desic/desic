@@ -3,6 +3,7 @@ using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
+using Desic.Application.Users.Delete;
 using Desic.Application.Users.Disable;
 using Desic.Application.Users.Enable;
 using Desic.Application.Users.Get;
@@ -81,6 +82,15 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
 
         return ToActionResult(result);
     }
+
+    // permanent (disable the user instead if they may need access again): the username remains reserved and the user's login can't be registered again
+    [HttpDelete("{id}")]
+    [RequirePermission(Permissions.Users.Delete)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult> Delete([FromRoute] Guid id, CancellationToken cancellationToken)
+        => ToNoContentResult(await _mediator.Send(new DeleteUserRequest { CurrentUser = CurrentUser, Id = id }, cancellationToken));
 
     // takes effect with the user's next request; If-Match is not needed, since the result doesn't depend on the user's other values
     [HttpPut("{id}/disabled")]

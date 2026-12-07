@@ -28,6 +28,7 @@ public static class Permissions
     public static class Users
     {
         public const string Create = "users.create";
+        public const string Delete = "users.delete";
         public const string Disable = "users.disable"; // disable users and enable them again
         public const string ManageAccess = "users.manage-access"; // give and remove roles and direct permissions
         public const string Read = "users.read";
@@ -41,6 +42,7 @@ public static class Permissions
         Roles.Manage,
         Roles.Read,
         Users.Create,
+        Users.Delete,
         Users.Disable,
         Users.ManageAccess,
         Users.Read,

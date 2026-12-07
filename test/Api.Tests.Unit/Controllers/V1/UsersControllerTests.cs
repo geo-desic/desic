@@ -5,6 +5,7 @@ using Desic.Application.Common;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
+using Desic.Application.Users.Delete;
 using Desic.Application.Users.Disable;
 using Desic.Application.Users.Enable;
 using Desic.Application.Users.Get;
@@ -150,6 +151,13 @@ public class UsersControllerTests
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(428);
         _mediator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Delete_Success_Status204AndCurrentUserSent()
+    {
+        _mediator.Setup(x => x.Send(It.Is<DeleteUserRequest>(r => r.Id == _id && r.CurrentUser == _currentUser), It.IsAny<CancellationToken>())).ReturnsAsync(new Success());
+        (await NewController().Delete(_id, TestContext.Current.CancellationToken)).Should().BeOfType<NoContentResult>();
     }
 
     [Fact]

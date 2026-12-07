@@ -35,6 +35,7 @@ public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper o
     [InlineData("GET", "/v1/users/00000005-000f-0000-0000-000000000001", Permissions.Users.Read, HttpStatusCode.OK)]
     [InlineData("POST", "/v1/users", Permissions.Users.Create, HttpStatusCode.Created)]
     [InlineData("PUT", UnknownUserUri, Permissions.Users.Update, HttpStatusCode.NotFound)] // not found: allowed, but there is no such user
+    [InlineData("DELETE", UnknownUserUri, Permissions.Users.Delete, HttpStatusCode.NotFound)]
     [InlineData("PUT", $"{UnknownUserUri}/disabled", Permissions.Users.Disable, HttpStatusCode.NotFound)]
     [InlineData("DELETE", $"{UnknownUserUri}/disabled", Permissions.Users.Disable, HttpStatusCode.NotFound)]
     [InlineData("GET", $"{UnknownUserUri}/access", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)]

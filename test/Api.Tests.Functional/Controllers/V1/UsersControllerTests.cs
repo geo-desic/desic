@@ -293,29 +293,57 @@ public class UsersControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
     {
         // arrange
         const string subject = "disable-and-enable";
-        var requestRegister = new FluentHttpRequest(HttpMethod.Post, "/v1/me").SetJsonContent(new RegisterUser { Username = subject }).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
-        var userUri = $"{RequestUri}/{(await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: requestRegister, output: Output)).Content!.Id}";
+        var userUri = $"{RequestUri}/{(await Register<UserModel>(subject, subject)).Content!.Id}";
         (await Send(HttpMethod.Put, $"{userUri}/permissions/{Permissions.Countries.Read}")).Should().Be(System.Net.HttpStatusCode.NoContent);
 
         // act and assert
         (await Send(HttpMethod.Put, $"{userUri}/disabled")).Should().Be(System.Net.HttpStatusCode.NoContent);
         (await GetUser()).IsActive.Should().BeFalse();
-        var responseDisabled = await GetMe<ProblemDetails>();
+        var responseDisabled = await GetMe<ProblemDetails>(subject);
         responseDisabled.StatusCode.Should().Be(System.Net.HttpStatusCode.Forbidden);
         responseDisabled.Content!.Type.Should().Be(ProblemTypes.UserNotActive);
 
         (await Send(HttpMethod.Delete, $"{userUri}/disabled")).Should().Be(System.Net.HttpStatusCode.NoContent);
         (await GetUser()).IsActive.Should().BeTrue();
-        (await GetMe<CurrentUserModel>()).Content!.Permissions.Should().Equal(Permissions.Countries.Read);
+        (await GetMe<CurrentUserModel>(subject)).Content!.Permissions.Should().Equal(Permissions.Countries.Read);
 
         async Task<UserModel> GetUser() => (await HttpClient.SendAsyncAndReadResponseAsJson<UserModel>(request: new FluentHttpRequest(HttpMethod.Get, userUri), output: Output)).Content!;
-        Task<ObjectHttpResponse<T>> GetMe<T>()
-            => HttpClient.SendAsyncAndReadResponseAsJson<T>(request: new FluentHttpRequest(HttpMethod.Get, "/v1/me").SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject)), output: Output);
     }
 
     [Fact]
     public async Task Disable_LastAdministratorDisablesThemselves_Status409()
         => (await Send(HttpMethod.Put, $"{RequestUri}/{TestUsers.User01Active.Id}/disabled")).Should().Be(System.Net.HttpStatusCode.Conflict);
+
+    [Fact]
+    public async Task Delete_RegisteredUser_AppliesImmediatelyAndLoginCantRegisterAgain()
+    {
+        // arrange
+        const string subject = "delete-registered";
+        var userUri = $"{RequestUri}/{(await Register<UserModel>(subject, subject)).Content!.Id}";
+
+        // act and assert
+        (await Send(HttpMethod.Delete, userUri)).Should().Be(System.Net.HttpStatusCode.NoContent);
+        (await Send(HttpMethod.Get, userUri)).Should().Be(System.Net.HttpStatusCode.NotFound);
+        (await Send(HttpMethod.Delete, userUri)).Should().Be(System.Net.HttpStatusCode.NotFound);
+        (await Send(HttpMethod.Delete, $"{userUri}/disabled")).Should().Be(System.Net.HttpStatusCode.NotFound); // can't be used to restore the user
+        var responseDeleted = await GetMe<ProblemDetails>(subject);
+        responseDeleted.StatusCode.Should().Be(System.Net.HttpStatusCode.Forbidden);
+        responseDeleted.Content!.Type.Should().Be(ProblemTypes.UserNotActive);
+        (await Register<ProblemDetails>(subject, $"{subject}-again")).StatusCode.Should().Be(System.Net.HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Delete_LastAdministratorDeletesThemselves_Status409()
+        => (await Send(HttpMethod.Delete, $"{RequestUri}/{TestUsers.User01Active.Id}")).Should().Be(System.Net.HttpStatusCode.Conflict);
+
+    private Task<ObjectHttpResponse<T>> GetMe<T>(string subject)
+        => HttpClient.SendAsyncAndReadResponseAsJson<T>(request: new FluentHttpRequest(HttpMethod.Get, "/v1/me").SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject)), output: Output);
+
+    private Task<ObjectHttpResponse<T>> Register<T>(string subject, string username)
+    {
+        var request = new FluentHttpRequest(HttpMethod.Post, "/v1/me").SetJsonContent(new RegisterUser { Username = username }).SetAuthorizationHeader("Bearer", TestTokens.Create(subject: subject));
+        return HttpClient.SendAsyncAndReadResponseAsJson<T>(request: request, output: Output);
+    }
 
     private async Task<System.Net.HttpStatusCode> Send(HttpMethod method, string requestUri)
         => (await HttpClient.SendAsyncAndReadResponseAsString(request: new FluentHttpRequest(method, requestUri), output: Output)).StatusCode;
