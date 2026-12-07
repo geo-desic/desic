@@ -63,7 +63,7 @@ public class UsersControllerTests
     {
         // arrange
         var expectedItem = NewItem(_id);
-        var expectedLocation = $"/v1/Users/{_id}";
+        var expectedLocation = $"/v1/users/{_id}";
         SetupCreate(new CreateUserResult { Id = _id, Model = expectRepresentation ? expectedItem : null });
         var controller = NewController(location: expectedLocation);
 

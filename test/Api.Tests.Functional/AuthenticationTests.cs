@@ -10,7 +10,7 @@ namespace Desic.Api.Tests.Functional;
 
 public class AuthenticationTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output, authenticated: false), IClassFixture<SeededAppDatabase>
 {
-    private const string RequestUri = "/v1/entitytypes";
+    private const string RequestUri = "/v1/entity-types";
 
     [Theory]
     [InlineData(RequestUri)]

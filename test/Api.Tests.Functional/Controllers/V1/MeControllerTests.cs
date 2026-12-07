@@ -30,7 +30,7 @@ public class MeControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper
         response.Content.Created.By.Id.Should().Be(response.Content.Id);
         response.Content.Created.By.Name.Should().Be(username);
         response.Content.Created.By.Type.Key.Should().Be(User.ClassEntityType.Key);
-        response.Message.Headers.Location!.OriginalString.Should().Be("/v1/Me"); // which new users can read, unlike /v1/users/{id}
+        response.Message.Headers.Location!.OriginalString.Should().Be("/v1/me"); // which new users can read, unlike /v1/users/{id}
     }
 
     [Fact]

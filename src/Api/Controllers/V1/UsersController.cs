@@ -43,7 +43,7 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
         var value = resultCreate.Value;
         _logger.LogDebug(LogEvents.CreateUser, "Adding {HeaderName} response header with value {EntityId}", Headers.Keys.EntityId, value.Id);
         HttpContext.AddResponseHeaderEntityId(value.Id);
-        // 201 with a path-only (relative) Location (e.g. /v1/Users/{id}), resolved by the client against the request uri, so the api
+        // 201 with a path-only (relative) Location (e.g. /v1/users/{id}), resolved by the client against the request uri, so the api
         // never needs to know its public scheme/host (which differ behind tls terminating proxies, ingresses and gateways);
         // the body is only included when requested ("Prefer: return=representation"), otherwise it is empty
         var location = Url.Action(nameof(Get), new { id = value.Id });

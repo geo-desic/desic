@@ -36,49 +36,49 @@ Accept: application/json
 
 ### Entity Types
 
-GET {{HostAddressApi}}/v1/entitytypes
+GET {{HostAddressApi}}/v1/entity-types
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/entitytypes?orderBy=Name&asc=false&orderBy=Key&asc=false
+GET {{HostAddressApi}}/v1/entity-types?orderBy=Name&asc=false&orderBy=Key&asc=false
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/entitytypes?includeTotalCount=true&startIndex=1&count=2&orderBy=Key&asc=false
+GET {{HostAddressApi}}/v1/entity-types?includeTotalCount=true&startIndex=1&count=2&orderBy=Key&asc=false
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/entitytypes?name=Label
+GET {{HostAddressApi}}/v1/entity-types?name=Label
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ### Iso 3166 Countries
 
-GET {{HostAddressApi}}/v1/iso3166countries
+GET {{HostAddressApi}}/v1/iso3166-countries
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/iso3166countries?orderBy=Alpha3&asc=true&orderBy=IsoId&asc=true
+GET {{HostAddressApi}}/v1/iso3166-countries?orderBy=Alpha3&asc=true&orderBy=IsoId&asc=true
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/iso3166countries?includeTotalCount=true&startIndex=1&count=2&orderBy=Alpha2&asc=false
+GET {{HostAddressApi}}/v1/iso3166-countries?includeTotalCount=true&startIndex=1&count=2&orderBy=Alpha2&asc=false
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
 ###
 
-GET {{HostAddressApi}}/v1/iso3166countries?namecontains=states
+GET {{HostAddressApi}}/v1/iso3166-countries?namecontains=states
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
@@ -133,7 +133,7 @@ Authorization: Bearer {{AccessToken}}
 ### Users
 
 // a test user, only seeded in development
-GET {{HostAddressApi}}/v1/users/00000005-000F-0000-0000-000000000001
+GET {{HostAddressApi}}/v1/users/00000005-000f-0000-0000-000000000001
 Authorization: Bearer {{AccessToken}}
 Accept: application/json
 

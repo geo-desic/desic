@@ -10,7 +10,7 @@ namespace Desic.Api.Tests.Functional.Controllers.V1;
 
 public class Iso3166CountriesControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output), IClassFixture<SeededAppDatabase>
 {
-    private const string RequestUri = "/v1/iso3166countries";
+    private const string RequestUri = "/v1/iso3166-countries";
 
     [Fact]
     public async Task List_ValidRequestWithNonDefaultPaginationAndOrderingMethod_Status200OkAndExpectedOrderedItems()

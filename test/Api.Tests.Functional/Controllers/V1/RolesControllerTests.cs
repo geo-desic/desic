@@ -52,7 +52,7 @@ public class RolesControllerTests(SeededAppDatabase testDatabase, ITestOutputHel
         created.StatusCode.Should().Be(HttpStatusCode.Created);
         created.Content!.Created.By.Id.Should().Be(TestUsers.User01Active.Id);
         var roleUri = created.Message.Headers.Location!.OriginalString;
-        roleUri.Should().Be($"/v1/Roles/{created.Content.Id}");
+        roleUri.Should().Be($"/v1/roles/{created.Content.Id}");
 
         // add and remove permission
         var permissionUri = $"{roleUri}/permissions/{Permissions.Countries.Read}";

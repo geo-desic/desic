@@ -11,7 +11,7 @@ namespace Desic.Api.Tests.Functional.Controllers.V1;
 
 public class EntityTypesControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output), IClassFixture<SeededAppDatabase>
 {
-    private const string RequestUri = "/v1/entitytypes";
+    private const string RequestUri = "/v1/entity-types";
 
     [Fact]
     public async Task List_ValidRequestWithNonDefaultStartIndexCountAndOrderingMethod_Status200OkAndExpectedOrderedItems()

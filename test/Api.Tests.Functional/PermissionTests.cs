@@ -25,12 +25,12 @@ namespace Desic.Api.Tests.Functional;
 public class PermissionTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output, authenticated: false), IClassFixture<SeededAppDatabase>
 {
     private const string AdministratorRoleUri = "/v1/roles/00000009-0000-0000-0000-000000000001";
-    private const string CountriesUri = "/v1/iso3166countries";
+    private const string CountriesUri = "/v1/iso3166-countries";
     private const string UnknownUserUri = "/v1/users/a0000000-0000-0000-0000-000000000001";
 
     [Theory]
     [InlineData("GET", CountriesUri, Permissions.Countries.Read, HttpStatusCode.OK)]
-    [InlineData("GET", "/v1/entitytypes", Permissions.EntityTypes.Read, HttpStatusCode.OK)]
+    [InlineData("GET", "/v1/entity-types", Permissions.EntityTypes.Read, HttpStatusCode.OK)]
     [InlineData("GET", "/v1/users/00000005-000f-0000-0000-000000000001", Permissions.Users.Read, HttpStatusCode.OK)]
     [InlineData("POST", "/v1/users", Permissions.Users.Create, HttpStatusCode.Created)]
     [InlineData("GET", $"{UnknownUserUri}/access", Permissions.Users.ManageAccess, HttpStatusCode.NotFound)] // not found: allowed, but there is no such user

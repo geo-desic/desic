@@ -16,7 +16,7 @@ namespace Desic.Api.Tests.Functional.Controllers.V1;
 // everything is done through the api, with the default login (the only administrator) giving out access
 public class UserAccessControllerTests(SeededAppDatabase testDatabase, ITestOutputHelper output) : TestWebAppDependencyTests(testDatabase, output), IClassFixture<SeededAppDatabase>
 {
-    private const string CountriesUri = "/v1/iso3166countries";
+    private const string CountriesUri = "/v1/iso3166-countries";
     private static readonly string _administratorRoleUri = $"roles/{SystemRoles.Administrator.Id}";
 
     [Fact]

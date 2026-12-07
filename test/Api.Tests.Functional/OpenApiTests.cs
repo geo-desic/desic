@@ -28,12 +28,13 @@ public sealed class OpenApiTests : IDisposable
         var (document, diagnostic) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
         diagnostic!.Errors.Should().BeEmpty();
         document.Should().NotBeNull();
-        document.Paths.Keys.Should().Contain(["/v1/EntityTypes", "/v1/Iso3166Countries", "/v1/Me", "/v1/Users", "/v1/Users/{id}"]);
+        document.Paths.Keys.Should().Contain(["/v1/entity-types", "/v1/iso3166-countries", "/v1/me", "/v1/users", "/v1/users/{id}"]);
+        document.Paths.Keys.Should().AllSatisfy(x => x.Split('/').Where(segment => !segment.StartsWith('{')).Should().AllSatisfy(segment => segment.Should().MatchRegex("^[a-z0-9-]*$"))); // lowercase kebab-case
         // the transformers are registered (see their unit tests for details)
         document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
         document.Components.Schemas.Should().ContainKey("User").And.NotContainKey("UserModel");
-        document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409", "415");
-        document.Paths["/v1/Users"].Operations![HttpMethod.Post].Responses!["201"].Headers.Should().ContainKeys("Location", "Entity-Id");
+        document.Paths["/v1/users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409", "415");
+        document.Paths["/v1/users"].Operations![HttpMethod.Post].Responses!["201"].Headers.Should().ContainKeys("Location", "Entity-Id");
     }
 
     [Fact]
@@ -58,8 +59,8 @@ public sealed class OpenApiTests : IDisposable
         document.Components!.Schemas!["ProblemDetails"].Properties.Should().ContainKeys("status", "traceId").And.NotContainKey("errors");
         document.Components.Schemas["ValidationProblemDetails"].Properties.Should().ContainKeys("status", "traceId", "errors");
         // returned by the framework, so not declared by the actions
-        document.Paths["/v1/Users/{id}"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "400", "401", "403", "404"); // id is not a guid
-        document.Paths["/v1/Me"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "401", "403"); // no input
+        document.Paths["/v1/users/{id}"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "400", "401", "403", "404"); // id is not a guid
+        document.Paths["/v1/me"].Operations![HttpMethod.Get].Responses!.Keys.Should().Equal("200", "401", "403"); // no input
     }
 
     [Fact]
