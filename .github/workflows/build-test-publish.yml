@@ -71,7 +71,7 @@ jobs:
       run: npm ci # exactly the versions in package-lock.json, and fails if it doesn't match package.json
     - name: Build
       # web.esproj would otherwise run npm install
-      run: dotnet build --no-restore --configuration Release -p:ShouldRunNpmInstall=false -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}
+      run: dotnet build --no-restore --configuration Release -p:TreatWarningsAsErrors=true -p:ShouldRunNpmInstall=false -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}
     - name: Format verification
       if: ${{ !inputs.skip_format_verification }}
       run: dotnet format --no-restore --verify-no-changes --verbosity diagnostic

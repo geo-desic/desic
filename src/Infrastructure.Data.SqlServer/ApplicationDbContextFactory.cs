@@ -9,7 +9,7 @@ namespace Desic.Infrastructure.Data.SqlServer;
 
 public sealed class ApplicationDbContextFactory : IDisposable, IDesignTimeDbContextFactory<ApplicationDbContext>
 {
-    private bool _disposed = false;
+    private bool _disposed;
     private IHost? _host;
     private IServiceScope? _scope;
 

@@ -9,5 +9,7 @@ namespace Desic.Api.Tests.Functional.TestSupport;
 public class TestExceptionController : ControllerBase
 {
     [HttpGet]
+#pragma warning disable CA1822 // actions can't be static
     public IActionResult Throw() => throw new InvalidOperationException("Intentional exception thrown to test the global exception handler.");
+#pragma warning restore CA1822
 }

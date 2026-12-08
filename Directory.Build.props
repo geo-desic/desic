@@ -6,6 +6,12 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
+  <!-- code analysis: exceptions are in .editorconfig; CI treats warnings as errors -->
+  <PropertyGroup>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors> <!-- vulnerable packages: a new advisory should not fail unrelated changes -->
+  </PropertyGroup>
+
   <!-- unnecessary usings (IDE0005) are only found if the documentation file is generated; this also adds the /// comments of the api and its models to the openapi document -->
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

@@ -1,4 +1,6 @@
-﻿namespace Desic.Shared.Extensions;
+﻿using System.Globalization;
+
+namespace Desic.Shared.Extensions;
 
 public static class StringExtensions
 {
@@ -33,7 +35,7 @@ public static class StringExtensions
     internal static Guid ToIntBasedGuid(this string guid, int value)
     {
         if (value < 0) value = -value;
-        var valueString = value.ToString();
+        var valueString = value.ToString(CultureInfo.InvariantCulture);
         var resultString = guid[..^valueString.Length] + valueString;
         return new Guid(resultString);
     }
@@ -43,7 +45,7 @@ public static class StringExtensions
     {
         if (guid.Length != 32) throw new ArgumentOutOfRangeException(nameof(guid));
         ArgumentOutOfRangeException.ThrowIfNegative(characterIndex);
-        if (characterIndex >= 32) throw new ArgumentOutOfRangeException(nameof(characterIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(characterIndex, 32);
         // value: only 0-9, A-F, or a-f
         if (value < 48 || (value > 57 && value < 65) || (value > 70 && value < 97) || (value > 102)) throw new ArgumentOutOfRangeException(nameof(value)); // 48 => '0'; 57 => '9'; 65 => 'A'; 70 => 'F'; 97 => 'a'; 102 => 'f'
         var temp = guid.ToCharArray();

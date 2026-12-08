@@ -18,7 +18,7 @@ public class GlobalExceptionHandlerTests
         _problemDetailsService
             .Setup(x => x.TryWriteAsync(It.IsAny<ProblemDetailsContext>()))
             .Callback<ProblemDetailsContext>(c => _capturedContext = c)
-            .Returns(ValueTask.FromResult(true));
+            .ReturnsAsync(true);
     }
 
     [Theory]

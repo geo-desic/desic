@@ -7,7 +7,7 @@ public class DbContextImSqliteDependencyTests<T> : IDisposable, IAsyncDisposable
 {
     private readonly SqliteConnection _connection;
     protected readonly T DbContext;
-    private bool _disposed = false;
+    private bool _disposed;
     private readonly DbContextOptions<T> _options;
 
     public DbContextImSqliteDependencyTests(Func<DbContextOptions<T>, T> dbContextCreator)

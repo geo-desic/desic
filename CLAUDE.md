@@ -157,4 +157,5 @@ Do **not** perform git commits or any other version-control write operations (no
 ## Conventions
 
 - Code style is enforced by a solution-wide `.editorconfig` (near-identical to Microsoft's reference). CI runs `dotnet format --verify-no-changes` and fails on any deviation — run the format verification before considering work done.
+- Code analysis uses `AnalysisMode` `Recommended` (`Directory.Build.props`). CI builds with `-p:TreatWarningsAsErrors=true`, so fix every build warning; turn a rule off in `.editorconfig` (with the reason) only if it isn't useful for this solution, and use a `#pragma` for a single exception.
 - Logging uses `LogEvents` integer event IDs (defined per-entity in `Application/Common/LogEvents.cs`).

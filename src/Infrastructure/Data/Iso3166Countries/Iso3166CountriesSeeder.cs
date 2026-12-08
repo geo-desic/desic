@@ -12,7 +12,7 @@ namespace Desic.Infrastructure.Data.Iso3166Countries;
 
 public sealed class Iso3166CountriesSeeder(ApplicationDbContext context, CsvResourceReader csvResourceReader, ILogger<Iso3166CountriesSeeder> logger, TimeProvider timeProvider)
 {
-    private int _batchNumber = 0;
+    private int _batchNumber;
     private readonly ApplicationDbContext _context = context;
     private readonly CsvResourceReader _csvResourceReader = csvResourceReader;
     private readonly ILogger<Iso3166CountriesSeeder> _logger = logger;

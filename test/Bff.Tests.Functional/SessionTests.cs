@@ -29,7 +29,7 @@ public class SessionTests : BffTests
         var response = await SignIn();
 
         // assert
-        var cookies = SetCookies(response).Where(x => x.StartsWith(SessionCookieName)).ToList();
+        var cookies = SetCookies(response).Where(x => x.StartsWith(SessionCookieName, StringComparison.Ordinal)).ToList();
         cookies.Should().NotBeEmpty().And.AllSatisfy(x => x.Should().Contain("; path=/").And.Contain("; secure").And.Contain("; samesite=strict").And.Contain("; httponly").And.NotContain("domain="));
     }
 

@@ -7,7 +7,7 @@ namespace Desic.Testing.Integration.Http;
 
 public class ObjectHttpResponse<T>(HttpResponseMessage response)
 {
-    private bool _initialized = false;
+    private bool _initialized;
 
     public HttpResponseMessage Message { get; } = response;
 

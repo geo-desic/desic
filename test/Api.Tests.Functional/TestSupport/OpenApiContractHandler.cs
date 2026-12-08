@@ -1,5 +1,6 @@
 using Desic.Api.Common;
 using Microsoft.OpenApi;
+using System.Globalization;
 using System.Text.Json;
 
 namespace Desic.Api.Tests.Functional.TestSupport;
@@ -43,7 +44,7 @@ public sealed class OpenApiContractHandler(Func<Task<OpenApiDocument>> getDocume
 
     private static IEnumerable<string> Check(OpenApiOperation operation, HttpRequestMessage request, HttpResponseMessage response, string body)
     {
-        if (operation.Responses?.TryGetValue(((int)response.StatusCode).ToString(), out var documented) != true) return ["the status code is not documented"];
+        if (operation.Responses?.TryGetValue(((int)response.StatusCode).ToString(CultureInfo.InvariantCulture), out var documented) != true) return ["the status code is not documented"];
 
         var errors = new List<string>();
         foreach (var (name, header) in documented!.Headers ?? new Dictionary<string, IOpenApiHeader>())

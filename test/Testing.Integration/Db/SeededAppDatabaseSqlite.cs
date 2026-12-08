@@ -6,7 +6,7 @@ namespace Desic.Testing.Integration.Db;
 // see https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync#sealed-alternative-async-dispose-pattern
 public sealed class SeededAppDatabaseSqlite(string databaseTemplateFilePath) : IDatabaseSqlite
 {
-    private readonly EmptyDatabaseSqlite _database = new(databaseDirectoryPath: Path.GetDirectoryName(databaseTemplateFilePath) ?? throw new Exception($"Could not get directory from database template file path: {databaseTemplateFilePath}"));
+    private readonly EmptyDatabaseSqlite _database = new(databaseDirectoryPath: Path.GetDirectoryName(databaseTemplateFilePath) ?? throw new ArgumentException($"Could not get directory from database template file path: {databaseTemplateFilePath}", nameof(databaseTemplateFilePath)));
     private readonly string _databaseTemplateFilePath = databaseTemplateFilePath;
 
     public string DatabaseDirectoryPath => _database.DatabaseDirectoryPath;

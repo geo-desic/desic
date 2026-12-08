@@ -10,7 +10,7 @@ public class StartupBackgroundService(IConfiguration config, IWebHostEnvironment
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
     private readonly StartupHealthCheck _startupHealthCheck = startupHealthCheck;
 
-    protected override async Task ExecuteAsync(CancellationToken cancellationToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var stopwatch = new Stopwatch();
         stopwatch.Start();

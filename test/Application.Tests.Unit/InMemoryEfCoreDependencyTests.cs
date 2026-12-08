@@ -5,7 +5,7 @@ namespace Desic.Application.Tests.Unit;
 public class InMemoryEfCoreDependencyTests<T> : IDisposable, IAsyncDisposable where T : DbContext
 {
     protected readonly T DbContext;
-    private bool _disposed = false;
+    private bool _disposed;
     private readonly DbContextOptions<T> _options = new DbContextOptionsBuilder<T>()
         .UseInMemoryDatabase(databaseName: Guid.CreateVersion7().ToString()) // unique name ensures isolation between tests
         .Options;

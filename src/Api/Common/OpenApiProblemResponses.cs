@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.OpenApi;
+using System.Globalization;
 using System.Net.Mime;
 
 namespace Desic.Api.Common;
@@ -51,5 +52,5 @@ internal sealed class OpenApiProblemResponses : IOpenApiOperationTransformer, IO
         => (parameter.Source == BindingSource.Path || parameter.Source == BindingSource.Query) && parameter.Type != typeof(string);
 
     private static void AddResponse(OpenApiResponses responses, int statusCode)
-        => responses.TryAdd(statusCode.ToString(), new OpenApiResponse { Description = ReasonPhrases.GetReasonPhrase(statusCode) });
+        => responses.TryAdd(statusCode.ToString(CultureInfo.InvariantCulture), new OpenApiResponse { Description = ReasonPhrases.GetReasonPhrase(statusCode) });
 }

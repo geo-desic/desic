@@ -23,5 +23,6 @@ public class TestHostDependencyTests(SeededAppDatabase testDatabase) : IAsyncLif
     public async ValueTask DisposeAsync()
     {
         await _host.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using System.Globalization;
 using System.Text;
 
 namespace Desic.Testing.Integration.Db;
@@ -38,7 +39,7 @@ internal static class SqlServerOperations
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT [value_in_use] FROM sys.configurations WHERE name = 'contained database authentication';";
         var result = await command.ExecuteScalarAsync();
-        if (result != null && result != DBNull.Value && Convert.ToInt64(result) == 1)
+        if (result != null && result != DBNull.Value && Convert.ToInt64(result, CultureInfo.InvariantCulture) == 1)
         {
             return true;
         }
@@ -107,11 +108,11 @@ internal static class SqlServerOperations
         await connection.OpenAsync();
         using var command = connection.CreateCommand();
         var builder = new StringBuilder();
-        builder.Append($"RESTORE DATABASE [{databaseName}] FROM DISK = N'{backupFilePath}' WITH RECOVERY");
+        builder.Append(CultureInfo.InvariantCulture, $"RESTORE DATABASE [{databaseName}] FROM DISK = N'{backupFilePath}' WITH RECOVERY");
         foreach (var file in backupFileList)
         {
             var newFilePath = Path.Combine(Path.GetDirectoryName(file.PhysicalName)!, Path.GetFileName(file.PhysicalName).Replace(backupDatabaseName, databaseName));
-            builder.Append($", MOVE '{file.LogicalName}' TO '{newFilePath}'");
+            builder.Append(CultureInfo.InvariantCulture, $", MOVE '{file.LogicalName}' TO '{newFilePath}'");
         }
         builder.Append(';');
         command.CommandText = builder.ToString();
@@ -130,7 +131,7 @@ internal static class SqlServerOperations
         using var command = connection.CreateCommand();
         command.CommandText = $"SELECT containment FROM sys.databases WHERE name = '{databaseName}';";
         var result = await command.ExecuteScalarAsync();
-        if (result != null && result != DBNull.Value && Convert.ToInt64(result) == 1)
+        if (result != null && result != DBNull.Value && Convert.ToInt64(result, CultureInfo.InvariantCulture) == 1)
         {
             return true;
         }
