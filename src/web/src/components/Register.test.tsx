@@ -19,13 +19,41 @@ describe('Register', () => {
     await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The username is taken')
-    expect(screen.getByLabelText('Username')).toHaveValue('taken')
+    const username = screen.getByLabelText('Username')
+    expect(username).toHaveValue('taken')
+    expect(username).toBeInvalid()
+    expect(username).toHaveAccessibleDescription('The username is taken')
+    expect(username).toHaveFocus()
     expect(onRegistered).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('button', { name: 'Register' }))
 
     await vi.waitFor(() => expect(onRegistered).toHaveBeenCalledOnce())
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(username).toBeValid()
+  })
+
+  it('shows validation errors at the field', async () => {
+    const user = userEvent.setup()
+    server.use(http.post('/api/v1/me', () => HttpResponse.json({ errors: { Username: ['Too short.', 'Invalid.'] } }, { status: 400 })))
+    render(<Register onRegistered={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Username'), '-{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too short. Invalid.')
+    expect(screen.getByLabelText('Username')).toHaveAccessibleDescription('Too short. Invalid.')
+  })
+
+  it('does not blame the field for other errors', async () => {
+    const user = userEvent.setup()
+    server.use(http.post('/api/v1/me', () => HttpResponse.error()))
+    render(<Register onRegistered={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Username'), 'grace.hopper{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server could not be reached')
+    expect(screen.getByLabelText('Username')).toBeValid()
+    expect(screen.getByRole('button', { name: 'Register' })).toBeEnabled()
   })
 
   it('can only be submitted once at a time', async () => {

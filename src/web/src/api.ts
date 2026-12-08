@@ -17,12 +17,14 @@ type QueryValue = boolean | number | string | undefined
 export type ApiUrl<T> = string & { readonly result: T }
 
 export class ApiError extends Error {
+  readonly errors: Record<string, string[]> // validation errors by property of the body, e.g. Username
   readonly status: number // 0 when there was no response
   readonly type?: string
 
   constructor(status: number, problem: Problem) {
-    const validationErrors = Object.values(problem.errors ?? {}).flat().join(' ')
-    super(validationErrors || problem.detail || problem.title || `The request failed (${status})`)
+    const errors = problem.errors ?? {}
+    super(Object.values(errors).flat().join(' ') || problem.detail || problem.title || `The request failed (${status})`)
+    this.errors = errors
     this.status = status
     this.type = problem.type ?? undefined
   }

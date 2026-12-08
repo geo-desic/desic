@@ -23,8 +23,9 @@ test('a username that is taken is rejected', async ({ page, request }) => {
   await page.getByLabel('Username').fill(administrator)
   await page.getByRole('button', { name: 'Register' }).click()
 
-  await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Register' })).toBeVisible()
+  await expect(page.getByLabel('Username')).toHaveAccessibleDescription(`A user with username '${administrator}' already exists`)
+  await expect(page.getByLabel('Username')).toBeFocused()
+  await expectAccessible(page)
 })
 
 test('signing out also signs out at the identity provider', async ({ page }) => {

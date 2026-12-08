@@ -1,12 +1,22 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { ApiError, postApi } from '../api'
 import { ErrorMessage } from './ErrorMessage'
+import { TextField } from './TextField'
 
 // shown to someone who signed in for the first time
 export function Register({ onRegistered }: { onRegistered: () => void }) {
   const [username, setUsername] = useState('')
   const [error, setError] = useState<ApiError>()
   const [saving, setSaving] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+
+  // a conflict (409) doesn't state the property; here it's about the username, except when the login was registered in the meantime (e.g. in another tab)
+  const usernameError = error?.errors.Username?.join(' ') ?? (error?.status === 409 ? error.message : undefined)
+
+  // continue at the first field with an error
+  useEffect(() => {
+    if (error) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [error])
 
   async function register(event: SubmitEvent) {
     event.preventDefault()
@@ -26,13 +36,11 @@ export function Register({ onRegistered }: { onRegistered: () => void }) {
     <section>
       <h1>Register</h1>
       <p>Choose a username to finish creating your account.</p>
-      <form onSubmit={register}>
-        <label>
-          Username <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" autoFocus required />
-        </label>
+      <form onSubmit={register} ref={form}>
+        <TextField label="Username" error={usernameError} value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" autoFocus required />
         <button disabled={saving}>Register</button>
       </form>
-      {error && <ErrorMessage error={error} />}
+      {error && !usernameError && <ErrorMessage error={error} />}
     </section>
   )
 }
