@@ -1,0 +1,67 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { getCountries } from '../test/data'
+import { server } from '../test/server'
+import { Countries } from './Countries'
+
+describe('Countries', () => {
+  it('shows the codes the way ISO 3166 writes them', async () => {
+    const afghanistan = { alpha2: 'af', alpha3: 'afg', id: '1', isoId: 4, name: 'Afghanistan' }
+    server.use(http.get('/api/v1/iso3166-countries', () => HttpResponse.json({ items: [afghanistan], startIndex: 0, totalCount: 1 })))
+
+    render(<Countries />)
+
+    expect(await screen.findByRole('row', { name: 'Afghanistan AF AFG 004' })).toBeInTheDocument()
+  })
+
+  it('goes to the next and previous page', async () => {
+    const user = userEvent.setup()
+    server.use(http.get('/api/v1/iso3166-countries', ({ request }) => HttpResponse.json(getCountries(request, 12))))
+    render(<Countries />)
+
+    expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(await screen.findByText('11-12 of 12')).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Country 12' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Previous' }))
+
+    expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
+  })
+
+  it('ignores the response of a page that was skipped', async () => {
+    const user = userEvent.setup()
+    let sendSkipped = () => {}
+    const skipped = new Promise<void>((resolve) => (sendSkipped = resolve))
+    server.use(
+      http.get('/api/v1/iso3166-countries', async ({ request }) => {
+        const countries = getCountries(request, 30)
+        if (countries.startIndex === 10) await skipped
+        return HttpResponse.json(countries)
+      }),
+    )
+    render(<Countries />)
+
+    await user.dblClick(await screen.findByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('21-30 of 30')).toBeInTheDocument()
+    sendSkipped()
+    await new Promise((resolve) => setTimeout(resolve, 50)) // long enough for the response to arrive
+
+    expect(screen.getByText('21-30 of 30')).toBeInTheDocument()
+  })
+
+  it('offers to sign in again when the session has ended', async () => {
+    server.use(http.get('/api/v1/iso3166-countries', () => HttpResponse.json({}, { status: 401 })))
+
+    render(<Countries />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your session has ended')
+    expect(screen.getByRole('link', { name: 'Sign in again' })).toHaveAttribute('href', '/bff/login')
+  })
+})

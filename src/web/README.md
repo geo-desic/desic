@@ -13,6 +13,16 @@ Permissions are only used to decide what to show. The api always checks them its
 ```powershell
 npm run lint
 npm run build
+npm test                # all tests once
+npm run test:watch      # runs the affected tests again after each change
+npm run test:coverage   # also writes coverage/index.html
 ```
 
 When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.
+
+## Tests
+
+The tests use [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com/docs/react-testing-library/intro), and are next to the code they test (`App.test.tsx`). They run in a simulated browser (jsdom), so they need neither the api nor Docker.
+
+- Test what the user sees and does: find elements by their role or label (`getByRole`, `getByLabelText`) and use `userEvent`. This also fails for elements that screen readers can't identify.
+- Don't mock `api.ts` or `useApi.ts`. [MSW](https://mswjs.io) answers the requests instead: state the responses of a test with `server.use` (see [server.ts](src/test/server.ts)). Requests without one fail.

@@ -31,6 +31,7 @@ dotnet test --ignore-exit-code 8 -- --filter-trait "Type=Functional"     # Funct
 npm run dev      # vite dev server
 npm run build    # tsc -b && vite build
 npm run lint     # eslint
+npm test         # vitest, all tests once
 ```
 
 Running a single test: use `--filter` with the test runner, e.g.
@@ -126,6 +127,8 @@ Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, wit
 - **Functional** — end-to-end through API endpoints, as a restricted DB user (`Bff.Tests.Functional` uses no database; it replaces the identity provider, api and frontend). Every response received through `TestWebAppDependencyTests.HttpClient` is compared to the OpenAPI document (`OpenApiContractHandler`), so an undocumented status code, property, etc. fails the test.
 
 `Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using Sqlite or local SQL Server.
+
+The **frontend** tests (`src/web`, Vitest + Testing Library + MSW in jsdom) are next to the code and not part of `dotnet test`. Find elements by role or label, and state api responses with `server.use` instead of mocking `api.ts` or `useApi.ts` (`src/web/README.md`).
 
 ## Working with migrations
 

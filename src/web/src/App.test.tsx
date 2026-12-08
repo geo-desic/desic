@@ -1,0 +1,94 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterEach, describe, expect, it } from 'vitest'
+import { problemTypes } from './api'
+import App from './App'
+import { getCountries, userWithPermission } from './test/data'
+import { server } from './test/server'
+
+const notRegistered = () => HttpResponse.json({ type: problemTypes.userNotRegistered }, { status: 403 })
+
+describe('App', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('lets someone who is not signed in sign in', async () => {
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({}, { status: 401 })))
+
+    render(<App />)
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/bff/login')
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows that signing in failed', async () => {
+    window.history.replaceState(null, '', '/?signin=failed')
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({}, { status: 401 })))
+
+    render(<App />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Signing in did not work')
+  })
+
+  it('shows the home page to a registered user', async () => {
+    server.use(
+      http.get('/api/v1/me', () => HttpResponse.json(userWithPermission)),
+      http.get('/api/v1/iso3166-countries', ({ request }) => HttpResponse.json(getCountries(request, 1))),
+    )
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Hello ada.lovelace' })).toBeInTheDocument()
+    expect(await screen.findByRole('cell', { name: 'Country 1' })).toBeInTheDocument()
+  })
+
+  it('signs out with a form, since the browser has to navigate to the identity provider', async () => {
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({ ...userWithPermission, permissions: [] })))
+
+    render(<App />)
+
+    const form = (await screen.findByRole<HTMLButtonElement>('button', { name: 'Sign out' })).form
+    expect(form).toHaveAttribute('action', '/bff/logout')
+    expect(form).toHaveAttribute('method', 'post')
+  })
+
+  it('shows which permission is missing instead of the countries', async () => {
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({ ...userWithPermission, permissions: [] })))
+
+    render(<App />)
+
+    expect(await screen.findByText(/You need the permission countries.read/)).toBeInTheDocument()
+    expect(screen.getByText('Your permissions: none')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('continues to the home page after registering', async () => {
+    const user = userEvent.setup()
+    let username: string | undefined
+    server.use(
+      http.get('/api/v1/me', () => (username ? HttpResponse.json({ id: '1', permissions: [], username }) : notRegistered())),
+      http.post<never, { username: string }>('/api/v1/me', async ({ request }) => {
+        username = (await request.json()).username
+        return HttpResponse.json({ id: '1', username }, { status: 201 })
+      }),
+    )
+    render(<App />)
+
+    await user.type(await screen.findByLabelText('Username'), 'grace.hopper')
+    await user.click(screen.getByRole('button', { name: 'Register' }))
+
+    expect(await screen.findByRole('heading', { name: 'Hello grace.hopper' })).toBeInTheDocument()
+  })
+
+  // e.g. a user who was disabled, which must not look like someone who can register
+  it('shows other errors, and still lets the user sign out', async () => {
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({ detail: 'The user is not active', type: 'urn:test' }, { status: 403 })))
+
+    render(<App />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The user is not active')
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Register' })).not.toBeInTheDocument()
+  })
+})
