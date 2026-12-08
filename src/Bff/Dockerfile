@@ -20,6 +20,8 @@ RUN dotnet restore "./src/Bff/Bff.csproj"
 COPY .editorconfig .
 COPY src/Bff src/Bff
 COPY src/ServiceDefaults src/ServiceDefaults
+# the build information (see Directory.Build.props), only set by the workflow
+ARG CI GITHUB_REF GITHUB_RUN_ATTEMPT GITHUB_RUN_ID GITHUB_RUN_NUMBER GITHUB_SHA
 RUN dotnet publish "./src/Bff/Bff.csproj" --no-restore -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # This stage is used in production

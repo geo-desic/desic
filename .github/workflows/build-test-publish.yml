@@ -75,7 +75,7 @@ jobs:
       run: npm audit || echo "::warning title=npm audit::Vulnerable npm packages were found (or the audit failed), see the Frontend audit step"
     - name: Build
       # web.esproj would otherwise run npm install
-      run: dotnet build --no-restore --configuration Release -p:TreatWarningsAsErrors=true -p:ShouldRunNpmInstall=false -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}
+      run: dotnet build --no-restore --configuration Release -p:TreatWarningsAsErrors=true -p:ShouldRunNpmInstall=false
     - name: Format verification
       if: ${{ !inputs.skip_format_verification }}
       run: dotnet format --no-restore --verify-no-changes --verbosity diagnostic
@@ -151,12 +151,31 @@ jobs:
     - uses: actions/checkout@v5
       with:
         persist-credentials: false # nothing else needs the token, so don't leave it where e.g. packages could read it
+    - name: Set image build options
+      # the build arguments without a value get it from the environment variable with the same name
+      # the labels identify an image without running it: https://github.com/opencontainers/image-spec/blob/main/annotations.md
+      run: |
+        options=(
+          --build-arg CI
+          --build-arg GITHUB_REF
+          --build-arg GITHUB_RUN_ATTEMPT
+          --build-arg GITHUB_RUN_ID
+          --build-arg GITHUB_RUN_NUMBER
+          --build-arg GITHUB_SHA
+          --label "desic.build.ref=$GITHUB_REF"
+          --label "org.opencontainers.image.created=$(date --utc +%Y-%m-%dT%H:%M:%SZ)"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          --label "org.opencontainers.image.version=1.$GITHUB_RUN_ID.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+        )
+        echo "IMAGE_BUILD_OPTIONS=${options[*]}" >> $GITHUB_ENV
     - name: Build api image
-      run: docker build --file src/Api/Dockerfile --tag desic-api .
+      run: docker build $IMAGE_BUILD_OPTIONS --file src/Api/Dockerfile --tag desic-api .
     - name: Build bff image
-      run: docker build --file src/Bff/Dockerfile --tag desic-bff .
+      run: docker build $IMAGE_BUILD_OPTIONS --file src/Bff/Dockerfile --tag desic-bff .
     - name: Build dbupdater image
-      run: docker build --file src/Infrastructure.Tools.DbUpdater/Dockerfile --tag desic-dbupdater .
+      run: docker build $IMAGE_BUILD_OPTIONS --file src/Infrastructure.Tools.DbUpdater/Dockerfile --tag desic-dbupdater .
 
   # starts the complete application and tests it with a browser (src/web/e2e); runs at the same time as the other jobs
   e2e-tests:

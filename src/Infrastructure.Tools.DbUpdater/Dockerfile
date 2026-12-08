@@ -23,6 +23,8 @@ COPY ["src/Infrastructure.Data.TestData/Infrastructure.Data.TestData.csproj", "s
 RUN dotnet restore "./src/Infrastructure.Tools.DbUpdater/Infrastructure.Tools.DbUpdater.csproj"
 COPY . .
 WORKDIR "/src/src/Infrastructure.Tools.DbUpdater"
+# the build information (see Directory.Build.props), only set by the workflow
+ARG CI GITHUB_REF GITHUB_RUN_ATTEMPT GITHUB_RUN_ID GITHUB_RUN_NUMBER GITHUB_SHA
 RUN dotnet build "./Infrastructure.Tools.DbUpdater.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

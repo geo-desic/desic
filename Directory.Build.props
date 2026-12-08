@@ -38,6 +38,12 @@
     <BuildRunNumber Condition="'$(BuildRunNumber)' == ''">1</BuildRunNumber>
   </PropertyGroup>
 
+  <!-- the version of every assembly when built by ci: 1.<run id>.<run number>.<run attempt>+<commit sha> -->
+  <PropertyGroup Condition="'$(GITHUB_RUN_ID)' != ''">
+    <InformationalVersion>1.$(BuildRunId).$(BuildRunNumber).$(BuildRunAttempt)</InformationalVersion> <!-- keep consistent with the image label in the workflow -->
+    <SourceRevisionId>$(GITHUB_SHA)</SourceRevisionId> <!-- the part after the +, there is no git repository when building an image -->
+  </PropertyGroup>
+
   <!-- stored as assembly metadata attributes in the deployed applications, which set IncludeBuildInformation in their project file -->
   <ItemGroup Condition="'$(IncludeBuildInformation)' == 'true'">
     <AssemblyMetadata Include="BuildCommitSha" Value="$(BuildCommitSha)" />
