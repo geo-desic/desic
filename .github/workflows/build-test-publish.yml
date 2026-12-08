@@ -40,6 +40,11 @@ on:
         required: true
         default: false
         type: boolean
+      skip_e2e_tests:
+        description: 'Skip end-to-end tests'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -148,3 +153,46 @@ jobs:
       run: docker build --file src/Bff/Dockerfile --tag desic-bff .
     - name: Build dbupdater image
       run: docker build --file src/Infrastructure.Tools.DbUpdater/Dockerfile --tag desic-dbupdater .
+
+  # starts the complete application and tests it with a browser (src/web/e2e); runs at the same time as the other jobs
+  e2e-tests:
+    if: ${{ !inputs.skip_e2e_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false # nothing else needs the token, so don't leave it where e.g. packages could read it
+    - name: Setup dotnet
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Setup node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26.x # keep consistent with src/Bff/Dockerfile
+    - name: Trust the development certificate
+      # the api and bff connect to keycloak with https; on linux this only works with the variable, also for the steps below
+      run: |
+        export SSL_CERT_DIR="$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs"
+        echo "SSL_CERT_DIR=$SSL_CERT_DIR" >> $GITHUB_ENV
+        dotnet dev-certs https --trust
+    - name: Restore frontend
+      working-directory: src/web
+      run: npm ci
+    - name: Install browser
+      working-directory: src/web
+      run: npx playwright install --with-deps chromium
+    - name: Build
+      # the AppHost would otherwise build the projects while starting them
+      run: dotnet build -p:ShouldRunNpmInstall=false
+    - name: Test
+      working-directory: src/web
+      run: npm run test:e2e
+    - name: Upload report
+      if: ${{ !cancelled() }} # also useful when a test only passed after a retry
+      uses: actions/upload-artifact@v6
+      with:
+        name: e2e-report
+        path: src/web/playwright-report
+        if-no-files-found: ignore # e.g. when the build failed

@@ -24,6 +24,7 @@ export default defineConfig({
     url: `${address}/v1/healthz/ready`,
     ignoreHTTPSErrors: true,
     reuseExistingServer: false, // it would have another password and the development database
+    stdout: process.env.CI ? 'pipe' : 'ignore', // otherwise there's nothing to look at if the application doesn't start
     timeout: 5 * 60_000, // the first time it has to download keycloak
   },
 })

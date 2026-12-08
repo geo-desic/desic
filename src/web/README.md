@@ -49,6 +49,6 @@ npx playwright install chromium
 
 - Stop the AppHost first if it's running, since the tests need the same ports.
 - `npm run test:e2e -- --ui` shows each step of the tests, and can run them again without restarting the application.
-- After a failure, `npx playwright show-report` shows what happened, including a trace of every step.
+- After a failure, `npx playwright show-report` shows what happened, including a trace of every step. The workflow also runs these tests; download its `e2e-report` artifact, extract it and use `npx playwright show-report <folder>`.
 - Import `test` from [test.ts](e2e/test.ts). It also fails a test when the Content-Security-Policy blocks something or the frontend has an unhandled error. Use `expectAccessible` for each new page.
 - A login can only register once, so create a new one with `createLogin` (see [keycloak.ts](e2e/keycloak.ts)).
