@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
+// errors caught by ErrorBoundary are otherwise only logged; this way they are handled like all others, e.g. by monitoring tools and the end-to-end tests
+createRoot(document.getElementById('root')!, { onCaughtError: (error) => reportError(error) }).render(
   <StrictMode>
     <App />
   </StrictMode>,

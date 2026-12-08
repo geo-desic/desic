@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { problemTypes } from './api'
 import App from './App'
 import { getCountries, userWithPermission } from './test/data'
@@ -10,7 +10,10 @@ import { server } from './test/server'
 const notRegistered = () => HttpResponse.json({ type: problemTypes.userNotRegistered }, { status: 403 })
 
 describe('App', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'))
+  afterEach(() => {
+    vi.restoreAllMocks()
+    window.history.replaceState(null, '', '/')
+  })
 
   it('lets someone who is not signed in sign in', async () => {
     server.use(http.get('/api/v1/me', () => HttpResponse.json({}, { status: 401 })))
@@ -79,6 +82,18 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(await screen.findByRole('heading', { name: 'Hello grace.hopper' })).toBeInTheDocument()
+  })
+
+  it('shows a message instead of a blank page when something can not be rendered', async () => {
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {}) // react logs the error
+    server.use(http.get('/api/v1/me', () => HttpResponse.json({ ...userWithPermission, permissions: undefined })))
+
+    render(<App />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(screen.getByRole('link', { name: 'Start again' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    expect(logError).toHaveBeenCalled()
   })
 
   // e.g. a user who was disabled, which must not look like someone who can register

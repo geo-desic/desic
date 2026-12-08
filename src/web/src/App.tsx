@@ -1,4 +1,5 @@
 import { getUrl, problemTypes } from './api'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { ErrorMessage } from './components/ErrorMessage'
 import { Home } from './components/Home'
 import { Register } from './components/Register'
@@ -26,7 +27,9 @@ function App() {
           </form>
         )}
       </header>
-      <main>{content}</main>
+      <main>
+        <ErrorBoundary>{content}</ErrorBoundary>
+      </main>
     </>
   )
 }

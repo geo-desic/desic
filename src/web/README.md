@@ -7,6 +7,7 @@ Start the AppHost and open the address of the [BFF](../Bff/README.md), https://l
 - [api.ts](src/api.ts) - sends requests to the api through the BFF, and turns error responses into an `ApiError`. The path determines the types of the parameters, the body and the result (see [below](#api-types))
 - [useApi.ts](src/useApi.ts) - loads data for a component
 - [App.tsx](src/App.tsx) - decides what to show from the response of `/v1/me`: 401 sign in, 403 (not registered) register, otherwise the home page
+- [ErrorBoundary.tsx](src/components/ErrorBoundary.tsx) - shows a message instead of a blank page when a component fails to render
 
 Permissions are only used to decide what to show. The api always checks them itself.
 
