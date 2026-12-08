@@ -128,6 +128,7 @@ In [ApplicationDbContext.cs](src/Infrastructure/Data/ApplicationDbContext.cs)
         // ...
         modelBuilder.ApplyConfiguration(new PersonConfiguration(Database)); // <==== new line added
         // ...
+        modelBuilder.SetConcurrencyTokenForAllVersionedEntities();
         modelBuilder.SetUtcValueConverterForAllDateTimeProperties();
     }
 ```

@@ -37,6 +37,7 @@ The workflow fails if either file is outdated.
 [.npmrc](.npmrc) protects against malicious npm packages. It applies to every npm command in this folder, also in the workflow and the Dockerfile:
 
 - Packages can't run scripts when they are installed. If one really needs to, run its script yourself with `npm rebuild <package> --ignore-scripts=false`.
+- Packages can't be installed from git, since those could run scripts anyway.
 - New versions can only be installed 7 days after their release. For an urgent security fix use `npm install <package>@<version> --min-release-age=0`.
 
 Commit changes to `package-lock.json`. The workflow installs exactly those versions (`npm ci`).

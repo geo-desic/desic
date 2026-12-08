@@ -6,7 +6,7 @@ This is a template for a new .net api following recommended/best practices. The 
 
 ## Design
 - Aspire support for simplifying setup and development process
-- Follows domain driven design (DDD) and clean architecture principles similar to: [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture), [jasontaylordev/CleanArchitecture](https://github.com/jasontaylordev/cleanarchitecture), [microsoft-next-level-boilerplate](https://devblogs.microsoft.com/ise/next-level-clean-architecture-boilerplate/)
+- Follows domain driven design (DDD) and clean architecture principles similar to: [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture), [jasontaylordev/CleanArchitecture](https://github.com/jasontaylordev/cleanarchitecture), [microsoft-next-level-boilerplate](https://devblogs.microsoft.com/frontier-engineering/next-level-clean-architecture-boilerplate/)
 - Independent of a specific database provider. Can be customized to work with any major database provider with minimal changes. Two examples, `Sqlite` and `SqlServer`, are currently included. For other providers a dedicated class library similar to [Infrastructure.Data.SqlServer](src/Infrastructure.Data.SqlServer) could be created.
 - Robust [testing framework](test/README.md) with a high degree of code coverage and multiple types: Unit, Integration, and Functional
 - Designed with vertical slicing in mind, e.g.
@@ -38,6 +38,7 @@ This is a template for a new .net api following recommended/best practices. The 
   - optionally publishes the api, bff (including the built frontend) and dbupdater projects
   - uploads the test results, code coverage report, and optionally published project files as workflow artifacts
   - verifies that the container images of the api, bff and dbupdater can be built (they are not stored)
+  - runs the [end-to-end tests](src/web/README.md#end-to-end-tests) of the complete application and uploads their report
 - Multiple [health checks](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks) implemented with [test coverage](test/Api.Tests.Functional/HealthCheckTests.cs)
   - The health report includes some build information for easy correlation with the CI/CD process and source control history
     - whether the build was performed by CI or not
@@ -45,11 +46,12 @@ This is a template for a new .net api following recommended/best practices. The 
     - github build id, number, and attempt
     - such information can be extremely helpful when troubleshooting build & deployment related issues
 - No sensitive data checked into source control
-  - [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) are used for development purposes which would be handled by desired secret manager for other environments, e.g. azure keyvault
+  - for development Aspire generates the passwords it needs, while tests and projects started without it use [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)
+  - other environments would use the desired secret manager, e.g. azure keyvault
   - see the [development guide](development.md) for more information
 - The [Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid) datatype is used for all entity identifiers with a sequential (i.e. embedded timestamp) generation method
   - For Sql Server the [generation method](src/Shared/Extensions/GuidExtensions.cs) is essentially the same as EF Core's [SequentialGuidValueGenerator](https://github.com/dotnet/dotnet/blob/main/src/efcore/src/EFCore/ValueGeneration/SequentialGuidValueGenerator.cs)
-  - For all other databases [Guid.CreateVersion7](https://learn.microsoft.com/en-us/dotnet/api/system.guid.createversion7) is used which adheres with [UUIDv7](https://uuid7.com)
+  - For all other databases [Guid.CreateVersion7](https://learn.microsoft.com/en-us/dotnet/api/system.guid.createversion7) is used which adheres with [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562#name-uuid-version-7)
     - Note: Sql Server does not currently support sorting UUIDv7 correctly
 - Development environment [OpenAPI generation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi) and Swagger UI included with various documented response types and component schemas
 - Extensive common infrastructure for promoting consistency and simplifying implementation ([DRY principle](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself))
@@ -71,4 +73,4 @@ This is a template for a new .net api following recommended/best practices. The 
       - [Iso3166CountriesControllerTests](test/Api.Tests.Functional/Controllers/V1/Iso3166CountriesControllerTests.cs) - example functional tests
   - [Infrastructure.Data.Common](src/Infrastructure/Data/Common)
   - [Api.Common](src/Api/Common)
-  - [Testing.Integration](test/Testing.Integration) - used by all integration/functional test projects
+  - [Testing.Integration](test/Testing.Integration) - used by all integration/functional test projects except the one of the BFF, which needs no database
