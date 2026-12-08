@@ -32,6 +32,7 @@ npm run dev      # vite dev server
 npm run build    # tsc -b && vite build
 npm run lint     # eslint
 npm test         # vitest, all tests once
+npm run test:e2e # playwright, starts the complete application (needs Docker, and the AppHost must not be running)
 ```
 
 Running a single test: use `--filter` with the test runner, e.g.
@@ -128,7 +129,7 @@ Test projects follow `<Project>.Tests.{Unit|Integration|Functional}` naming, wit
 
 `Testing.Integration` builds a seeded database **template** once per run (initialize → migrate → seed), then derives each test's isolated database from it: Sqlite copies the file; SQL Server restores from a backup (local) or clones a container image (`UseContainer == true`). Provider is selected by the `DbProvider` config value; Docker is required unless using Sqlite or local SQL Server.
 
-The **frontend** tests (`src/web`, Vitest + Testing Library + MSW in jsdom) are next to the code and not part of `dotnet test`. Find elements by role or label, and state api responses with `server.use` instead of mocking `api.ts` or `useApi.ts` (`src/web/README.md`).
+The **frontend** tests (`src/web`, Vitest + Testing Library + MSW in jsdom) are next to the code and not part of `dotnet test`. Find elements by role or label, and state api responses with `server.use` instead of mocking `api.ts` or `useApi.ts` (`src/web/README.md`). The **end-to-end** tests (`src/web/e2e`, Playwright) run against the AppHost with the built frontend (`Frontend:UseBuiltFiles`), real Keycloak and a new Sqlite database; only use them for what the other tests can't verify.
 
 ## Working with migrations
 

@@ -1,0 +1,29 @@
+import { randomUUID } from 'node:crypto'
+import { defineConfig, devices } from '@playwright/test'
+
+// for the users and the administrator of keycloak, only used for this run; the processes that run the tests get the same value
+process.env.E2E_PASSWORD ??= randomUUID()
+
+const address = 'https://localhost:7077' // the bff
+
+export default defineConfig({
+  testDir: './e2e',
+  globalTeardown: './e2e/stop-app.ts',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: address,
+    ignoreHTTPSErrors: true, // the development certificate isn't trusted everywhere
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  webServer: {
+    command: 'npm run build && node e2e/start-app.ts',
+    url: `${address}/v1/healthz/ready`,
+    ignoreHTTPSErrors: true,
+    reuseExistingServer: false, // it would have another password and the development database
+    timeout: 5 * 60_000, // the first time it has to download keycloak
+  },
+})

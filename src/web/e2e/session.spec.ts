@@ -1,0 +1,50 @@
+import { administrator, createLogin, signIn } from './keycloak.ts'
+import { expect, expectAccessible, test } from './test.ts'
+
+test('someone new can sign in and register', async ({ page, request }) => {
+  const username = await createLogin(request)
+
+  await signIn(page, username)
+  await expect(page.getByRole('heading', { name: 'Register' })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.getByLabel('Username').fill(username)
+  await page.getByRole('button', { name: 'Register' }).click()
+  await expect(page.getByRole('heading', { name: `Hello ${username}` })).toBeVisible()
+  await expect(page.getByText('You need the permission countries.read')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: `Hello ${username}` })).toBeVisible()
+})
+
+test('a username that is taken is rejected', async ({ page, request }) => {
+  await signIn(page, await createLogin(request))
+
+  await page.getByLabel('Username').fill(administrator)
+  await page.getByRole('button', { name: 'Register' }).click()
+
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Register' })).toBeVisible()
+})
+
+test('signing out also signs out at the identity provider', async ({ page }) => {
+  await signIn(page, administrator)
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expectAccessible(page)
+  expect((await page.request.get('/api/v1/me')).status()).toBe(401)
+
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible() // asks again
+})
+
+test('scripts can not read the session', async ({ context, page }) => {
+  await signIn(page, administrator)
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+
+  const cookies = (await context.cookies()).filter((cookie) => cookie.name.startsWith('__Host-desic'))
+  expect(cookies).not.toHaveLength(0)
+  for (const cookie of cookies) expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Strict', secure: true })
+  expect(await page.evaluate(() => document.cookie + JSON.stringify({ ...localStorage, ...sessionStorage }))).toBe('{}')
+})

@@ -8,6 +8,7 @@ export default defineConfig({
     plugins: [react()],
     test: {
         environment: 'jsdom',
+        include: ['src/**/*.test.{ts,tsx}'], // the tests in e2e use playwright
         setupFiles: './src/test/setup.ts',
         coverage: {
             include: ['src/**/*.{ts,tsx}'], // also files that no test uses

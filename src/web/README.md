@@ -16,6 +16,7 @@ npm run build
 npm test                # all tests once
 npm run test:watch      # runs the affected tests again after each change
 npm run test:coverage   # also writes coverage/index.html
+npm run test:e2e        # end-to-end tests, see below
 ```
 
 When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.
@@ -35,3 +36,19 @@ The tests use [Vitest](https://vitest.dev) and [Testing Library](https://testing
 
 - Test what the user sees and does: find elements by their role or label (`getByRole`, `getByLabelText`) and use `userEvent`. This also fails for elements that screen readers can't identify.
 - Don't mock `api.ts` or `useApi.ts`. [MSW](https://mswjs.io) answers the requests instead: state the responses of a test with `server.use` (see [server.ts](src/test/server.ts)). Requests without one fail.
+
+### End-to-end tests
+
+The tests in [e2e](e2e) use [Playwright](https://playwright.dev) to control a real browser. They start the complete application with the AppHost (including Keycloak, so Docker is required), with the built frontend and a new Sqlite database. Your development database isn't used. Use them for what the other tests can't verify, e.g. signing in, and test everything else with the faster tests above.
+
+Download the browser once, and again after updating Playwright:
+
+```powershell
+npx playwright install chromium
+```
+
+- Stop the AppHost first if it's running, since the tests need the same ports.
+- `npm run test:e2e -- --ui` shows each step of the tests, and can run them again without restarting the application.
+- After a failure, `npx playwright show-report` shows what happened, including a trace of every step.
+- Import `test` from [test.ts](e2e/test.ts). It also fails a test when the Content-Security-Policy blocks something or the frontend has an unhandled error. Use `expectAccessible` for each new page.
+- A login can only register once, so create a new one with `createLogin` (see [keycloak.ts](e2e/keycloak.ts)).

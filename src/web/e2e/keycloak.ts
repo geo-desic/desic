@@ -1,0 +1,40 @@
+import { randomUUID } from 'node:crypto'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
+
+const address = 'https://localhost:8443'
+const password = process.env.E2E_PASSWORD!
+
+export const administrator = 'developer' // from desic-realm.json, has every permission
+
+// someone who hasn't registered yet; a login can only register once, so each test needs its own
+export async function createLogin(request: APIRequestContext): Promise<string> {
+  const tokenResponse = await request.post(`${address}/realms/master/protocol/openid-connect/token`, {
+    form: { client_id: 'admin-cli', grant_type: 'password', password, username: 'admin' },
+  })
+  await expect(tokenResponse).toBeOK()
+  const { access_token: token } = await tokenResponse.json()
+
+  const username = `e2e-${randomUUID()}`
+  const userResponse = await request.post(`${address}/admin/realms/desic/users`, {
+    data: {
+      credentials: [{ temporary: false, type: 'password', value: password }],
+      email: `${username}@desic.test`,
+      emailVerified: true,
+      enabled: true,
+      firstName: 'End',
+      lastName: 'To End',
+      username,
+    },
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  await expect(userResponse).toBeOK()
+  return username
+}
+
+export async function signIn(page: Page, username: string) {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByLabel('Username or email').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Sign In' }).click()
+}

@@ -44,7 +44,7 @@ if (dbProvider == DbProviders.SqlServer)
 }
 else if (dbProvider == DbProviders.Sqlite)
 {
-    database = builder.AddSqlite(DbProviders.Sqlite, databaseFileName: "desic.db");
+    database = builder.AddSqlite(DbProviders.Sqlite, databaseFileName: builder.Configuration.GetValue("Sqlite:DatabaseFileName", "desic.db"));
 
     callbackArgsDbUpdater = async (c) =>
     {
@@ -76,17 +76,26 @@ var projectResourceApi = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WaitFor(database)
     .WaitForCompletion(projectResourceDbUpdater);
 
-var webResource = builder.AddViteApp(name: "web-resource", appDirectory: "../web")
-    .WithUrlForEndpoint("http", url => url.DisplayLocation = UrlDisplayLocation.DetailsOnly) // open the frontend with the url of the bff, signing in doesn't work otherwise
-    .WithNpm();
-
 var projectResourceBff = builder.AddDotnetProject("bff", "../Bff/Bff.csproj")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
     .WithEnvironment("Api__Address", projectResourceApi.GetEndpoint("https"))
-    .WithEnvironment("Frontend__Address", webResource.GetEndpoint("http"))
     .WithHttpHealthCheck("/v1/healthz/ready")
-    .WaitFor(projectResourceApi)
-    .WaitFor(webResource);
+    .WaitFor(projectResourceApi);
+
+if (builder.Configuration.GetValue("Frontend:UseBuiltFiles", false)) // as when deployed, used by the end-to-end tests; requires npm run build
+{
+    projectResourceBff.WithEnvironment("ASPNETCORE_WEBROOT", Path.GetFullPath("../web/dist", builder.AppHostDirectory));
+}
+else
+{
+    var webResource = builder.AddViteApp(name: "web-resource", appDirectory: "../web")
+        .WithUrlForEndpoint("http", url => url.DisplayLocation = UrlDisplayLocation.DetailsOnly) // open the frontend with the url of the bff, signing in doesn't work otherwise
+        .WithNpm();
+
+    projectResourceBff
+        .WithEnvironment("Frontend__Address", webResource.GetEndpoint("http"))
+        .WaitFor(webResource);
+}
 
 builder.AddDevelopmentKeycloak(api: projectResourceApi, bff: projectResourceBff, dbUpdater: projectResourceDbUpdater);
 
