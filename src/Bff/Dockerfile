@@ -16,6 +16,8 @@ COPY ["Directory.Build.props", "Directory.Packages.props", "./"]
 COPY ["src/Bff/Bff.csproj", "src/Bff/"]
 COPY ["src/ServiceDefaults/ServiceDefaults.csproj", "src/ServiceDefaults/"]
 RUN dotnet restore "./src/Bff/Bff.csproj"
+# the code analysis exceptions, otherwise the build shows warnings for them
+COPY .editorconfig .
 COPY src/Bff src/Bff
 COPY src/ServiceDefaults src/ServiceDefaults
 RUN dotnet publish "./src/Bff/Bff.csproj" --no-restore -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
