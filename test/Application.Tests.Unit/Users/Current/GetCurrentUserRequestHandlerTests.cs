@@ -60,7 +60,7 @@ public class GetCurrentUserRequestHandlerTests
             userPermissions: [new UserPermission { UserId = user.Id, Permission = Permissions.Users.Read }, new UserPermission { UserId = Guid.CreateVersion7(), Permission = Permissions.Users.Create }]);
 
         // assert
-        result.Value.Permissions.Should().BeEquivalentTo([Permissions.Countries.Read, Permissions.EntityTypes.Read, Permissions.Users.Read]);
+        result.Value.Permissions.Should().BeEquivalentTo(Permissions.Countries.Read, Permissions.EntityTypes.Read, Permissions.Users.Read);
         result.Value.HasPermission(Permissions.Users.Read).Should().BeTrue();
         result.Value.HasPermission(Permissions.Users.Create).Should().BeFalse();
         result.Value.IsAdministrator.Should().BeFalse();

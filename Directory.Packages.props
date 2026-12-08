@@ -57,4 +57,9 @@
     <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
   </ItemGroup>
 
+  <!-- code analysis for every C# project, only used while building; the condition is needed because web.esproj can't restore packages -->
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
+  </ItemGroup>
+
 </Project>

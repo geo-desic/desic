@@ -19,7 +19,7 @@ public static class OrderingMethodFromQueryExtensions
             return false;
         }
         // any missing Asc values are true (ascending)
-        result = new() { OrderBy = [.. source.OrderBy.Select((property, i) => new OrderBy<T> { Ascending = i < source.Asc.Count ? source.Asc[i] : true, Property = property })] };
+        result = new() { OrderBy = [.. source.OrderBy.Select((property, i) => new OrderBy<T> { Ascending = i >= source.Asc.Count || source.Asc[i], Property = property })] };
         return true;
     }
 }

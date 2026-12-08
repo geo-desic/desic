@@ -99,4 +99,4 @@ else
 
 builder.AddDevelopmentKeycloak(api: projectResourceApi, bff: projectResourceBff, dbUpdater: projectResourceDbUpdater);
 
-builder.Build().Run();
+await builder.Build().RunAsync();

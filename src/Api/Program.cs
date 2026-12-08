@@ -16,7 +16,7 @@ using ServiceDefaults = Microsoft.Extensions.Hosting.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
-var dbProvider = config.GetValue("DbProvider", DbProviders.SqlServer)!;
+var dbProvider = config.GetValue("DbProvider", DbProviders.SqlServer);
 var httpLoggingEnabled = config.GetValue("HttpLogging:Enabled", false);
 var httpsRedirectionEnabled = config.GetValue("HttpsRedirection:Enabled", true);
 
@@ -138,4 +138,4 @@ app.MapHealthChecks($"{ServiceDefaults.HealthEndpointsBasePath}/report", new Hea
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

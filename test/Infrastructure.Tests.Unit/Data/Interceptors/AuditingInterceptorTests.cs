@@ -25,7 +25,7 @@ public class AuditingInterceptorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_AddedEntityWithoutAuditValues_CreatedAndModifiedSetToCurrentActorAndNow(bool async)
+    public async Task SaveChanges_AddedEntityWithoutAuditValues_CreatedAndModifiedSetToCurrentActorAndNow(bool useAsync)
     {
         // arrange
         await using var context = NewContext();
@@ -33,7 +33,7 @@ public class AuditingInterceptorTests
         context.Tags.Add(tag);
 
         // act
-        await SaveChanges(context, async);
+        await SaveChanges(context, useAsync);
 
         // assert
         AssertCreated(tag, CurrentActor, Now);
@@ -60,7 +60,7 @@ public class AuditingInterceptorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_ModifiedEntityWithoutExplicitModifiedValues_ModifiedSetToCurrentActorAndNowCreatedUnchanged(bool async)
+    public async Task SaveChanges_ModifiedEntityWithoutExplicitModifiedValues_ModifiedSetToCurrentActorAndNowCreatedUnchanged(bool useAsync)
     {
         // arrange
         await using var context = NewContext();
@@ -68,7 +68,7 @@ public class AuditingInterceptorTests
         tag.Name = "changed";
 
         // act
-        await SaveChanges(context, async);
+        await SaveChanges(context, useAsync);
 
         // assert
         AssertCreated(tag, ExplicitBy, ExplicitOn);
@@ -111,14 +111,14 @@ public class AuditingInterceptorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_RemovedSoftDeletableEntity_SoftDeletedByCurrentActorAndNow(bool async)
+    public async Task SaveChanges_RemovedSoftDeletableEntity_SoftDeletedByCurrentActorAndNow(bool useAsync)
     {
         // arrange
         await using var context = NewContext();
         context.Roles.Remove(await AddRole(context));
 
         // act
-        await SaveChanges(context, async);
+        await SaveChanges(context, useAsync);
 
         // assert
         var role = await GetRole(context);
@@ -285,10 +285,12 @@ public class AuditingInterceptorTests
         return await context.Tags.AsTracking().SingleAsync(x => x.Id == tag.Id, TestContext.Current.CancellationToken);
     }
 
-    private static async Task SaveChanges(ApplicationDbContext context, bool async)
+    private static async Task SaveChanges(ApplicationDbContext context, bool useAsync)
     {
-        if (async) await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        if (useAsync) await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+#pragma warning disable S6966 // the interceptor handles both, so this needs the synchronous method
         else context.SaveChanges();
+#pragma warning restore S6966
     }
 
     private static void AssertCreated(ICreatable item, IReadOnlyMinimalEntity by, DateTime on)

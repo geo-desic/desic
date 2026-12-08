@@ -49,7 +49,7 @@ internal static class ResponseWriter
             })],
         };
 
-        return context.Response.WriteAsync(JsonSerializer.Serialize(result, options: _jsonSerializerOptions));
+        return context.Response.WriteAsync(JsonSerializer.Serialize(result, options: _jsonSerializerOptions), context.RequestAborted);
     }
 
     private static string? GetAssemblyMetadataValue(string key)

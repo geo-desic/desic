@@ -63,7 +63,7 @@ public class GetCurrentUserRequestHandlerTests(SeededAppDatabase testDatabase) :
         dbContext.UserRoles.Add(userRole);
         dbContext.UserPermissions.Add(userPermission);
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        (await Send(subject)).Value.Permissions.Should().BeEquivalentTo([Permissions.Countries.Read, Permissions.Users.Read]);
+        (await Send(subject)).Value.Permissions.Should().BeEquivalentTo(Permissions.Countries.Read, Permissions.Users.Read);
 
         // act
         var entity = new SoftDeletableEntity[] { role, rolePermission, userRole, userPermission }.Single(x => x.GetType().Name == deleted);

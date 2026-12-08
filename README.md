@@ -29,7 +29,7 @@ This is a template for a new .net api following recommended/best practices. The 
 - Solution-wide [.editorconfig](.editorconfig) nearly identical to [Microsoft's example](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options#example-editorconfig-file) to assist with coding consistency
   - [dotnet-format-verification.ps1](tools/dotnet-format-verification.ps1) can be manually executed to quickly identify non-compliant code
   - dotnet format verification is automatically executed as part of the CI process and will fail if any non-compliant code is identified
-- Microsoft's [recommended code analysis rules](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview) are build warnings, with the exceptions defined in [.editorconfig](.editorconfig)
+- Microsoft's [recommended code analysis rules](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview) and the default ones of [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) are build warnings, with the exceptions defined in [.editorconfig](.editorconfig)
   - any warning fails the CI build, except for vulnerable packages (a new advisory should not fail unrelated changes)
 - Includes github workflow [build-test-publish.yml](./.github/workflows/build-test-publish.yml) which runs on pull requests to main (and can be run manually)
   - build with release configuration

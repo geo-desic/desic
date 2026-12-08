@@ -7,6 +7,7 @@ namespace Desic.Api.Common;
 
 // the calling user needs this permission (one of Domain.Authorization.Permissions); when used more than once all of them are needed
 // being an AuthorizeAttribute also applies the default policy, i.e. a valid token of a registered and active user
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
 internal sealed class RequirePermissionAttribute(string permission) : AuthorizeAttribute, IAuthorizationRequirementData
 {
     public string Permission { get; } = permission;
@@ -15,6 +16,7 @@ internal sealed class RequirePermissionAttribute(string permission) : AuthorizeA
 }
 
 // no permission is needed, so newly registered users can call it as well (and anyone with a valid token can register)
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
 internal sealed class AnyRegisteredUserAttribute : AuthorizeAttribute
 {
 }

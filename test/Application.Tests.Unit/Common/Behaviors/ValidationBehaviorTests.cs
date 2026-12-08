@@ -54,7 +54,7 @@ public class ValidationBehaviorTests
 
         // assert
         var error = result.Error.Should().BeOfType<ValidationError>().Subject;
-        error.Failures.Keys.Should().BeEquivalentTo([nameof(ResultRequest.Name), nameof(ResultRequest.Code)]);
+        error.Failures.Keys.Should().BeEquivalentTo(nameof(ResultRequest.Name), nameof(ResultRequest.Code));
         next.Verify(x => x.Handle(It.IsAny<ResultRequest>(), It.IsAny<CancellationToken>()), Times.Never());
     }
 

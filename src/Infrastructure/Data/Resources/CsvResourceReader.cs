@@ -18,6 +18,7 @@ public sealed class CsvResourceReader(ILogger<CsvResourceReader> logger)
 {
     private readonly ILogger<CsvResourceReader> _logger = logger;
 
+#pragma warning disable S4456 // the resource name is checked by opening the resource, which should not happen before the items are read
     public async IAsyncEnumerable<T> ReadAsync<T>(Assembly assembly, string resourceName, Encoding? encoding = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         encoding ??= Encoding.UTF8;
@@ -37,4 +38,5 @@ public sealed class CsvResourceReader(ILogger<CsvResourceReader> logger)
             yield return record;
         }
     }
+#pragma warning restore S4456
 }

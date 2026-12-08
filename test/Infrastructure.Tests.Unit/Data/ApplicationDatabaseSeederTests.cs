@@ -115,7 +115,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         await SeedProcessDependencies(entityTypeNameChange: changedName); // existing data
         var options = NewOptions(enabled: true, tablesEnabled: false);
         options.Value.EntityTypes!.Enabled = true;
-        options.Value.EntityTypes!.Method = method;
+        options.Value.EntityTypes.Method = method;
         var seeder = NewSeeder(options);
 
         // act
@@ -139,7 +139,7 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         var options = NewOptions(tablesEnabled: false);
         options.Value.Method = topLevelMethod;
         options.Value.EntityTypes!.Enabled = true;
-        options.Value.EntityTypes!.Method = entityTypesMethod;
+        options.Value.EntityTypes.Method = entityTypesMethod;
 
         // act
         await NewSeeder(options).SeedAsync(TestContext.Current.CancellationToken);
@@ -163,8 +163,8 @@ public class ApplicationDatabaseSeederTests : ApplicationDbContextImSqliteDepend
         var options = NewOptions(tablesEnabled: false);
         options.Value.Method = topLevelMethod;
         options.Value.Test!.Method = testMethod;
-        options.Value.Test!.Users!.Enabled = true;
-        options.Value.Test!.Users!.Method = usersMethod;
+        options.Value.Test.Users!.Enabled = true;
+        options.Value.Test.Users.Method = usersMethod;
 
         // act
         await NewSeeder(options).SeedAsync(TestContext.Current.CancellationToken);

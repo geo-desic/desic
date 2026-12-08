@@ -1,7 +1,6 @@
 ﻿using Desic.Application.Common;
 using Desic.Application.Common.Infrastructure;
 using Desic.Domain.Common.Interfaces;
-using Desic.Domain.Users;
 using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -39,25 +38,17 @@ public sealed class TestUsersSeeder(ApplicationDbContext context, ILogger<TestUs
         }
         else // full method
         {
-            var itemsToAdd = new List<User>();
             var ids = items.Select(x => x.Id).ToList();
             var usernames = items.Select(x => x.Username).ToList();
             var existing = await query.Where(x => ids.Contains(x.Id) || usernames.Contains(x.Username)).Select(x => new { x.Id, x.Username }).ToListAsync(cancellationToken); // single query
             var existingIds = existing.Select(x => x.Id).ToHashSet();
             var existingUsernames = existing.Select(x => x.Username).ToHashSet(StringComparer.OrdinalIgnoreCase); // matches the database comparison (e.g. sql server's default case insensitive collation)
-            foreach (var item in items)
-            {
-                if (!existingIds.Contains(item.Id) && !existingUsernames.Contains(item.Username)) // inserts
-                {
-                    itemsToAdd.Add(item);
-                    ++result.Inserts;
-                }
-                // no updates
-            }
+            var itemsToAdd = items.Where(x => !existingIds.Contains(x.Id) && !existingUsernames.Contains(x.Username)).ToList();
+            result.Inserts = itemsToAdd.Count;
             await dbSet.AddRangeAsync(itemsToAdd, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
 
-            // no deletes
+            // no updates or deletes
         }
         _context.ChangeTracker.Clear(); // no reason to track entities after the changes have been saved
 

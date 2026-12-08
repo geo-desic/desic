@@ -95,7 +95,7 @@ public class Iso3166CountryExtensionsTests
         {
             Alpha2 = info.GetValue<string>(nameof(Alpha2))!;
             Alpha3 = info.GetValue<string>(nameof(Alpha3))!;
-            IsoId = info.GetValue<int>(nameof(IsoId))!;
+            IsoId = info.GetValue<int>(nameof(IsoId));
             Name = info.GetValue<string>(nameof(Name))!;
         }
 

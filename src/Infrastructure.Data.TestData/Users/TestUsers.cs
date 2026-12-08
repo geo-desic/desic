@@ -27,7 +27,9 @@ public static class TestUsers
         }
 
         // section 2: random users until count is reached
+#pragma warning disable S2245 // not used for security, and the seed makes the data the same every time
         var random = new Random(RandomSeed);
+#pragma warning restore S2245
         var isActive = true;
         const int maxSeconds = 725328000;
         for (var i = index; i <= count; ++i)

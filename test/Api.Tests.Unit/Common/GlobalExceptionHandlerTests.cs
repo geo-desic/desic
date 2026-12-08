@@ -38,7 +38,7 @@ public class GlobalExceptionHandlerTests
         handled.Should().BeTrue();
         httpContext.Response.StatusCode.Should().Be(StatusCodes.Status500InternalServerError);
         _capturedContext.Should().NotBeNull();
-        _capturedContext!.ProblemDetails.Status.Should().Be(StatusCodes.Status500InternalServerError);
+        _capturedContext.ProblemDetails.Status.Should().Be(StatusCodes.Status500InternalServerError);
         _capturedContext.ProblemDetails.Title.Should().NotBeNullOrEmpty();
         _capturedContext.ProblemDetails.Extensions.Should().ContainKey(GlobalExceptionHandler.ExtensionTraceIdKey);
         _capturedContext.ProblemDetails.Extensions[GlobalExceptionHandler.ExtensionTraceIdKey].Should().NotBeNull();

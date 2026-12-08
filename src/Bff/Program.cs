@@ -39,4 +39,4 @@ app.MapApi();
 
 app.MapFrontend();
 
-app.Run();
+await app.RunAsync();

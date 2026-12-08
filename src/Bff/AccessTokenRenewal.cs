@@ -75,16 +75,16 @@ internal sealed class AccessTokenRenewal(IMemoryCache cache, ILogger<AccessToken
     {
         try
         {
-            var options = _options.Get(OpenIdConnectDefaults.AuthenticationScheme);
-            var configuration = await options.ConfigurationManager!.GetConfigurationAsync(CancellationToken.None);
+            var oidcOptions = _options.Get(OpenIdConnectDefaults.AuthenticationScheme);
+            var configuration = await oidcOptions.ConfigurationManager!.GetConfigurationAsync(CancellationToken.None);
             using var content = new FormUrlEncodedContent(new Dictionary<string, string?>
             {
-                [OpenIdConnectParameterNames.ClientId] = options.ClientId,
-                [OpenIdConnectParameterNames.ClientSecret] = options.ClientSecret,
+                [OpenIdConnectParameterNames.ClientId] = oidcOptions.ClientId,
+                [OpenIdConnectParameterNames.ClientSecret] = oidcOptions.ClientSecret,
                 [OpenIdConnectParameterNames.GrantType] = OpenIdConnectGrantTypes.RefreshToken,
                 [OpenIdConnectParameterNames.RefreshToken] = refreshToken,
             });
-            using var response = await options.Backchannel.PostAsync(configuration.TokenEndpoint, content);
+            using var response = await oidcOptions.Backchannel.PostAsync(configuration.TokenEndpoint, content);
             var message = new OpenIdConnectMessage(await response.Content.ReadAsStringAsync());
             if (response.IsSuccessStatusCode)
             {

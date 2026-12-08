@@ -3,10 +3,8 @@ using System.Diagnostics;
 
 namespace Desic.Api.BackgroundServices;
 
-public class StartupBackgroundService(IConfiguration config, IWebHostEnvironment environment, IServiceScopeFactory serviceScopeFactory, StartupHealthCheck startupHealthCheck) : BackgroundService
+public class StartupBackgroundService(IServiceScopeFactory serviceScopeFactory, StartupHealthCheck startupHealthCheck) : BackgroundService
 {
-    private readonly IConfiguration _config = config;
-    private readonly IWebHostEnvironment _environment = environment;
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
     private readonly StartupHealthCheck _startupHealthCheck = startupHealthCheck;
 

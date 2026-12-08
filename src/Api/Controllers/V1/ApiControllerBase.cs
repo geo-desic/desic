@@ -53,7 +53,7 @@ public class ApiControllerBase : ControllerBase
     // required, so that clients can't overwrite someone else's change by forgetting the header; "*" (any version) is not supported for the same reason
     protected bool TryReadIfMatch(string? ifMatchHeaderValue, out Guid version, [NotNullWhen(false)] out ObjectResult? problemResult)
     {
-        version = default;
+        version = Guid.Empty;
         problemResult = null;
         if (string.IsNullOrWhiteSpace(ifMatchHeaderValue))
         {

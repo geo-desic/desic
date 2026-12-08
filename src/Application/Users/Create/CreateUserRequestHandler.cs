@@ -30,7 +30,7 @@ public sealed class CreateUserRequestHandler(ILogger<CreateUserRequestHandler> l
         {
             Id = _dbContext.CreateSequentialGuid(),
             IsActive = true,
-            Username = request.Model.Username!
+            Username = request.Model.Username
         };
         // the created/modified audit values are filled in when the changes are saved (see AuditingInterceptor in Infrastructure)
 

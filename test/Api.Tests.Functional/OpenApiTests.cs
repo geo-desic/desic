@@ -38,7 +38,7 @@ public sealed class OpenApiTests : IDisposable
         document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
         document.Components.Schemas.Should().ContainKey("User").And.NotContainKey("UserModel");
         document.Paths["/v1/users"].Operations![HttpMethod.Post].Responses!.Keys.Should().Equal("201", "400", "401", "403", "409", "415");
-        document.Components.Schemas!["User"].Required.Should().BeEquivalentTo("id", "isActive", "username", "created", "modified", "deleted");
+        document.Components.Schemas["User"].Required.Should().BeEquivalentTo("id", "isActive", "username", "created", "modified", "deleted");
         document.Components.Schemas["ListRolesResult"].Properties!["startIndex"].Type.Should().Be(JsonSchemaType.Integer); // not also a string
         document.Paths["/v1/users"].Operations![HttpMethod.Post].Responses!["201"].Headers.Should().ContainKeys("Location", "Entity-Id", "ETag");
         var update = document.Paths["/v1/users/{id}"].Operations![HttpMethod.Put];
@@ -63,7 +63,7 @@ public sealed class OpenApiTests : IDisposable
         errorResponses.Should().NotBeEmpty().And.AllSatisfy(x =>
         {
             x.Value.Content.Should().ContainSingle().Which.Key.Should().Be("application/problem+json");
-            var schema = x.Value.Content!.Single().Value.Schema.Should().BeOfType<OpenApiSchemaReference>().Subject;
+            var schema = x.Value.Content.Single().Value.Schema.Should().BeOfType<OpenApiSchemaReference>().Subject;
             schema.Reference.Id.Should().Be(x.Key == "400" ? "ValidationProblemDetails" : "ProblemDetails");
         });
         document.Components!.Schemas!["ProblemDetails"].Properties.Should().ContainKeys("status", "traceId").And.NotContainKey("errors");
