@@ -14,7 +14,10 @@ for (const suffix of ['', '-shm', '-wal']) {
 // not dotnet run, because ending that on windows also ends the aspire process that removes the containers (see stop-app.ts)
 const directory = '../AppHost'
 const assembly = execFileSync('dotnet', ['build', directory, '-t:Build', '-getProperty:TargetPath'], { encoding: 'utf8' }).trim()
-const { applicationUrl, environmentVariables } = JSON.parse(readFileSync(`${directory}/Properties/launchSettings.json`, 'utf8')).profiles.https
+const launchSettings = JSON.parse(readFileSync(`${directory}/Properties/launchSettings.json`, 'utf8')) as {
+  profiles: { https: { applicationUrl: string; environmentVariables: Record<string, string> } }
+}
+const { applicationUrl, environmentVariables } = launchSettings.profiles.https
 
 const appHost = spawn('dotnet', [assembly], {
   cwd: directory,

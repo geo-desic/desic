@@ -30,7 +30,7 @@ dotnet test --ignore-exit-code 8 -- --filter-trait "Type=Functional"     # Funct
 # Frontend (src/web)
 npm run dev      # vite dev server
 npm run build    # tsc -b && vite build
-npm run lint     # eslint, and checks that src/api-types.ts is up to date
+npm run lint     # eslint (type-aware), and checks that src/api-types.ts is up to date
 npm run generate # src/api-types.ts from openapi.json, after changing the api
 npm test         # vitest, all tests once
 npm run test:e2e # playwright, starts the complete application (needs Docker, and the AppHost must not be running)

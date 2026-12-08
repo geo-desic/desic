@@ -12,7 +12,7 @@ Start the AppHost and open the address of the [BFF](../Bff/README.md), https://l
 Permissions are only used to decide what to show. The api always checks them itself.
 
 ```powershell
-npm run lint
+npm run lint            # also finds e.g. a missing await, and outdated api types
 npm run build
 npm test                # all tests once
 npm run test:watch      # runs the affected tests again after each change

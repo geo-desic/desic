@@ -11,6 +11,8 @@ type GetResult<P extends keyof paths> = paths[P] extends { get: { responses: { 2
 type PostBody<P extends keyof paths> = paths[P] extends { post: { requestBody: { content: { 'application/json': infer T } } } } ? T : never
 type PostResult<P extends keyof paths> = paths[P] extends { post: { responses: { 201: { content: { 'application/json': infer T } } } } } ? T : never
 
+type QueryValue = boolean | number | string | undefined
+
 // created by getUrl, remembers the type of the response; the property only exists for the compiler
 export type ApiUrl<T> = string & { readonly result: T }
 
@@ -35,7 +37,7 @@ export function getUrl<P extends PathsWith<'get'>>(
   path: P,
   ...[parameters]: Partial<GetParameters<P>> extends GetParameters<P> ? [GetParameters<P>?] : [GetParameters<P>]
 ): ApiUrl<GetResult<P>> {
-  const values = (parameters ?? {}) as { path?: Record<string, string>; query?: Record<string, unknown> }
+  const values = (parameters ?? {}) as { path?: Record<string, string>; query?: Record<string, QueryValue | QueryValue[]> }
   const query = new URLSearchParams()
   for (const [name, value] of Object.entries(values.query ?? {})) {
     for (const item of [value].flat()) {
@@ -68,7 +70,7 @@ async function send<T>(url: string, init: RequestInit): Promise<T> {
     if (init.signal?.aborted) throw error
     throw new ApiError(0, { title: 'The server could not be reached' })
   }
-  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})))
+  if (!response.ok) throw new ApiError(response.status, (await response.json().catch(() => ({}))) as Problem)
   if (response.status === 204) return undefined as T
-  return response.json()
+  return (await response.json()) as T
 }

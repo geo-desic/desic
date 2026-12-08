@@ -12,7 +12,7 @@ export async function createLogin(request: APIRequestContext): Promise<string> {
     form: { client_id: 'admin-cli', grant_type: 'password', password, username: 'admin' },
   })
   await expect(tokenResponse).toBeOK()
-  const { access_token: token } = await tokenResponse.json()
+  const { access_token: token } = (await tokenResponse.json()) as { access_token: string }
 
   const username = `e2e-${randomUUID()}`
   const userResponse = await request.post(`${address}/admin/realms/desic/users`, {
