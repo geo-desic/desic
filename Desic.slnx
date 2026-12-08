@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/solution-items/">
     <File Path=".editorconfig" />
+    <File Path="aspire.config.json" />
     <File Path="code-coverage.runsettings" />
     <File Path="development.md" />
     <File Path="Directory.Build.props" />
