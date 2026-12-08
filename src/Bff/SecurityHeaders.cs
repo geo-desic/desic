@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 
 namespace Desic.Bff;
@@ -23,6 +24,8 @@ internal static class SecurityHeaders
             {
                 context.Response.Headers.ContentSecurityPolicy = contentSecurityPolicy;
                 context.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
+                // the api's responses can contain personal data, so the browser doesn't keep them; an endpoint of the api can allow it with its own Cache-Control
+                if (context.Request.Path.StartsWithSegments(Paths.Api) && StringValues.IsNullOrEmpty(context.Response.Headers.CacheControl)) context.Response.Headers.CacheControl = "no-store";
                 return Task.CompletedTask;
             });
             return next(context);

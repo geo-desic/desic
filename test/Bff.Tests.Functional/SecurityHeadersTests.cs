@@ -39,6 +39,37 @@ public class SecurityHeadersTests() : BffTests(useFrontendFiles: true)
         AssertHeaders(response);
     }
 
+    [Theory]
+    [InlineData(false, "/api/v1/me", HttpStatusCode.Unauthorized)]
+    [InlineData(true, "/api/v1/me", HttpStatusCode.OK)]
+    [InlineData(true, "/API/v1/me", HttpStatusCode.OK)]
+    public async Task ApiResponse_WithoutCacheControl_NotStored(bool signedIn, string path, HttpStatusCode expectedStatusCode)
+    {
+        // arrange
+        if (signedIn) await SignIn();
+
+        // act
+        var response = await Send(HttpMethod.Get, path);
+
+        // assert
+        response.StatusCode.Should().Be(expectedStatusCode);
+        response.Headers.GetValues("Cache-Control").Should().Equal("no-store");
+    }
+
+    [Fact]
+    public async Task ApiResponse_WithCacheControl_Kept()
+    {
+        // arrange
+        await SignIn();
+        Destination.ResponseHeaders["Cache-Control"] = "private, max-age=60";
+
+        // act
+        var response = await Send(HttpMethod.Get, "/api/v1/iso3166-countries");
+
+        // assert
+        response.Headers.CacheControl!.ToString().Should().Be("max-age=60, private");
+    }
+
     private static void AssertHeaders(HttpResponseMessage response)
     {
         response.Headers.GetValues("Content-Security-Policy").Should().Equal(SecurityHeaders.ContentSecurityPolicy);

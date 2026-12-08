@@ -16,6 +16,8 @@ Requests that can change something are only accepted from the frontend itself (s
 
 Every response has security headers (see [SecurityHeaders.cs](SecurityHeaders.cs)). Their Content-Security-Policy only allows scripts, styles, fonts, requests, etc. from the BFF's own address, and no inline scripts. If the frontend needs something from another address (e.g. a font or a map), add that address there.
 
+Browsers don't store responses of `/api/...` (`Cache-Control: no-store`), since they can contain personal data. An endpoint of the api can allow it by sending its own `Cache-Control` header, e.g. `private, max-age=3600` for data that rarely changes.
+
 ## Configuration
 
 | Setting                                              | Value                                                                                                   |
