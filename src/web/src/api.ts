@@ -2,6 +2,7 @@
 import type { components, paths } from './api-types' // generated, see the readme
 
 export type CountryList = components['schemas']['ListIso3166CountriesResult']
+export type CountryOrderingProperty = components['schemas']['Iso3166CountriesOrderingProperty']
 export type CurrentUser = components['schemas']['CurrentUser']
 type Problem = components['schemas']['ValidationProblemDetails'] // the other errors have the same properties, except for errors
 

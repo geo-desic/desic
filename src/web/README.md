@@ -1,6 +1,6 @@
 # Frontend
 
-A minimal [React](https://react.dev) + TypeScript + [Vite](https://vite.dev) frontend: sign in, register, and show the current user and a list of countries. It has no router, state management or component library, so a project can choose its own.
+A minimal [React](https://react.dev) + TypeScript + [Vite](https://vite.dev) frontend: sign in, register, and show the current user and a list of countries, which the api sorts and divides into pages. It has no router, state management or component library, so a project can choose its own.
 
 Start the AppHost and open the address of the [BFF](../Bff/README.md), https://localhost:7077. Signing in and the api don't work with the address of the Vite dev server. See [development.md](../../development.md#keycloak) for the users to sign in with.
 

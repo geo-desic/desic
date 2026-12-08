@@ -115,6 +115,35 @@ td {
   text-align: left;
 }
 
+/* the header of a column that can be sorted; the arrow always takes up space, so the columns don't move when it appears */
+.sort {
+  padding: 0;
+  border: 0;
+  font-weight: inherit;
+  color: var(--text-strong);
+  background: none;
+}
+
+.sort:hover {
+  text-decoration: underline;
+}
+
+.sort::after {
+  content: '\25B2' / ''; /* an up arrow, not read by screen readers since they read aria-sort */
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.7em;
+  visibility: hidden;
+}
+
+[aria-sort] .sort::after {
+  visibility: visible;
+}
+
+[aria-sort='descending'] .sort::after {
+  content: '\25BC' / '';
+}
+
 .error {
   color: var(--error);
 }

@@ -35,6 +35,48 @@ describe('Countries', () => {
     expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
   })
 
+  it('sorts by the clicked column, and in the other direction when it is clicked again', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('/api/v1/iso3166-countries', ({ request }) => {
+        const query = new URL(request.url).searchParams
+        const name = `Sorted by ${query.getAll('OrderBy').join()} ${query.getAll('Asc').join()}`
+        return HttpResponse.json({ items: [{ alpha2: 'aa', alpha3: 'aaa', id: '1', isoId: 1, name }], startIndex: 0, totalCount: 1 })
+      }),
+    )
+    render(<Countries />)
+
+    expect(await screen.findByRole('cell', { name: 'Sorted by Name true' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending')
+
+    await user.click(screen.getByRole('button', { name: 'Number' }))
+
+    expect(await screen.findByRole('cell', { name: 'Sorted by IsoId true' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Number' })).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveAttribute('aria-sort')
+
+    await user.click(screen.getByRole('button', { name: 'Number' }))
+
+    expect(await screen.findByRole('cell', { name: 'Sorted by IsoId false' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Number' })).toHaveAttribute('aria-sort', 'descending')
+
+    await user.click(screen.getByRole('button', { name: 'Alpha-2' }))
+
+    expect(await screen.findByRole('cell', { name: 'Sorted by Alpha2 true' })).toBeInTheDocument()
+  })
+
+  it('goes back to the first page when the order changes', async () => {
+    const user = userEvent.setup()
+    server.use(http.get('/api/v1/iso3166-countries', ({ request }) => HttpResponse.json(getCountries(request, 12))))
+    render(<Countries />)
+    await user.click(await screen.findByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('11-12 of 12')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Name' }))
+
+    expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
+  })
+
   it('ignores the response of a page that was skipped', async () => {
     const user = userEvent.setup()
     let sendSkipped = () => {}

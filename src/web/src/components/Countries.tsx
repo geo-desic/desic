@@ -1,15 +1,31 @@
 import { useState } from 'react'
-import { getUrl } from '../api'
+import { getUrl, type CountryOrderingProperty } from '../api'
 import { useApi } from '../useApi'
 import { ErrorMessage } from './ErrorMessage'
 
 const pageSize = 10
 
+const columns: { label: string; property: CountryOrderingProperty }[] = [
+  { label: 'Name', property: 'Name' },
+  { label: 'Alpha-2', property: 'Alpha2' },
+  { label: 'Alpha-3', property: 'Alpha3' },
+  { label: 'Number', property: 'IsoId' },
+]
+
 export function Countries() {
+  const [order, setOrder] = useState({ ascending: true, property: columns[0].property })
   const [startIndex, setStartIndex] = useState(0)
   const { data, error, reload } = useApi(
-    getUrl('/v1/iso3166-countries', { query: { Count: pageSize, IncludeTotalCount: true, OrderBy: ['Name'], StartIndex: startIndex } }),
+    getUrl('/v1/iso3166-countries', {
+      query: { Asc: [order.ascending], Count: pageSize, IncludeTotalCount: true, OrderBy: [order.property], StartIndex: startIndex },
+    }),
   )
+
+  // the api sorts all countries, not only the ones on this page, so start again at the first page
+  function sortBy(property: CountryOrderingProperty) {
+    setOrder({ ascending: property !== order.property || !order.ascending, property })
+    setStartIndex(0)
+  }
 
   if (!data && !error) return <p>Loading...</p>
 
@@ -21,10 +37,14 @@ export function Countries() {
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Alpha-2</th>
-              <th>Alpha-3</th>
-              <th>Number</th>
+              {columns.map(({ label, property }) => {
+                const direction = order.ascending ? 'ascending' : 'descending'
+                return (
+                  <th key={property} aria-sort={property === order.property ? direction : undefined}>
+                    <button className="sort" onClick={() => sortBy(property)}>{label}</button>
+                  </th>
+                )
+              })}
             </tr>
           </thead>
           <tbody>
