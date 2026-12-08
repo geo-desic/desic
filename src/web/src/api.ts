@@ -52,6 +52,7 @@ export function postApi<T>(path: string, body: unknown): Promise<T> {
   return send<T>(path, { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, method: 'POST' })
 }
 
+// the result is undefined when the response has no content (204), so use void as the type then, e.g. postApi<void>
 // throws an ApiError, or an AbortError when cancelled with the signal
 async function send<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response
@@ -62,5 +63,6 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
     throw new ApiError(0, { title: 'The server could not be reached' })
   }
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})))
+  if (response.status === 204) return undefined as T
   return response.json()
 }

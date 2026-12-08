@@ -56,6 +56,36 @@ describe('Countries', () => {
     expect(screen.getByText('21-30 of 30')).toBeInTheDocument()
   })
 
+  it('can try again or go back when a page could not be loaded', async () => {
+    const user = userEvent.setup()
+    let available = false
+    server.use(
+      http.get('/api/v1/iso3166-countries', ({ request }) => {
+        const countries = getCountries(request, 12)
+        return available || countries.startIndex === 0 ? HttpResponse.json(countries) : HttpResponse.json({ title: 'Unavailable' }, { status: 503 })
+      }),
+    )
+    render(<Countries />)
+
+    await user.click(await screen.findByRole('button', { name: 'Next' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unavailable')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Previous' }))
+
+    expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    const tryAgain = await screen.findByRole('button', { name: 'Try again' })
+    available = true
+    await user.click(tryAgain)
+
+    expect(await screen.findByText('11-12 of 12')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('offers to sign in again when the session has ended', async () => {
     server.use(http.get('/api/v1/iso3166-countries', () => HttpResponse.json({}, { status: 401 })))
 
@@ -63,5 +93,6 @@ describe('Countries', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Your session has ended')
     expect(screen.getByRole('link', { name: 'Sign in again' })).toHaveAttribute('href', '/bff/login')
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 })

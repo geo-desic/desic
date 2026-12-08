@@ -54,4 +54,10 @@ describe('postApi', () => {
 
     await expect(postApi('/v1/things', { name: 'New' })).resolves.toEqual({ body: { name: 'New' }, contentType: 'application/json' })
   })
+
+  it('returns nothing when the response has no content', async () => {
+    server.use(http.post('/api/v1/things', () => new HttpResponse(null, { status: 204 })))
+
+    await expect(postApi<void>('/v1/things', {})).resolves.toBeUndefined()
+  })
 })
