@@ -69,6 +69,10 @@ jobs:
     - name: Restore frontend
       working-directory: src/web
       run: npm ci # exactly the versions in package-lock.json, and fails if it doesn't match package.json
+    - name: Frontend audit
+      working-directory: src/web
+      # only a warning, like the vulnerable NuGet packages found by the restore: a new advisory should not fail unrelated changes
+      run: npm audit || echo "::warning title=npm audit::Vulnerable npm packages were found (or the audit failed), see the Frontend audit step"
     - name: Build
       # web.esproj would otherwise run npm install
       run: dotnet build --no-restore --configuration Release -p:TreatWarningsAsErrors=true -p:ShouldRunNpmInstall=false -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}

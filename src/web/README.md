@@ -40,6 +40,8 @@ The workflow fails if either file is outdated.
 - Packages can't be installed from git, since those could run scripts anyway.
 - New versions can only be installed 7 days after their release. For an urgent security fix use `npm install <package>@<version> --min-release-age=0`.
 
+The workflow shows a warning if packages have known vulnerabilities (`npm audit`).
+
 Commit changes to `package-lock.json`. The workflow installs exactly those versions (`npm ci`).
 
 `openapi-typescript` only supports TypeScript 5 officially, but also works with 6. The `overrides` in [package.json](package.json) allow that, remove them once it's supported.
