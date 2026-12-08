@@ -1,32 +1,18 @@
 // requests go to the bff (same address as this page), which forwards them to the api with the user's access token
+import type { components, paths } from './api-types' // generated, see the readme
 
-export interface CurrentUser {
-  id: string
-  permissions: string[]
-  username: string
-}
+export type CountryList = components['schemas']['ListIso3166CountriesResult']
+export type CurrentUser = components['schemas']['CurrentUser']
+type Problem = components['schemas']['ValidationProblemDetails'] // the other errors have the same properties, except for errors
 
-export interface Country {
-  alpha2: string
-  alpha3: string
-  id: string
-  isoId: number
-  name: string
-}
+type PathsWith<Method extends string> = { [P in keyof paths]: paths[P] extends Record<Method, object> ? P : never }[keyof paths]
+type GetParameters<P extends keyof paths> = paths[P] extends { get: { parameters: infer T } } ? Pick<T, Extract<keyof T, 'path' | 'query'>> : never
+type GetResult<P extends keyof paths> = paths[P] extends { get: { responses: { 200: { content: { 'application/json': infer T } } } } } ? T : never
+type PostBody<P extends keyof paths> = paths[P] extends { post: { requestBody: { content: { 'application/json': infer T } } } } ? T : never
+type PostResult<P extends keyof paths> = paths[P] extends { post: { responses: { 201: { content: { 'application/json': infer T } } } } } ? T : never
 
-export interface ListResult<T> {
-  items: T[]
-  startIndex: number
-  totalCount?: number // only when requested with includeTotalCount
-}
-
-// the api's error responses (problem details)
-interface Problem {
-  detail?: string
-  errors?: Record<string, string[]>
-  title?: string
-  type?: string
-}
+// created by getUrl, remembers the type of the response; the property only exists for the compiler
+export type ApiUrl<T> = string & { readonly result: T }
 
 export class ApiError extends Error {
   readonly status: number // 0 when there was no response
@@ -36,7 +22,7 @@ export class ApiError extends Error {
     const validationErrors = Object.values(problem.errors ?? {}).flat().join(' ')
     super(validationErrors || problem.detail || problem.title || `The request failed (${status})`)
     this.status = status
-    this.type = problem.type
+    this.type = problem.type ?? undefined
   }
 }
 
@@ -44,20 +30,40 @@ export const problemTypes = {
   userNotRegistered: 'urn:problem-type:user-not-registered',
 }
 
-export function getApi<T>(path: string, signal?: AbortSignal): Promise<T> {
-  return send<T>(path, { signal })
+// e.g. getUrl('/v1/users/{id}', { path: { id } }); the parameters can only be omitted if none are required
+export function getUrl<P extends PathsWith<'get'>>(
+  path: P,
+  ...[parameters]: Partial<GetParameters<P>> extends GetParameters<P> ? [GetParameters<P>?] : [GetParameters<P>]
+): ApiUrl<GetResult<P>> {
+  const values = (parameters ?? {}) as { path?: Record<string, string>; query?: Record<string, unknown> }
+  const query = new URLSearchParams()
+  for (const [name, value] of Object.entries(values.query ?? {})) {
+    for (const item of [value].flat()) {
+      if (item !== undefined) query.append(name, String(item))
+    }
+  }
+  const url = path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(values.path![name]))
+  return (query.size > 0 ? `${url}?${query}` : url) as ApiUrl<GetResult<P>>
 }
 
-export function postApi<T>(path: string, body: unknown): Promise<T> {
-  return send<T>(path, { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, method: 'POST' })
+export function getApi<T>(url: ApiUrl<T>, signal?: AbortSignal): Promise<T> {
+  return send<T>(url, { signal })
 }
 
-// the result is undefined when the response has no content (204), so use void as the type then, e.g. postApi<void>
+export function postApi<P extends PathsWith<'post'>>(path: P, body: PostBody<P>): Promise<PostResult<P>> {
+  return send(path, {
+    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, // some responses are empty without prefer
+    method: 'POST',
+  })
+}
+
+// the result is undefined when the response has no content (204)
 // throws an ApiError, or an AbortError when cancelled with the signal
-async function send<T>(path: string, init: RequestInit): Promise<T> {
+async function send<T>(url: string, init: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, init)
+    response = await fetch(`/api${url}`, init)
   } catch (error) {
     if (init.signal?.aborted) throw error
     throw new ApiError(0, { title: 'The server could not be reached' })

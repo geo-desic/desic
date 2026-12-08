@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Country, ListResult } from '../api'
+import { getUrl } from '../api'
 import { useApi } from '../useApi'
 import { ErrorMessage } from './ErrorMessage'
 
@@ -7,7 +7,9 @@ const pageSize = 10
 
 export function Countries() {
   const [startIndex, setStartIndex] = useState(0)
-  const { data, error, reload } = useApi<ListResult<Country>>(`/v1/iso3166-countries?orderBy=Name&includeTotalCount=true&count=${pageSize}&startIndex=${startIndex}`)
+  const { data, error, reload } = useApi(
+    getUrl('/v1/iso3166-countries', { query: { Count: pageSize, IncludeTotalCount: true, OrderBy: ['Name'], StartIndex: startIndex } }),
+  )
 
   if (!data && !error) return <p>Loading...</p>
 

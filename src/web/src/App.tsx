@@ -1,4 +1,4 @@
-import { problemTypes, type CurrentUser } from './api'
+import { getUrl, problemTypes } from './api'
 import { ErrorMessage } from './components/ErrorMessage'
 import { Home } from './components/Home'
 import { Register } from './components/Register'
@@ -6,7 +6,7 @@ import { SignIn } from './components/SignIn'
 import { useApi } from './useApi'
 
 function App() {
-  const { data: user, error, reload } = useApi<CurrentUser>('/v1/me')
+  const { data: user, error, reload } = useApi(getUrl('/v1/me'))
   const signedIn = user !== undefined || (error !== undefined && error.status !== 401)
 
   let content = <p>Loading...</p>

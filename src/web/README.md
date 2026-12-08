@@ -4,7 +4,7 @@ A minimal [React](https://react.dev) + TypeScript + [Vite](https://vite.dev) fro
 
 Start the AppHost and open the address of the [BFF](../Bff/README.md), https://localhost:7077. Signing in and the api don't work with the address of the Vite dev server. See [development.md](../../development.md#keycloak) for the users to sign in with.
 
-- [api.ts](src/api.ts) - sends requests to the api through the BFF, and turns error responses into an `ApiError`
+- [api.ts](src/api.ts) - sends requests to the api through the BFF, and turns error responses into an `ApiError`. The path determines the types of the parameters, the body and the result (see [below](#api-types))
 - [useApi.ts](src/useApi.ts) - loads data for a component
 - [App.tsx](src/App.tsx) - decides what to show from the response of `/v1/me`: 401 sign in, 403 (not registered) register, otherwise the home page
 
@@ -21,6 +21,15 @@ npm run test:e2e        # end-to-end tests, see below
 
 When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.
 
+## Api types
+
+[api-types.ts](src/api-types.ts) is generated from the api's OpenAPI document, so the build fails if the frontend uses something that the api doesn't have. Don't change it or [openapi.json](openapi.json) yourself. After changing the api:
+
+1. Run the functional tests of the api (`OpenApiTests` is enough, it needs no database). One fails and updates `openapi.json`.
+2. Run `npm run generate`, fix any errors shown by `npm run build`, and commit both files.
+
+The workflow fails if either file is outdated.
+
 ## Packages
 
 [.npmrc](.npmrc) protects against malicious npm packages. It applies to every npm command in this folder, also in the workflow and the Dockerfile:
@@ -29,6 +38,8 @@ When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.
 - New versions can only be installed 7 days after their release. For an urgent security fix use `npm install <package>@<version> --min-release-age=0`.
 
 Commit changes to `package-lock.json`. The workflow installs exactly those versions (`npm ci`).
+
+`openapi-typescript` only supports TypeScript 5 officially, but also works with 6. The `overrides` in [package.json](package.json) allow that, remove them once it's supported.
 
 ## Tests
 

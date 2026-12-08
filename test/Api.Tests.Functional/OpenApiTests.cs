@@ -14,6 +14,7 @@ public sealed class OpenApiTests : IDisposable
 {
     private const string DocumentUri = "/openapi/v1.json";
     private const string SwaggerUiUri = "/swagger/index.html";
+    private const string FrontendDocumentPath = "src/web/openapi.json";
 
     private readonly WebApplicationFactory<Program> _factory = new();
 
@@ -97,6 +98,24 @@ public sealed class OpenApiTests : IDisposable
         schemas["User"].Properties!["username"].MaxLength.Should().BeNull(); // only for input
     }
 
+    // the frontend's types are generated from this file, so that its build fails if it doesn't match the api
+    [Fact]
+    public async Task Document_Development_SameAsFileOfFrontend()
+    {
+        // arrange
+        using var httpClient = CreateClient("Development");
+        var path = Path.Combine(GetSolutionDirectory(), FrontendDocumentPath);
+        var previous = File.Exists(path) ? await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken) : null;
+
+        // act
+        var json = (await httpClient.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken)).ReplaceLineEndings("\n") + "\n";
+
+        // assert
+        if (previous?.ReplaceLineEndings("\n") == json) return;
+        await File.WriteAllTextAsync(path, json, TestContext.Current.CancellationToken);
+        Assert.Fail($"The api has changed, so this test has updated {FrontendDocumentPath}. Run \"npm run generate\" in src/web and commit the changes, then this test passes.");
+    }
+
     [Fact]
     public async Task SwaggerUi_Development_Status200Ok()
     {
@@ -126,6 +145,13 @@ public sealed class OpenApiTests : IDisposable
     }
 
     public void Dispose() => _factory.Dispose();
+
+    private static string GetSolutionDirectory()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory.FullName, "Desic.slnx"))) directory = directory.Parent ?? throw new InvalidOperationException("The solution directory could not be found");
+        return directory.FullName;
+    }
 
     private HttpClient CreateClient(string environment)
         => _factory.WithWebHostBuilder(builder =>
