@@ -20,6 +20,15 @@ npm run test:coverage   # also writes coverage/index.html
 
 When deployed, the [BFF](../Bff/README.md#deployment) serves the built files.
 
+## Packages
+
+[.npmrc](.npmrc) protects against malicious npm packages. It applies to every npm command in this folder, also in the workflow and the Dockerfile:
+
+- Packages can't run scripts when they are installed. If one really needs to, run its script yourself with `npm rebuild <package> --ignore-scripts=false`.
+- New versions can only be installed 7 days after their release. For an urgent security fix use `npm install <package>@<version> --min-release-age=0`.
+
+Commit changes to `package-lock.json`. The workflow installs exactly those versions (`npm ci`).
+
 ## Tests
 
 The tests use [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com/docs/react-testing-library/intro), and are next to the code they test (`App.test.tsx`). They run in a simulated browser (jsdom), so they need neither the api nor Docker.

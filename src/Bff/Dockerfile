@@ -3,7 +3,7 @@
 # This stage is used to build the frontend
 FROM node:26-slim AS frontend
 WORKDIR /web
-COPY ["src/web/package.json", "src/web/package-lock.json", "./"]
+COPY ["src/web/.npmrc", "src/web/package.json", "src/web/package-lock.json", "./"]
 RUN npm ci
 COPY src/web .
 RUN npm run build

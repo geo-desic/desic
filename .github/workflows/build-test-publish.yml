@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v5
+      with:
+        persist-credentials: false # nothing else needs the token, so don't leave it where e.g. packages could read it
     - name: Setup dotnet
       uses: actions/setup-dotnet@v5
       with:
@@ -59,14 +61,18 @@ jobs:
         node-version: 26.x # keep consistent with src/Bff/Dockerfile
     - name: Restore
       run: dotnet restore
+    - name: Restore frontend
+      working-directory: src/web
+      run: npm ci # exactly the versions in package-lock.json, and fails if it doesn't match package.json
     - name: Build
-      run: dotnet build --no-restore --configuration Release -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}
+      # web.esproj would otherwise run npm install
+      run: dotnet build --no-restore --configuration Release -p:ShouldRunNpmInstall=false -p:InformationalVersion=1.${{ github.run_id }}.${{ github.run_number }}.${{ github.run_attempt }}
     - name: Format verification
       if: ${{ !inputs.skip_format_verification }}
       run: dotnet format --no-restore --verify-no-changes --verbosity diagnostic
     - name: Frontend lint and build
       working-directory: src/web
-      # the packages were already installed by the build step (web.esproj), which doesn't run these scripts
+      # the build step (web.esproj) doesn't run these scripts
       run: |
         npm run lint
         npm run build
@@ -86,7 +92,7 @@ jobs:
       run: dotnet test --no-build --configuration Release --coverage --coverage-output-format cobertura --coverage-settings code-coverage.runsettings --report-xunit-trx --results-directory "TestResults"
     - name: Generate test coverage report
       if: ${{ !inputs.skip_tests && !inputs.skip_tests_coverage_report }}
-      uses: danielpalme/ReportGenerator-GitHub-Action@5.5.4
+      uses: danielpalme/ReportGenerator-GitHub-Action@cf6fe1b38ed5becc89ffe056c1f240825993be5b # 5.5.4; a commit, because the owner of an action can change what a tag refers to
       with:
         reports: 'TestResults/**.cobertura.xml'
         targetdir: 'TestResults'
@@ -134,6 +140,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v5
+      with:
+        persist-credentials: false # nothing else needs the token, so don't leave it where e.g. packages could read it
     - name: Build api image
       run: docker build --file src/Api/Dockerfile --tag desic-api .
     - name: Build bff image
