@@ -6,4 +6,11 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
+  <!-- unnecessary usings (IDE0005) are only found if the documentation file is generated; this also adds the /// comments of the api and its models to the openapi document -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn> <!-- missing documentation comments -->
+  </PropertyGroup>
+
 </Project>
