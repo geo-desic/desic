@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <AssemblyName>Desic.Bff</AssemblyName>
+    <IncludeBuildInformation>true</IncludeBuildInformation> <!-- see Directory.Build.props -->
     <RootNamespace>Desic.Bff</RootNamespace>
   </PropertyGroup>
 

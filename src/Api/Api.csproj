@@ -5,6 +5,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>..\..</DockerfileContext>
     <DockerfileRunArguments>--mount type=bind,source="C:/ProgramData/Desic",target="/usr/share/desic"</DockerfileRunArguments>
+    <IncludeBuildInformation>true</IncludeBuildInformation> <!-- see Directory.Build.props -->
     <RootNamespace>Desic.Api</RootNamespace>
     <UserSecretsId>c121f405-33f5-48cb-b6f5-f4287fc75de8</UserSecretsId>
   </PropertyGroup>
@@ -33,50 +34,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="$(AssemblyName).Tests.Functional" />
     <InternalsVisibleTo Include="$(AssemblyName).Tests.Unit" />
-  </ItemGroup>
-
-  <!-- custom properties - most for ci/cd correlation: https://docs.github.com/en/actions/reference/workflows-and-actions/variables -->
-  <!-- default values set so tests on dependent functionality can assert all values are non-empty even when building outside of ci (e.g. locally during development) -->
-  <PropertyGroup>
-    <BuildCommitSha Condition="'$(GITHUB_SHA)' != ''">$(GITHUB_SHA)</BuildCommitSha>
-    <BuildCommitSha Condition="'$(GITHUB_SHA)' == ''">0000000000000000000000000000000000000000</BuildCommitSha> <!-- default value -->
-    <BuildCreatedOn>$([System.DateTime]::UtcNow.ToString("u"))</BuildCreatedOn>
-    <BuildIsCi Condition="'$(CI)' != ''">$(CI)</BuildIsCi>
-    <BuildIsCi Condition="'$(CI)' == ''">false</BuildIsCi> <!-- default value -->
-    <BuildRunAttempt Condition="'$(GITHUB_RUN_ATTEMPT)' != ''">$(GITHUB_RUN_ATTEMPT)</BuildRunAttempt>
-    <BuildRunAttempt Condition="'$(GITHUB_RUN_ATTEMPT)' == ''">1</BuildRunAttempt>  <!-- default value -->
-    <BuildRunId Condition="'$(GITHUB_RUN_ID)' != ''">$(GITHUB_RUN_ID)</BuildRunId>
-    <BuildRunId Condition="'$(GITHUB_RUN_ID)' == ''">100000000000</BuildRunId>  <!-- default value -->
-    <BuildRunNumber Condition="'$(GITHUB_RUN_NUMBER)' != ''">$(GITHUB_RUN_NUMBER)</BuildRunNumber>
-    <BuildRunNumber Condition="'$(GITHUB_RUN_NUMBER)' == ''">1</BuildRunNumber> <!-- default value -->
-  </PropertyGroup>
-
-  <!-- custom properties included as assembly metadata attributes -->
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildCommitSha</_Parameter1>
-      <_Parameter2>$(BuildCommitSha)</_Parameter2>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildCreatedOn</_Parameter1>
-      <_Parameter2>$(BuildCreatedOn)</_Parameter2>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildIsCi</_Parameter1>
-      <_Parameter2>$(BuildIsCi)</_Parameter2>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildRunAttempt</_Parameter1>
-      <_Parameter2>$(BuildRunAttempt)</_Parameter2>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildRunId</_Parameter1>
-      <_Parameter2>$(BuildRunId)</_Parameter2>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>BuildRunNumber</_Parameter1>
-      <_Parameter2>$(BuildRunNumber)</_Parameter2>
-    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

@@ -47,6 +47,8 @@ This is a template for a new .net api following recommended/best practices. The 
     - whether the build was performed by CI or not
     - git commit hash
     - github build id, number, and attempt
+    - the bff and dbupdater assemblies contain the same information; all of them also contain the git ref, which is not in the health report because branch names should not be public
+    - the version, which includes the build id and commit hash, is also part of all telemetry (`service.version`) and logged by the dbupdater
     - such information can be extremely helpful when troubleshooting build & deployment related issues
 - No sensitive data checked into source control
   - for development Aspire generates the passwords it needs, while tests and projects started without it use [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)

@@ -19,4 +19,34 @@
     <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn> <!-- missing documentation comments -->
   </PropertyGroup>
 
+  <!-- build information for ci/cd correlation: https://docs.github.com/en/actions/reference/workflows-and-actions/variables -->
+  <!-- the defaults are used outside of ci (e.g. locally during development): not empty so tests can assert all values, and always the same so nothing is recompiled without changes -->
+  <PropertyGroup>
+    <BuildCommitSha>$(GITHUB_SHA)</BuildCommitSha> <!-- for a pull request this is a temporary merge commit, which can be recognized by the ref -->
+    <BuildCommitSha Condition="'$(BuildCommitSha)' == ''">0000000000000000000000000000000000000000</BuildCommitSha>
+    <BuildCreatedOn Condition="'$(CI)' != ''">$([System.DateTime]::UtcNow.ToString("u"))</BuildCreatedOn>
+    <BuildCreatedOn Condition="'$(BuildCreatedOn)' == ''">2000-01-01 00:00:00Z</BuildCreatedOn>
+    <BuildIsCi>$(CI)</BuildIsCi>
+    <BuildIsCi Condition="'$(BuildIsCi)' == ''">false</BuildIsCi>
+    <BuildRef>$(GITHUB_REF)</BuildRef> <!-- e.g. refs/heads/main or refs/pull/1/merge -->
+    <BuildRef Condition="'$(BuildRef)' == ''">local</BuildRef>
+    <BuildRunAttempt>$(GITHUB_RUN_ATTEMPT)</BuildRunAttempt>
+    <BuildRunAttempt Condition="'$(BuildRunAttempt)' == ''">1</BuildRunAttempt>
+    <BuildRunId>$(GITHUB_RUN_ID)</BuildRunId>
+    <BuildRunId Condition="'$(BuildRunId)' == ''">100000000000</BuildRunId>
+    <BuildRunNumber>$(GITHUB_RUN_NUMBER)</BuildRunNumber>
+    <BuildRunNumber Condition="'$(BuildRunNumber)' == ''">1</BuildRunNumber>
+  </PropertyGroup>
+
+  <!-- stored as assembly metadata attributes in the deployed applications, which set IncludeBuildInformation in their project file -->
+  <ItemGroup Condition="'$(IncludeBuildInformation)' == 'true'">
+    <AssemblyMetadata Include="BuildCommitSha" Value="$(BuildCommitSha)" />
+    <AssemblyMetadata Include="BuildCreatedOn" Value="$(BuildCreatedOn)" />
+    <AssemblyMetadata Include="BuildIsCi" Value="$(BuildIsCi)" />
+    <AssemblyMetadata Include="BuildRef" Value="$(BuildRef)" /> <!-- not in the health report, because branch names should not be public -->
+    <AssemblyMetadata Include="BuildRunAttempt" Value="$(BuildRunAttempt)" />
+    <AssemblyMetadata Include="BuildRunId" Value="$(BuildRunId)" />
+    <AssemblyMetadata Include="BuildRunNumber" Value="$(BuildRunNumber)" />
+  </ItemGroup>
+
 </Project>

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Reflection;
 
 namespace Desic.Infrastructure.Tools.DbUpdater;
 
@@ -20,6 +21,8 @@ public class WorkerService(IConfiguration config, IHostApplicationLifetime hostA
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _logger.LogInformation("Version: {Version}", typeof(WorkerService).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+
         var initializationPerformed = false;
         var migrationsPerformed = false;
 
