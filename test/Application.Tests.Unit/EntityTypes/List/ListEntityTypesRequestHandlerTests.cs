@@ -1,6 +1,5 @@
 ﻿using AwesomeAssertions;
 using Desic.Application.Common;
-using Desic.Application.Common.Interfaces;
 using Desic.Application.Common.Models;
 using Desic.Application.EntityTypes;
 using Desic.Application.EntityTypes.List;

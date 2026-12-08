@@ -1,5 +1,4 @@
-﻿using Desic.Domain.Common;
-using Desic.Domain.Common.Interfaces;
+﻿using Desic.Domain.Common.Interfaces;
 using Desic.Domain.Labels;
 using Desic.Domain.Users;
 using Desic.Shared.Extensions;

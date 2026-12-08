@@ -1,5 +1,4 @@
 ﻿using Desic.Application.Common;
-using Desic.Application.Common.Infrastructure;
 using Desic.Domain.EntityTypes;
 using Desic.Infrastructure.Data.Common.Models;
 using Microsoft.EntityFrameworkCore;
