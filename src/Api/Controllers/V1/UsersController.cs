@@ -1,5 +1,7 @@
 using Desic.Api.Common;
+using Desic.Api.Dtos;
 using Desic.Application.Common;
+using Desic.Application.Common.Models;
 using Desic.Application.Users;
 using Desic.Application.Users.Create;
 using Desic.Application.Users.Current;
@@ -7,6 +9,7 @@ using Desic.Application.Users.Delete;
 using Desic.Application.Users.Disable;
 using Desic.Application.Users.Enable;
 using Desic.Application.Users.Get;
+using Desic.Application.Users.List;
 using Desic.Application.Users.Update;
 using Desic.Domain.Authorization;
 using DispatchR;
@@ -22,6 +25,27 @@ public class UsersController(ILogger<UsersController> logger, IMediator mediator
     private readonly CurrentUserAccessor _currentUserAccessor = currentUserAccessor;
 
     private CurrentUser CurrentUser => _currentUserAccessor.User!; // set because the actions require a registered user
+
+    // without ETags, since those are for a single user: retrieve the user before changing it
+    [HttpGet]
+    [RequirePermission(Permissions.Users.Read)]
+    [ProducesResponseType(typeof(ListUsersResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ListUsersResult>> List([FromQuery] Pagination pagination, [FromQuery] UsersFilter filter, [FromQuery] OrderingMethodFromQuery<UsersOrderingProperty> orderingMethodFromQuery, CancellationToken cancellationToken)
+    {
+        var orderingMethod = ConvertOrderingMethod(orderingMethodFromQuery, out var problemResult, _logger, LogEvents.ListUsers);
+        if (orderingMethod == null) return problemResult!;
+
+        var request = new ListUsersRequest
+        {
+            Pagination = pagination,
+            OrderingMethod = orderingMethod,
+            Filter = filter,
+        };
+        var result = await _mediator.Send(request, cancellationToken);
+
+        return ToActionResult(result);
+    }
 
     [HttpGet("{id}")]
     [RequirePermission(Permissions.Users.Read)]

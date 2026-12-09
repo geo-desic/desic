@@ -1,0 +1,64 @@
+using AwesomeAssertions;
+using Desic.Application.Common;
+using Desic.Application.Common.Models;
+using Desic.Application.Users;
+using Desic.Application.Users.List;
+using Desic.Infrastructure.Data.TestData.Users;
+using Desic.Testing.Integration.Db;
+using DispatchR;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Desic.Application.Tests.Integration.Users.List;
+
+public class ListUsersRequestHandlerTests(SeededAppDatabase testDatabase) : TestHostDependencyTests(testDatabase), IClassFixture<SeededAppDatabase>
+{
+    // also verifies that the database accepts each property together with the id that is added at the end, including the id itself
+    [Theory]
+    [InlineData(UsersOrderingProperty.CreatedOn)]
+    [InlineData(UsersOrderingProperty.Id)]
+    [InlineData(UsersOrderingProperty.IsActive)]
+    [InlineData(UsersOrderingProperty.Username)]
+    public async Task ListUsersRequestSend_OnePerPage_EveryUserReturnedOnceExceptDeleted(UsersOrderingProperty property)
+    {
+        // arrange
+        var orderingMethod = new OrderingMethod<UsersOrderingProperty> { OrderBy = [new() { Ascending = false, Property = property }] };
+        var all = (await Send(new ListUsersRequest { OrderingMethod = orderingMethod, Pagination = new Pagination { Count = 100, IncludeTotalCount = true } })).Value;
+
+        // act
+        var ids = new List<Guid>();
+        for (var i = 0; i < all.TotalCount; ++i)
+        {
+            var page = await Send(new ListUsersRequest { OrderingMethod = orderingMethod, Pagination = new Pagination { Count = 1, StartIndex = i } });
+            ids.Add(page.Value.Items.Should().ContainSingle().Which.Id);
+        }
+
+        // assert
+        ids.Should().OnlyHaveUniqueItems().And.Equal(all.Items.Select(x => x.Id));
+        ids.Should().Contain(TestUsers.User01Active.Id).And.NotContain(TestUsers.User03DeletedInactive.Id);
+    }
+
+    [Fact]
+    public async Task ListUsersRequestSend_FilteredAndOrderedByTwoProperties_ExpectedUsers()
+    {
+        // arrange
+        var request = new ListUsersRequest
+        {
+            Filter = new UsersFilter { UsernameContains = "predefined-" },
+            OrderingMethod = new() { OrderBy = [new() { Property = UsersOrderingProperty.IsActive }, new() { Ascending = false, Property = UsersOrderingProperty.CreatedOn }] },
+        };
+        var expected = new[] { TestUsers.User02Inactive, TestUsers.User05Active, TestUsers.User04Active, TestUsers.User01Active };
+
+        // act
+        var result = await Send(request);
+
+        // assert
+        result.Value.Items.Should().BeEquivalentTo(expected.Select(x => new UserView { CreatedOn = x.CreatedOn, Id = x.Id, IsActive = x.IsActive, Username = x.Username }), x => x.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task ListUsersRequestSend_SamePropertyTwice_ValidationError()
+        => (await Send(new ListUsersRequest { OrderingMethod = new() { OrderBy = [new(), new()] } })).Error.Should().BeOfType<ValidationError>();
+
+    private async Task<Result<ListUsersResult>> Send(ListUsersRequest request)
+        => await ServiceProvider.GetRequiredService<IMediator>().Send(request, TestContext.Current.CancellationToken);
+}

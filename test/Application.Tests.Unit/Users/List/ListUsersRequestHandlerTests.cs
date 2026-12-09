@@ -1,0 +1,71 @@
+using AwesomeAssertions;
+using Desic.Application.Common.Models;
+using Desic.Application.Users;
+using Desic.Application.Users.List;
+using Desic.Domain.Users;
+using Desic.Shared.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Desic.Application.Tests.Unit.Users.List;
+
+public class ListUsersRequestHandlerTests : InMemoryEfCoreDependencyTests<TestApplicationDbContext>
+{
+    private static readonly DateTime _createdOn = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private readonly ListUsersRequestHandler _handler;
+
+    public ListUsersRequestHandlerTests() : base(o => new(o))
+    {
+        DbContext.Users.AddRange(
+            new User { Id = 1.ToGuid(), CreatedOn = _createdOn.AddDays(2), IsActive = true, Username = "carol" },
+            new User { Id = 2.ToGuid(), CreatedOn = _createdOn.AddDays(1), IsActive = false, Username = "alice" },
+            new User { Id = 3.ToGuid(), CreatedOn = _createdOn, IsActive = true, Username = "carol.ann" });
+        DbContext.SaveChanges();
+        _handler = new ListUsersRequestHandler(NullLogger<ListUsersRequestHandler>.Instance, DbContext);
+    }
+
+    [Fact]
+    public async Task Handle_Defaults_AllOrderedByUsername() => (await ListUsernames(new())).Should().Equal("alice", "carol", "carol.ann");
+
+    [Theory]
+    [InlineData(UsersOrderingProperty.CreatedOn, "carol.ann", "alice", "carol")]
+    [InlineData(UsersOrderingProperty.Id, "carol", "alice", "carol.ann")]
+    [InlineData(UsersOrderingProperty.IsActive, "alice", "carol", "carol.ann")]
+    [InlineData(UsersOrderingProperty.Username, "alice", "carol", "carol.ann")]
+    public async Task Handle_OrderedByProperty_ExpectedOrder(UsersOrderingProperty property, params string[] expected)
+        => (await ListUsernames(new ListUsersRequest { OrderingMethod = new() { OrderBy = [new() { Property = property }] } })).Should().Equal(expected);
+
+    [Fact]
+    public async Task Handle_OrderedByTwoProperties_SecondUsedForEqualValuesOfFirst()
+    {
+        var orderingMethod = new OrderingMethod<UsersOrderingProperty> { OrderBy = [new() { Ascending = false, Property = UsersOrderingProperty.IsActive }, new() { Property = UsersOrderingProperty.CreatedOn }] };
+        (await ListUsernames(new ListUsersRequest { OrderingMethod = orderingMethod })).Should().Equal("carol.ann", "carol", "alice");
+    }
+
+    [Fact]
+    public async Task Handle_Pagination_RequestedItemsAndTotalCount()
+    {
+        var result = await _handler.Handle(new ListUsersRequest { Pagination = new Pagination { Count = 1, IncludeTotalCount = true, StartIndex = 1 } }, TestContext.Current.CancellationToken);
+        result.Value.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(new UserView { CreatedOn = _createdOn.AddDays(2), Id = 1.ToGuid(), IsActive = true, Username = "carol" });
+        result.Value.TotalCount.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task Handle_Filters_OnlyMatchingItems()
+    {
+        (await ListUsernames(new ListUsersRequest { Filter = new UsersFilter { Id = 1.ToGuid() } })).Should().Equal("carol");
+        (await ListUsernames(new ListUsersRequest { Filter = new UsersFilter { IsActive = false } })).Should().Equal("alice");
+        (await ListUsernames(new ListUsersRequest { Filter = new UsersFilter { Username = "carol" } })).Should().Equal("carol");
+        (await ListUsernames(new ListUsersRequest { Filter = new UsersFilter { UsernameContains = "carol" } })).Should().Equal("carol", "carol.ann");
+        (await ListUsernames(new ListUsersRequest { Filter = new UsersFilter { IsActive = false, UsernameContains = "carol" } })).Should().BeEmpty();
+    }
+
+    // not with the database of the other tests, since that may already return the users ordered by id
+    [Fact]
+    public void OrderBy_EqualValues_OrderedById()
+    {
+        var users = Enumerable.Range(1, 3).Reverse().Select(x => new User { Id = x.ToGuid(), Username = $"user-{x}" }).AsQueryable();
+        users.OrderBy(new OrderingMethod<UsersOrderingProperty> { OrderBy = [new() { Property = UsersOrderingProperty.IsActive }] }).Select(x => x.Username).Should().Equal("user-1", "user-2", "user-3");
+    }
+
+    private async Task<IEnumerable<string>> ListUsernames(ListUsersRequest request) => (await _handler.Handle(request, TestContext.Current.CancellationToken)).Value.Items.Select(x => x.Username);
+}

@@ -35,6 +35,7 @@ public static class LogEvents
     public const int EnableUser                            = StartUsers + OffsetUpdate + 2;
     public const int GetCurrentUser                        = StartUsers + OffsetGet + 1;
     public const int GetUser                               = StartUsers + OffsetGet;
+    public const int ListUsers                             = StartUsers + OffsetList;
     public const int RegisterUser                          = StartUsers + OffsetCreate + 1;
     public const int SeedTestUsers                         = StartUsers + OffsetSeedTest;
     public const int UpdateUser                            = StartUsers + OffsetUpdate;

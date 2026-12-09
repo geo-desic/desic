@@ -1,0 +1,15 @@
+using Desic.Application.Common.Infrastructure;
+using Desic.Domain.Users;
+
+namespace Desic.Application.Users;
+
+internal sealed class UsersOrderer : EnumQueryableOrderer<UsersOrderingProperty, User>
+{
+    public UsersOrderer()
+    {
+        Map(UsersOrderingProperty.CreatedOn, x => x.CreatedOn);
+        Map(UsersOrderingProperty.Id, x => x.Id);
+        Map(UsersOrderingProperty.IsActive, x => x.IsActive);
+        Map(UsersOrderingProperty.Username, x => x.Username);
+    }
+}

@@ -72,7 +72,7 @@ The subject is read from the `sub` claim, which can be changed with `Authenticat
 
 ## Preventing Lost Updates
 
-If two people edit the same item, the second one to save should not unknowingly undo the first one's change. Responses with an item that can be edited (currently those of `/v1/users`, but not `/v1/me`) therefore have an `ETag` header that identifies its version, and the request that updates the item must send that value back in the `If-Match` header (including the quotes):
+If two people edit the same item, the second one to save should not unknowingly undo the first one's change. Responses with an item that can be edited (currently those of `/v1/users`, but not its list or `/v1/me`) therefore have an `ETag` header that identifies its version, and the request that updates the item must send that value back in the `If-Match` header (including the quotes):
 
 | `If-Match`                                  | Response                                                                     |
 |---------------------------------------------|------------------------------------------------------------------------------|

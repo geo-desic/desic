@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Users_List"];
+        put?: never;
+        post: operations["Users_Create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{id}": {
         parameters: {
             query?: never;
@@ -175,22 +191,6 @@ export interface paths {
         put: operations["Users_Update"];
         post?: never;
         delete: operations["Users_Delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["Users_Create"];
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -305,6 +305,20 @@ export interface components {
             /** @description The paginated items */
             items: components["schemas"]["RoleView"][];
         };
+        ListUsersResult: {
+            /**
+             * Format: int32
+             * @description The start index (aka offset) of the potentially filtered items that is applicable to pagination
+             */
+            startIndex: number;
+            /**
+             * Format: int32
+             * @description If total count inclusion is requested and allowed, the total count of matching items that in many cases will be larger than the count of paginated items returned
+             */
+            totalCount?: null | number;
+            /** @description The paginated items */
+            items: components["schemas"]["UserView"][];
+        };
         OptionalBy: {
             /** Format: uuid */
             id?: null | string;
@@ -386,6 +400,16 @@ export interface components {
             id: string;
             name: string;
             permissions: string[];
+        };
+        /** @enum {unknown} */
+        UsersOrderingProperty: "Username" | "CreatedOn" | "Id" | "IsActive";
+        UserView: {
+            /** Format: date-time */
+            createdOn: string;
+            isActive: boolean;
+            username: string;
+            /** Format: uuid */
+            id: string;
         };
         ValidationProblemDetails: {
             type?: null | string;
@@ -1396,6 +1420,154 @@ export interface operations {
             };
         };
     };
+    Users_List: {
+        parameters: {
+            query?: {
+                /** @description The requested count of items to be returned that is not guaranteed to be honored if it is too large */
+                Count?: number;
+                /** @description The requested inclusion or omission of the total count of items matching the query after applying any filters but before pagination that is not guaranteed to be honored */
+                IncludeTotalCount?: boolean;
+                /** @description The requested start index applied after items are queried and ordered that can be used for pagination */
+                StartIndex?: number;
+                /** @description If non-null a filter will be applied to the query for items with this property whose value matches the supplied value exactly */
+                Id?: string;
+                /** @description If non-null a filter will be applied to the query for items with this property whose value matches the supplied value exactly */
+                IsActive?: boolean;
+                /** @description If non-null a filter will be applied to the query for items with this property whose value matches the supplied value exactly */
+                Username?: string;
+                /** @description If non-null a filter will be applied to the query for items with this property whose value contains the supplied value as a substring (not necessarily properly) */
+                UsernameContains?: string;
+                OrderBy?: components["schemas"]["UsersOrderingProperty"][];
+                Asc?: boolean[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ListUsersResult"];
+                    "application/json": components["schemas"]["ListUsersResult"];
+                    "text/json": components["schemas"]["ListUsersResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    Users_Create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Use "return=representation" to include the created item in the response body */
+                Prefer?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUser"];
+                "text/json": components["schemas"]["CreateUser"];
+                "application/*+json": components["schemas"]["CreateUser"];
+            };
+        };
+        responses: {
+            /** @description Created (the body is empty unless requested with "Prefer: return=representation") */
+            201: {
+                headers: {
+                    /** @description The path of the created item, relative to the request uri */
+                    Location: string;
+                    /** @description The id of the created item */
+                    "Entity-Id": string;
+                    /** @description Identifies the current version of the item, for the If-Match header of requests that change it */
+                    ETag: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["User"];
+                    "application/json": components["schemas"]["User"];
+                    "text/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     Users_Get: {
         parameters: {
             query?: never;
@@ -1621,88 +1793,6 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    Users_Create: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Use "return=representation" to include the created item in the response body */
-                Prefer?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUser"];
-                "text/json": components["schemas"]["CreateUser"];
-                "application/*+json": components["schemas"]["CreateUser"];
-            };
-        };
-        responses: {
-            /** @description Created (the body is empty unless requested with "Prefer: return=representation") */
-            201: {
-                headers: {
-                    /** @description The path of the created item, relative to the request uri */
-                    Location: string;
-                    /** @description The id of the created item */
-                    "Entity-Id": string;
-                    /** @description Identifies the current version of the item, for the If-Match header of requests that change it */
-                    ETag: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": components["schemas"]["User"];
-                    "application/json": components["schemas"]["User"];
-                    "text/json": components["schemas"]["User"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
                 headers: {
                     [name: string]: unknown;
                 };
