@@ -1,5 +1,6 @@
 import type { CurrentUser } from '../api'
 import { Countries } from './Countries'
+import { Users } from './Users'
 
 export function Home({ user }: { user: CurrentUser }) {
   return (
@@ -13,6 +14,12 @@ export function Home({ user }: { user: CurrentUser }) {
         {/* only decides what to show, the api checks the permission itself */}
         {user.permissions.includes('countries.read') ? <Countries /> : <p>You need the permission countries.read to see these. Ask an administrator.</p>}
       </section>
+      {user.permissions.includes('users.read') && (
+        <section>
+          <h2>Users</h2>
+          <Users />
+        </section>
+      )}
     </>
   )
 }

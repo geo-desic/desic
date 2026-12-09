@@ -120,6 +120,11 @@ table {
   border-collapse: collapse;
 }
 
+caption {
+  margin-bottom: 8px;
+  text-align: left;
+}
+
 th,
 td {
   padding: 6px 8px;
@@ -140,20 +145,12 @@ td {
   text-decoration: underline;
 }
 
-.sort::after {
-  content: '\25B2' / ''; /* an up arrow, not read by screen readers since they read aria-sort */
+.sort span {
   display: inline-block;
+  min-width: 2.5em;
   margin-left: 4px;
   font-size: 0.7em;
-  visibility: hidden;
-}
-
-[aria-sort] .sort::after {
-  visibility: visible;
-}
-
-[aria-sort='descending'] .sort::after {
-  content: '\25BC' / '';
+  text-align: left;
 }
 
 .error {

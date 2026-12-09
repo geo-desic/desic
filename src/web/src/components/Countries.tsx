@@ -2,6 +2,8 @@ import { useState, type SubmitEvent } from 'react'
 import { getUrl, type CountryOrderingProperty } from '../api'
 import { useApi } from '../useApi'
 import { ErrorMessage } from './ErrorMessage'
+import { Pages } from './Pages'
+import { SortableHeader } from './SortableHeader'
 import { TextField } from './TextField'
 
 const pageSize = 10
@@ -45,7 +47,6 @@ export function Countries() {
 
   if (!data && !error) return <p>Loading...</p>
 
-  const totalCount = data?.totalCount ?? 0 // unknown after an error, which disables the next button
   return (
     <>
       <form role="search" onSubmit={search}>
@@ -57,14 +58,14 @@ export function Countries() {
         <table>
           <thead>
             <tr>
-              {columns.map(({ label, property }) => {
-                const direction = order.ascending ? 'ascending' : 'descending'
-                return (
-                  <th key={property} aria-sort={property === order.property ? direction : undefined}>
-                    <button className="sort" onClick={() => sortBy(property)}>{label}</button>
-                  </th>
-                )
-              })}
+              {columns.map(({ label, property }) => (
+                <SortableHeader
+                  key={property}
+                  ascending={property === order.property ? order.ascending : undefined}
+                  label={label}
+                  onSort={() => sortBy(property)}
+                />
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -79,14 +80,7 @@ export function Countries() {
           </tbody>
         </table>
       )}
-      <nav aria-label="Pages">
-        <button disabled={startIndex === 0} onClick={() => setStartIndex(startIndex - pageSize)}>Previous</button>
-        {/* screen readers read a status when it changes, e.g. after searching */}
-        <span role="status">
-          {data && (data.items.length > 0 ? `${data.startIndex + 1}-${data.startIndex + data.items.length} of ${totalCount}` : 'No countries found')}
-        </span>
-        <button disabled={startIndex + pageSize >= totalCount} onClick={() => setStartIndex(startIndex + pageSize)}>Next</button>
-      </nav>
+      <Pages data={data} name="countries" onChange={setStartIndex} pageSize={pageSize} startIndex={startIndex} />
     </>
   )
 }

@@ -66,6 +66,26 @@ describe('App', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
+  it('only shows the users to someone who can read them', async () => {
+    let permissions: string[] = []
+    server.use(
+      http.get('/api/v1/me', () => HttpResponse.json({ ...userWithPermission, permissions })),
+      http.get('/api/v1/users', () => HttpResponse.json({ items: [], startIndex: 0, totalCount: 0 })),
+    )
+
+    const { unmount } = render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Countries' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Users' })).not.toBeInTheDocument()
+
+    unmount()
+    permissions = ['users.read']
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Users' })).toBeInTheDocument()
+    expect(await screen.findByText('No users found')).toBeInTheDocument()
+  })
+
   it('continues to the home page after registering', async () => {
     const user = userEvent.setup()
     let username: string | undefined
