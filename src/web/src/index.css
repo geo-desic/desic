@@ -84,6 +84,18 @@ button:disabled {
   margin: 16px 0;
 }
 
+/* a field with its button next to it */
+[role='search'] {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+[role='search'] .field {
+  margin: 0;
+}
+
 .field .error {
   margin: 4px 0;
 }

@@ -77,6 +77,52 @@ describe('Countries', () => {
     expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
   })
 
+  it('searches by name when the form is submitted, starting at the first page', async () => {
+    const user = userEvent.setup()
+    const searches: (string | null)[] = []
+    server.use(
+      http.get('/api/v1/iso3166-countries', ({ request }) => {
+        const name = new URL(request.url).searchParams.get('NameContains')
+        searches.push(name)
+        return HttpResponse.json(getCountries(request, name ? 11 : 12))
+      }),
+    )
+    render(<Countries />)
+    await user.click(await screen.findByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('11-12 of 12')).toBeInTheDocument()
+
+    await user.type(screen.getByRole('searchbox', { name: 'Name contains' }), ' land ')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(await screen.findByText('1-10 of 11')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(await screen.findByText('11-11 of 11')).toBeInTheDocument()
+
+    await user.clear(screen.getByRole('searchbox'))
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('1-10 of 12')).toBeInTheDocument()
+    expect(searches).toEqual([null, null, 'land', 'land', null]) // nothing was requested while typing
+  })
+
+  it('says so when no countries are found', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('/api/v1/iso3166-countries', ({ request }) =>
+        HttpResponse.json(getCountries(request, new URL(request.url).searchParams.has('NameContains') ? 0 : 12)),
+      ),
+    )
+    render(<Countries />)
+
+    await user.type(await screen.findByRole('searchbox'), 'Atlantis{Enter}')
+
+    expect(await screen.findByText('No countries found')).toHaveRole('status')
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+  })
+
   it('ignores the response of a page that was skipped', async () => {
     const user = userEvent.setup()
     let sendSkipped = () => {}

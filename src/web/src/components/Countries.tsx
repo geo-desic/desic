@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { getUrl, type CountryOrderingProperty } from '../api'
 import { useApi } from '../useApi'
 import { ErrorMessage } from './ErrorMessage'
+import { TextField } from './TextField'
 
 const pageSize = 10
 
@@ -13,15 +14,30 @@ const columns: { label: string; property: CountryOrderingProperty }[] = [
 ]
 
 export function Countries() {
+  const [searchText, setSearchText] = useState('') // what was typed, only used after submitting it
+  const [nameContains, setNameContains] = useState('')
   const [order, setOrder] = useState({ ascending: true, property: columns[0].property })
   const [startIndex, setStartIndex] = useState(0)
   const { data, error, reload } = useApi(
     getUrl('/v1/iso3166-countries', {
-      query: { Asc: [order.ascending], Count: pageSize, IncludeTotalCount: true, OrderBy: [order.property], StartIndex: startIndex },
+      query: {
+        Asc: [order.ascending],
+        Count: pageSize,
+        IncludeTotalCount: true,
+        NameContains: nameContains || undefined, // undefined leaves it out, which returns all countries
+        OrderBy: [order.property],
+        StartIndex: startIndex,
+      },
     }),
   )
 
-  // the api sorts all countries, not only the ones on this page, so start again at the first page
+  // the api searches and sorts all countries, not only the ones on this page, so both start again at the first page
+  function search(event: SubmitEvent) {
+    event.preventDefault()
+    setNameContains(searchText.trim())
+    setStartIndex(0)
+  }
+
   function sortBy(property: CountryOrderingProperty) {
     setOrder({ ascending: property !== order.property || !order.ascending, property })
     setStartIndex(0)
@@ -32,6 +48,10 @@ export function Countries() {
   const totalCount = data?.totalCount ?? 0 // unknown after an error, which disables the next button
   return (
     <>
+      <form role="search" onSubmit={search}>
+        <TextField label="Name contains" type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} />
+        <button>Search</button>
+      </form>
       {error && <ErrorMessage error={error} onRetry={reload} />}
       {data && (
         <table>
@@ -61,7 +81,10 @@ export function Countries() {
       )}
       <nav aria-label="Pages">
         <button disabled={startIndex === 0} onClick={() => setStartIndex(startIndex - pageSize)}>Previous</button>
-        {data && <span>{data.startIndex + 1}-{data.startIndex + data.items.length} of {totalCount}</span>}
+        {/* screen readers read a status when it changes, e.g. after searching */}
+        <span role="status">
+          {data && (data.items.length > 0 ? `${data.startIndex + 1}-${data.startIndex + data.items.length} of ${totalCount}` : 'No countries found')}
+        </span>
         <button disabled={startIndex + pageSize >= totalCount} onClick={() => setStartIndex(startIndex + pageSize)}>Next</button>
       </nav>
     </>
