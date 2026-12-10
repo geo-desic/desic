@@ -82,3 +82,12 @@ If two people edit the same item, the second one to save should not unknowingly 
 | anything else, including `*` (any version)  | 400                                                                          |
 
 See the [new entity guide](../../new-entity.md#updates) for adding this to other entities.
+
+## Rate Limiting
+
+Neither the API nor the [BFF](../Bff/README.md) limits how many requests a client can send. That is left to the API gateway or reverse proxy in front of them when deployed (e.g. Azure API Management), so requests over the limit never reach the applications. Every request costs the API two database queries just to look up the user and their permissions, and registering (`POST /v1/me`) is open to anyone with a valid token, so don't deploy without it.
+
+- Limit requests to both the BFF and the API. Browsers only talk to the BFF, which also handles signing in and the frontend files itself.
+- Requests forwarded by the BFF all come from the BFF's address, so a limit per IP address in front of the API would apply to all users together. Key that limit on the user instead, e.g. the `sub` claim of the access token. API Management accepts any value as the key ([rate-limit-by-key](https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy)), and rejects requests over the limit with a 429.
+- Gateway counts are approximate, and API Management counts separately at each gateway (e.g. per region).
+- Without a gateway, ASP.NET Core's own [rate limiting middleware](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit) can be added to the applications instead.
